@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # 多阶段构建：
 #   frontend-build  → 构建 Vue 前端（frontend/dist）
 #   django          → 安装后端依赖并用 collectstatic 收集 admin/simpleui 静态文件
@@ -18,7 +17,8 @@ FROM python:3.12-slim AS django
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_INDEX_URL=https://mirrors.cloud.tencent.com/pypi/simple
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install -r requirements.txt \
