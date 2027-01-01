@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import BrandMark from './BrandMark.vue'
 import {
   splitStem,
   answerParts,
@@ -120,5 +121,9 @@ const sections = computed(() =>
         <p v-else class="exam__analysis">解析：{{ q.analysis }}</p>
       </div>
     </div>
+
+    <footer class="exam__foot">
+      <BrandMark />
+    </footer>
   </div>
 </template>

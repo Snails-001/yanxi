@@ -65,6 +65,7 @@
     │   ├── components/    SiteHeader / SiteFooter / QuestionCard / PickerBar
     │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
+    │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供各纸张页脚 / 卷末使用）
     │   │                 PrintRecordsPanel（全站打印记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
     │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
@@ -426,8 +427,15 @@
   字块高度 = 题头 5 mm + 行数 × 12 mm（`miaohong-bishun` 另加整字描红 12 mm）+ 3 mm 间距，
   按累计高度 ≤ 正文区高度贪心分页（单块超页时独占一页）。
   **小册子 `.hz-sheet.hz-booklet-page` 必须覆盖 `min-height: 0`**，否则 A4 的 `min-height: 297mm` 会把小册子单页撑高。
-  **打印页不设标题下的说明行**（2027-01-01）：A4 汉字练习纸页眉（`.hz-sheet__head`，固定 20 mm，标题下直接是姓名 / 班级 / 日期栏，纵向居中）、
+  **打印页不设标题下的说明行**（2027-01-01）：A4 汉字练习纸页眉（`.hz-sheet__head`，固定 13.5 mm，标题下直接是姓名 / 班级 / 日期栏，纵向居中）、
   数学专项练习纸（`.arith-sheet__head`）、试卷卷头（`.exam__title` 下直接 `.exam__meta`）与参考答案区（`arith__answers` 无题组编号说明行）均已去掉说明文字。
+  **所有打印纸右下角显示品牌标**（2027-01-01，`components/BrandMark.vue`：砚池图形 + 「砚习」字标，颜色 `currentColor` + 朱砂点，
+  打印保留颜色）：统一用 `.sheet-foot-mark` 列结构——**页码在上、品牌标在下**（无页码的纸只显示品牌标），右对齐。
+  接入处：`PaperSheet` 页脚（左规格 / 小册子书名，右 `.sheet-foot-mark`）、`HanziPage` A4 页脚（固定 6.5 mm，字号 7pt）与小册子页脚、
+  数学专项 `arith-sheet` 页脚（多页显示「第 x 页 / 共 y 页」）与 `arith__answers` 页脚、`ExamSheet` 卷末 `.exam__foot`；
+  小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」在上、品牌标在下（`.sheet-foot-mark--start`）。
+  **A4 汉字页高度预算**：页眉 13.5 + 正文 250 + 页脚 6.5 = 270 mm（可用 273 mm，留 3 mm 防打印舍入溢出；
+  271 mm 曾导致第二页页脚掉到第 3 页）；打印时 `.hz-sheet .hz-body { height: 250mm }` 不变，每页行数不受影响。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为
   `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`ARPHICPL.TXT` 随目录发布）。**2027-01-01 起为全量覆盖**：
   收录 hanzi-writer-data 中「有笔画数据且有有效拼音」的全部 9529 字（不再只限 3500 常用字——之前输入「韦」等字会提示

@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import BrandMark from './BrandMark.vue'
 import {
   BOOKLET_PAGE,
   BOOKLET_MARGIN,
@@ -255,7 +256,10 @@ const pageText = computed(() =>
 
     <div class="paper__foot" :style="footStyle">
       <span>{{ isBooklet ? template.name : template.cellSpec }}</span>
-      <span>{{ pageText }}</span>
+      <span class="sheet-foot-mark">
+        <span>{{ pageText }}</span>
+        <BrandMark />
+      </span>
     </div>
   </div>
 </template>

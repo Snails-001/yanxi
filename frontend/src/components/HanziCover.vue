@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import BrandMark from './BrandMark.vue'
 import { BOOKLET_PAGE, BOOKLET_MARGIN } from '../data/booklet.js'
 
 // 小册子封面：122 × 175 mm。沿用模板库封面的版式（.booklet-cover），
@@ -51,7 +52,10 @@ const pageStyle = computed(() => ({
     </div>
 
     <div class="booklet-cover__foot">
-      <span>共 {{ total }} 页 · 练习 {{ practice }} 页</span>
+      <span class="sheet-foot-mark sheet-foot-mark--start">
+        <span>共 {{ total }} 页 · 练习 {{ practice }} 页</span>
+        <BrandMark />
+      </span>
       <span>32 开 122 × 175 mm</span>
     </div>
   </div>

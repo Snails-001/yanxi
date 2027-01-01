@@ -759,6 +759,13 @@ details.fold > .fold__body {
   max-width: 820px;
   margin: 0 auto;
 }
+/* 试卷末页右下角品牌标 */
+.exam__foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  font-size: 13px;
+}
 .exam__title {
   text-align: center;
   font-size: 22px;
@@ -870,6 +877,45 @@ details.fold > .fold__body {
 
 /* ---------- 打印纸（模板库） ---------- */
 
+/* 打印纸品牌标：砚池图形 +「砚习」字标（各纸张组件：PaperSheet / HanziPage / ExamSheet /
+   arith-sheet / 小册子封面）。尺寸随父级字号；纸张内以墨色 + 朱砂点呈现。 */
+.brandmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  line-height: 1;
+  color: #1b1a17;
+  font-family: var(--serif);
+  font-size: 1em;
+  white-space: nowrap;
+}
+.brandmark__logo {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+}
+.brandmark__name {
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  margin-right: -0.14em;
+}
+/* 纸页右下角版记：页码在上、品牌标在下（无页码的纸只有品牌标） */
+.sheet-foot-mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6mm;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sheet-foot-mark--start { align-items: flex-start; }
+@media print {
+  .brandmark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 .paper-scroll { overflow-x: auto; padding-bottom: 8px; }
 
 .paper {
@@ -917,11 +963,14 @@ details.fold > .fold__body {
 
 .paper__foot {
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 4mm;
   margin-top: 4mm;
   font-size: 8pt;
   color: #6f6f6f;
 }
+.paper__foot .brandmark { color: #1b1a17; }
 
 /* 网格：田字格 / 米字格 / 方格 */
 .p-grid {
@@ -1165,10 +1214,16 @@ details.fold > .fold__body {
 .booklet-cover__note p + p { margin-top: 2mm; }
 .booklet-cover__foot {
   display: flex;
+  align-items: flex-end;
   justify-content: space-between;
+  gap: 3mm;
   margin-top: 5mm;
   font-size: 7pt;
   color: #6f6f6f;
+}
+.booklet-cover__foot .brandmark {
+  color: #1b1a17;
+  font-size: 8pt;
 }
 
 /* 拼版印张 / 趣味数学 A4 横向题卡预览栏：取消横向滚动条滑块，改为在预览图上按住左键左右拖动（v-drag-scroll）。
@@ -1598,10 +1653,12 @@ details.fold > .fold__body {
   padding: 12mm;
   margin: 0 auto;
 }
-.arith-sheet {
+.arith-sheet,
+.arith__answers {
   display: flex;
   flex-direction: column;
 }
+.arith-grid { min-height: 0; }
 .arith__answers { margin-top: 24px; }
 .arith-sheet + .arith-sheet { margin-top: 24px; }
 
@@ -1621,6 +1678,20 @@ details.fold > .fold__body {
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--line);
 }
+/* 练习纸 / 答案页页脚：右下角版记（多页时页码在上、品牌标在下）。
+   练习纸是 flex 列，margin-top: auto 把页脚推到纸底 */
+.arith-sheet__foot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4mm;
+  margin-top: auto;
+  padding-top: 4mm;
+  font-size: 8.5pt;
+  color: var(--ink-2);
+}
+.arith-sheet__foot .brandmark { color: var(--ink); }
 
 /* 趣味数学题卡：A4 横向 297 × 210 mm；正方形原图按原始比例等比缩放为 200 × 200 mm 居中，
    上下各留 5 mm 安全边，左右自然留白，不拉伸、不裁剪；预览栏可左键拖动平移。 */
@@ -2177,13 +2248,13 @@ details.fold > .fold__body {
 }
 .hz-sheet__head {
   flex: none;
-  height: 20mm;
-  padding-bottom: 1.6mm;
+  height: 13.5mm;
+  padding-bottom: 1mm;
   border-bottom: 0.3mm solid #000;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4.5mm;
+  gap: 2.2mm;
   overflow: hidden;
   font-family: var(--sans);
 }
@@ -2208,6 +2279,17 @@ details.fold > .fold__body {
 }
 .hz-sheet .hz-body { flex: none; height: 250mm; overflow: hidden; }
 .hz-booklet-page .hz-body { overflow: hidden; }
+/* A4 页脚：右下角版记（页码在上、品牌标在下），固定 6.5 mm；
+   13.5 页眉 + 250 正文 + 6.5 页脚 = 270 mm，留 3 mm 余量防打印溢出 */
+.hz-sheet__foot {
+  flex: none;
+  height: 6.5mm;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  font-size: 7pt;
+  color: #444;
+}
 
 /* 行式版面（字帖 / 拼音田字格）：整行居中，行内每格 12 mm */
 .hz-rows { width: max-content; margin: 0 auto; }
@@ -2555,6 +2637,10 @@ details.fold > .fold__body {
     border: 0;
     padding: 0;
     max-width: none;
+  }
+  .exam__foot {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   /* 同一道题（题干、选项、答题区、内联答案与解析）整块分页，不跨页截断；大题标题不留在页尾当孤行 */
   .exam__section h3 { break-after: avoid; page-break-after: avoid; }
