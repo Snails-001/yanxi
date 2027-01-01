@@ -45,6 +45,10 @@ CSRF_COOKIE_SECURE = _env_bool('DJANGO_CSRF_COOKIE_SECURE', _SECURE)
 SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '31536000' if _SECURE else '0'))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool('DJANGO_HSTS_INCLUDE_SUBDOMAINS', _SECURE)
 SECURE_HSTS_PRELOAD = _env_bool('DJANGO_HSTS_PRELOAD', _SECURE)
+# 反向代理（Docker 里的 nginx / 负载均衡）终止 TLS 时，用 X-Forwarded-Proto 判断原始协议。
+# 仅当 Django 只经由可信代理访问时开启，避免客户端伪造该请求头。Docker Compose 已默认开启。
+if _env_bool('DJANGO_TRUST_PROXY_PROTO', False):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 X_FRAME_OPTIONS = 'DENY'
@@ -118,10 +122,11 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# 数据库路径：默认项目根目录 db.sqlite3；容器部署用 DJANGO_DB_PATH 指向持久化卷（如 /app/data/db.sqlite3）
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': os.environ.get('DJANGO_DB_PATH', '').strip() or (BASE_DIR / 'db.sqlite3'),
     }
 }
 
@@ -161,6 +166,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# collectstatic 输出目录：生产由 nginx 从 /static/ 提供（admin / simpleui 的 CSS、JS、字体）
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email（Django 6.1 MAILERS 配置）

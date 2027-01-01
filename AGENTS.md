@@ -16,7 +16,11 @@
 ```
 习题练习/
 ├── manage.py              Django 入口
-├── requirements.txt       Python 依赖（已固定版本）
+├── requirements.txt       Python 依赖（已固定版本；含 gunicorn）
+├── Dockerfile / docker-compose.yml / .dockerignore / .env.example   生产容器构建（多阶段：Vite 构建 → Django/gunicorn → nginx）
+├── deploy/nginx.conf      生产 nginx 站点配置（HTTPS 示例见 deploy/nginx.https.conf.example）
+├── DEPLOY.md              生产部署手册（Docker 部署、HTTPS、SMTP、生产短信配置、备份、排错）
+├── LICENSE                PolyForm Noncommercial License 1.0.0（禁止商用）
 ├── db.sqlite3             SQLite 数据库（已迁移）
 ├── .venv/                 Python 虚拟环境（Python 3.12.10）
 ├── .gitignore             忽略 .venv、db.sqlite3、前端依赖与构建产物
@@ -591,6 +595,14 @@ DJANGO_DEBUG=1 .venv/Scripts/python.exe manage.py runserver
 .venv/Scripts/python.exe manage.py shell
 .venv/Scripts/python.exe manage.py test accounts   # 认证/邮箱与手机号验证/找回密码/云同步后端测试（61 个用例）
 
+# Docker 生产部署（完整步骤见 DEPLOY.md；SQLite 路径用 DJANGO_DB_PATH 指向卷 /app/data/db.sqlite3）
+cp .env.example .env               # 填 DJANGO_SECRET_KEY、域名、SMTP、短信参数
+docker compose up -d --build       # web（gunicorn:8000，启动自动 migrate）+ nginx（80/443）
+docker compose exec web python manage.py createsuperuser
+docker compose logs -f --tail=100 web nginx
+# 静态文件：settings.STATIC_ROOT = BASE_DIR / 'staticfiles'（collectstatic 在镜像构建时完成，由 nginx 提供）
+# 反向代理 HTTPS：DJANGO_TRUST_PROXY_PROTO=1 时启用 SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO','https')
+
 # 数据库重建（新增/修改模型后）
 .venv/Scripts/python.exe manage.py makemigrations accounts
 .venv/Scripts/python.exe manage.py migrate
@@ -835,5 +847,7 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
 - 专项练习有独立校验脚本 `npm run verify:arith` / `verify:practice` / `verify:hanzi`，题库靠 `verify:bank`，认证与云同步靠 `manage.py test accounts` 与 `verify:auth`（手机号短信本地走 console 后端，生产走 `SMS_HTTP_URL` 网关）
 - 汉字笔顺字形数据来自 `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`public/hanzi-data/ARPHICPL.TXT`），
   正式对外发布前需遵守该授权（保留授权文本，不得单独售卖字形数据）；多音字仅对「了 → le」做了覆盖，其余取单字最常用读音
-- 无 CI、无部署配置
+- 无 CI；部署配置已加入 `Dockerfile` / `docker-compose.yml` / `.dockerignore` / `deploy/nginx.conf`（含 `nginx.https.conf.example`）与 `.env.example`，步骤见 `DEPLOY.md`。本机（Windows 开发机）未安装 Docker，Docker 文件与镜像构建**尚未在 Docker 环境实测**，改动后请在服务器上 `docker compose up -d --build` 验证
+- 生产短信：本地默认 console 后端；生产默认 `accounts.sms.HttpSmsBackend`（`DJANGO_SMS_HTTP_URL` / `DJANGO_SMS_HTTP_TOKEN`），或按 DEPLOY.md 方案 A 新建 `accounts/sms_tencent.py` 并设 `DJANGO_SMS_BACKEND=accounts.sms_tencent.TencentSmsBackend`；短信签名 `PHONE_SMS_PREFIX` 仍为「【习题练习】」，换「砚习」需改 `accounts/api.py`（并在厂商申请对应签名/模板）
+- 许可证为 `LICENSE`（PolyForm Noncommercial License 1.0.0，禁止商用）；GitHub 仓库 https://github.com/Snails-001/yanxi 为公开仓库
 - 若需单一端口部署，可将 `frontend/dist` 接入 Django 的 `STATICFILES_DIRS` 并让 Django 兜底返回 `index.html`（会失去热更新）

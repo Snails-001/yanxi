@@ -1,0 +1,31 @@
+# 版本控制与本地环境
+.git/
+.gitignore
+.venv/
+.workbuddy/
+*.miora
+
+# 本地数据与密钥
+db.sqlite3
+db.sqlite3-journal
+.env
+.env.*
+!.env.example
+data/
+staticfiles/
+*.log
+
+# 前端依赖与构建产物（镜像内重新构建）
+frontend/node_modules/
+frontend/dist/
+frontend/.tmp-*/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 文档与品牌源文件（运行时不需要）
+brand/
+AGENTS.md
+DEPLOY.md
+README.md

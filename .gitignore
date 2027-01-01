@@ -7,6 +7,11 @@ db.sqlite3-journal
 *.log
 .env
 .env.*
+!.env.example
+
+# 生产构建与本地数据
+staticfiles/
+data/
 
 # 前端依赖与构建产物
 frontend/node_modules/
@@ -23,6 +28,5 @@ Thumbs.db
 .workbuddy/
 *.miora
 
-# 测试 / 临时产物
+# 临时产物
 *.tmp
-frontend/.tmp-*/
