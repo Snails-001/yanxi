@@ -448,6 +448,12 @@
   小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」，右侧为「32 开 122 × 175 mm」。
   **A4 汉字页高度预算**：页眉 13.5 + 正文 250 + 页脚 6.5 = 270 mm（可用 273 mm，留 3 mm 防打印舍入溢出；
   271 mm 曾导致第二页页脚掉到第 3 页）；打印时 `.hz-sheet .hz-body { height: 250mm }` 不变，每页行数不受影响。
+  **衬线字体栈必须系统宋体优先**（2027-01-01 用户反馈「打印出的产物与预览栏不一致 / 标题也有缺失」）：
+  `--serif` 现为 `"Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`。
+  历史上把 `"Source Han Serif SC"` 排首位，机器上若只装了用户级 Heavy 单字重（HKCU 字体「Source Han Serif SC Heavy」），
+  标题会落到该字重不匹配的字体，浏览器打印导出 PDF 写出错误的字符宽度（文字互相重叠、像缺字），屏幕预览却正常；
+  改序后标题用系统自带静态宋体（Windows 为 STSong / SimSun，macOS 为 Songti SC），屏幕与打印度量一致。
+  `verify-hardening.mjs` 已加断言防止再被排回思源宋体之前。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为
   `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`ARPHICPL.TXT` 随目录发布）。**2027-01-01 起为全量覆盖**：
   收录 hanzi-writer-data 中「有笔画数据且有有效拼音」的全部 9529 字（不再只限 3500 常用字——之前输入「韦」等字会提示

@@ -84,5 +84,16 @@ const drag = read('src/composables/dragScroll.js')
 check(drag.includes('requestAnimationFrame') && drag.includes('syncTargets'),
   '拖拽检测 rAF 节流且动态维护 ResizeObserver')
 
+// 打印一致性：衬线栈必须把系统自带宋体排在思源宋体之前。
+// 若思源宋体（用户级只装 Heavy 单字重时）排首位，浏览器打印导出 PDF 会给该字体写出错误的字符宽度，标题文字互相重叠。
+const serifVar = (read('src/styles/main.css').match(/--serif:\s*([^;]+);/) || [])[1] || ''
+const idxSystemSong = Math.min(
+  ...['Songti SC', 'STSong', 'SimSun'].map((f) => serifVar.indexOf(f)).filter((i) => i >= 0)
+)
+const idxSourceHan = serifVar.indexOf('Source Han Serif SC')
+check(idxSystemSong >= 0, '衬线字体栈包含系统宋体（Songti SC / STSong / SimSun）')
+check(idxSystemSong >= 0 && (idxSourceHan < 0 || idxSystemSong < idxSourceHan),
+  '衬线字体栈系统宋体优先于 Source Han Serif SC，避免打印时字宽错误导致标题重叠')
+
 console.log(`hardening checks: ${checks}, errors: ${errors}`)
 if (errors > 0) process.exit(1)

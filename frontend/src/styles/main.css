@@ -19,7 +19,11 @@
   --ok: #2c6b4f;
   --warn: #8a6a1f;
 
-  --serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif;
+  /* 衬线栈把系统自带的宋体（macOS 宋体-简 / Windows 华文宋体、中易宋体）排在最前：
+     若把「思源宋体」放首位，机器上只装了 Heavy 单字重（或用户级安装的思源宋体）时，
+     标题会落到这个字重不匹配的字体上，浏览器打印导出 PDF 时字符宽度按错误度量排版、文字互相重叠；
+     系统自带的宋体为静态字重，屏幕与打印（含导出 PDF / 打印机）度量一致。 */
+  --serif: "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
