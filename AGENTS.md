@@ -62,6 +62,7 @@
     │   ├── composables/usePinyinAnswers.js   看拼音写词「书写位逐位打字」的作答（模块级 reactive，键 = 词文本#音节序号，作答仅内存，可由打印记录保存快照并恢复）
     │   ├── composables/usePrintRecords.js   全科目打印记录（localStorage 按账号分桶 + 登录后云同步，手动保存当前页题目与答案、去重、恢复载荷、当前页存档注册）
     │   ├── composables/dragScroll.js   v-drag-scroll 指令，小册子/趣味数学预览栏按住左键直接拖动预览图平移（rAF 节流 + 动态 ResizeObserver）
+    │   ├── composables/scrollIsolation.js   侧栏滚动隔离（document wheel 监听，侧栏内滚轮不带动页面滚动；main.js 启动时注册）
     │   ├── components/    SiteHeader / SiteFooter / QuestionCard / PickerBar
     │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
@@ -283,6 +284,10 @@
   操作条（三个打印按钮，主按钮 `.practice-actions__wide` 占整行）。要改侧栏皮肤只需改 `.practice-side*`，不要复制一套新类名；
   窄屏（<1220px）侧栏回到主内容上方单列显示。
   设置卡内部固定为「选项区 `.practice-side__scroll` 可滚动 + 底部 `.practice-actions-bar` 操作条常驻」：
+  **侧栏滚动与页面滚动隔离**（2027-01-01）：`.practice-side__scroll` 加 `overscroll-behavior: contain`，滚到顶 / 底后不把滚动链传给页面；
+  `composables/scrollIsolation.js`（`main.js` 里 `installScrollIsolation()` 挂 document `wheel`，`passive: false`）兜底两种情况——
+  侧栏内容未溢出（无可滚余量时 `preventDefault`）、指针在操作条等滚动区外（把滚动量转给 `.practice-side__scroll`）；
+  指针在滚动区内且可滚动时不拦截（保留原生惯性），`ctrlKey` 放行浏览器缩放；`.practice-side` 内新增可滚动区域时需同步该选择器。
   题组编号与「换一套 / 显示参考答案 / 打印练习 + 答案 / 只打印练习」四个按钮在操作条里（宽屏两列等宽网格），
   勿把按钮移回可滚动区，否则 900px 高视口下按钮会被滚出视野；选项在宽屏用独立方块（`.picker` 2/3 列等宽网格，
   `:has(.picker__item:nth-child(3))` 决定 2 或 3 列；恰好 4 项的组（语文/英语的题型与难度、试卷页卷型）用 2×2 避免 3+1），

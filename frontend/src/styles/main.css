@@ -1612,6 +1612,8 @@ details.fold > .fold__body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
+    /* 滚到顶 / 底后不再把滚动链传给页面（页面滚动不受侧栏拖动影响） */
+    overscroll-behavior: contain;
     padding: 18px;
     gap: 14px;
     scrollbar-width: thin;
