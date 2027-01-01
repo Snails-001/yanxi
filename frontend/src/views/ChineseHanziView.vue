@@ -375,7 +375,8 @@ useCurrentPageSaver(recordCurrent)
 
 function saveCurrentRecord() {
   flushContent()
-  recordCurrent()
+  // 「保存模板」同样写入历史记录，并以「保存模板」标记来源，便于在记录列表里分辨
+  recordCurrent('保存模板')
 }
 
 // ---- 打印 ----

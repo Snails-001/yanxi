@@ -139,6 +139,13 @@ for (const file of ['src/views/SubjectPaperView.vue', 'src/views/SubjectView.vue
   check(text.includes('手动保存记录'), `${file} 英语学科保留手动保存记录按钮`)
 }
 check(read('src/views/ChineseHanziView.vue').includes('保存模板'), 'ChineseHanziView 专项练习按钮文案为保存模板')
+{
+  const src = read('src/views/ChineseHanziView.vue')
+  const m = /function saveCurrentRecord\(\)\s*\{([\s\S]*?)\n\}/.exec(src)
+  check(!!m, 'ChineseHanziView 存在 saveCurrentRecord')
+  check(!!m && m[1].includes("recordCurrent('保存模板')"), '保存模板按钮写入历史记录并标记来源：保存模板')
+  check(!!m && m[1].indexOf('flushContent') > -1 && m[1].indexOf('flushContent') < m[1].indexOf('recordCurrent'), '保存模板先同步输入内容再存档')
+}
 check(!read('src/views/ChineseHanziView.vue').includes('手动保存记录'), 'ChineseHanziView 不再提供手动保存记录按钮')
 check(read('src/views/TemplateDetailView.vue').includes('手动保存记录'), 'TemplateDetailView 页头提供手动保存记录按钮')
 

@@ -775,7 +775,8 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
     各页左侧设置栏（模板详情页在页头）只放「手动保存记录」按钮——但**数学相关页面（`/math`、`/math/paper`、
     `/math/arith`）与语文页面（`/chinese` 题目练习、`/chinese/paper` 试卷与练习）左侧栏不显示该按钮**
     （用户要求取消数学、语文的左侧栏手动保存记录按钮），这些页面改用面板里的「保存当前页为记录」；
-    语文专项练习 `/chinese/hanzi` 左侧按钮文案为「保存模板」；英语学科/试卷页与模板详情页保留「手动保存记录」。
+    语文专项练习 `/chinese/hanzi` 左侧按钮文案为「保存模板」，点击即 `recordCurrent('保存模板')` 记入历史记录
+    （记录 `printScope` 显示「保存模板」）；英语学科/试卷页与模板详情页保留「手动保存记录」。
     页面 setup 仍通过 `useCurrentPageSaver(recordCurrent)` 注册当前页存档函数，供面板「保存当前页为记录」调用。
     **打印即自动记入历史记录**（2027-01-01 用户反馈「打印后打印记录里没有记录」后改口径）：各页打印函数
     （`MathArithView.printWith`、`ChineseHanziView.printPaper`、`SubjectPaperView.printPaper`、`TemplateDetailView.printPaper`）
