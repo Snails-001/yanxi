@@ -30,12 +30,12 @@
 │   ├── checks.py          项目级部署检查（校验安全中间件，静默 simpleui 导致的 security.W002）
 │   ├── urls.py            根路由：/admin/ 与 /api/
 │   ├── asgi.py / wsgi.py
-├── exercises/             业务应用（目前仅有示例接口）
+├── exercises/             业务应用（示例接口 + 联系页在线留言存储）
 │   ├── views.py           index 视图，返回 JsonResponse
 │   ├── urls.py            app_name = 'exercises'
-│   ├── models.py          空，待开发
-│   ├── admin.py / tests.py
-│   └── migrations/
+│   ├── models.py          ContactMessage（联系页在线留言：称呼/身份/邮箱/主题/留言内容/提交时间）
+│   ├── admin.py           注册 ContactMessageAdmin（后台可查看/搜索/按身份与主题筛选）
+│   └── migrations/0001_initial.py（exercises_contactmessage 表）
 ├── accounts/              账号与云同步应用（用户认证、邮箱/手机号验证、找回密码、错题本与打印记录后端存储）
 │   ├── models.py          UserProfile / AuthToken / PhoneCode / WrongBookItem / PrintRecord
 │   ├── api.py             认证接口（CSRF/注册/登录/登出/me/改密/资料/邮箱验证/手机号验证码与绑定/邮箱与手机号找回重置密码）与云同步接口（错题本/打印记录）
