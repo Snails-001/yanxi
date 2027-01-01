@@ -595,7 +595,7 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                     :disabled="!hasContent"
                     @click="saveCurrentRecord"
                   >
-                    手动保存记录
+                    保存模板
                   </button>
                 </div>
               </div>

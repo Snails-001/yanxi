@@ -468,7 +468,7 @@ useCurrentPageSaver(recordCurrent)
                       全部重新作答
                     </button>
                     <button
-                      v-if="subjectKey !== 'math'"
+                      v-if="subjectKey === 'english'"
                       type="button"
                       class="btn btn--quiet practice-actions__wide"
                       @click="recordCurrent"
