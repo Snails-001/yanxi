@@ -51,7 +51,9 @@ if _env_bool('DJANGO_TRUST_PROXY_PROTO', False):
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
-X_FRAME_OPTIONS = 'DENY'
+# SAMEORIGIN 而非 DENY：simpleui 的工作区标签页靠同源 iframe 加载模型页，DENY 会让后台内容区全部拒绝加载；
+# SAMEORIGIN 同样阻止第三方站点嵌套本站（点击劫持防护等效）。
+X_FRAME_OPTIONS = 'SAMEORIGIN'
 # simpleui 在 ready() 中移除 XFrameOptionsMiddleware；由 ForceSecurityHeadersMiddleware
 # 下发同等等效的安全响应头，并由 mysite.checks 强校验，故静默第三方导致的 W002。
 SILENCED_SYSTEM_CHECKS = ['security.W002']

@@ -30,8 +30,8 @@ check('SECURE_HSTS_SECONDS =', '配置 HSTS')
 check('SECURE_REFERRER_POLICY =', '配置 Referrer-Policy')
 check('X_FRAME_OPTIONS =', '配置 X-Frame-Options')
 check('mysite.middleware.ForceSecurityHeadersMiddleware', '注册安全响应头兜底中间件')
-check(read(path.join(project, 'mysite/middleware.py')).includes("response['X-Frame-Options'] = 'DENY'"),
-  'simpleui 移除 XFrameOptionsMiddleware 后仍强制下发 DENY')
+check(read(path.join(project, 'mysite/middleware.py')).includes("response['X-Frame-Options'] = 'SAMEORIGIN'"),
+  'simpleui 移除 XFrameOptionsMiddleware 后仍强制下发 SAMEORIGIN（同源 iframe 可用，第三方仍被拒）')
 check(read(path.join(project, 'mysite/checks.py')).includes('mysite.E001'), '部署检查强校验安全中间件')
 
 // P1 安全：.gitignore 与 SVG 转义/白名单

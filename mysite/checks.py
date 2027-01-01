@@ -24,8 +24,9 @@ def check_force_security_headers(app_configs, **kwargs):
                 id='mysite.E001',
             )
         ]
-    if settings.X_FRAME_OPTIONS != 'DENY':
+    if settings.X_FRAME_OPTIONS != 'SAMEORIGIN':
         return [
-            Error('X_FRAME_OPTIONS 必须为 DENY。', id='mysite.E002')
+            # DENY 会连 simpleui 后台的同源 iframe 一起拒掉，故用 SAMEORIGIN
+            Error('X_FRAME_OPTIONS 必须为 SAMEORIGIN。', id='mysite.E002')
         ]
     return []
