@@ -886,6 +886,11 @@ if (funCandidates !== 132) errors.push(`候选算式总数异常: ${funCandidate
       }
       const perFlower = L.petals.length / L.centers.length
       if (g.flowers.length !== L.centers.length) errors.push(`花心数量不符: ${p.id}`)
+      // 同一张卡内的花心得数必须互不相同（4..9 无放回抽取）
+      const pageTargets = g.flowers.map((f) => f.target)
+      if (new Set(pageTargets).size !== pageTargets.length) {
+        errors.push(`同卡花心得数重复: ${p.id} ${pageTargets.join(',')}`)
+      }
       g.flowers.forEach((f, fi) => {
         if (!Number.isInteger(f.target) || f.target < 4 || f.target > 9) {
           errors.push(`花心得数越界: ${p.id} #${fi} ${f.target}`)

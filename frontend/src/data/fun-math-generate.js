@@ -29,15 +29,34 @@ function makeExpression(target, rng, used, shortOnly = false) {
   return pick
 }
 
+// 同一张卡内花心得数互不相同：从 4..9 无放回抽取（5 朵花最多占 6 个值中的 5 个）。
+function pickTargets(rng, count) {
+  const pool = [4, 5, 6, 7, 8, 9]
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}
+
 // 生成一页题卡的花心与花瓣答案；fullEquation=true 时花瓣印完整等式（第 4 张原图风格）
-export function generateFunMathPage(page, seed) {
+export function generateFunMathPage(page, seed, usedCombos) {
   const layout = FUN_MATH_LAYOUT[page.no]
   if (!layout) return null
   const rng = mulberry32((Number(seed) || 1) * 1009 + page.no * 7919)
   const perFlower = layout.petals.length / layout.centers.length
   const fullEquation = Boolean(layout.fullEquation)
+  let targets = pickTargets(rng, layout.centers.length)
+  if (usedCombos) {
+    // 同一套的几张卡之间尽量使用不同的花心组合（4..9 五花组合共 6 种，重复时重洗）
+    const comboKey = () => [...targets].sort((a, b) => a - b).join(',')
+    for (let tries = 0; tries < 6 && usedCombos.has(comboKey()); tries++) {
+      targets = pickTargets(rng, layout.centers.length)
+    }
+    usedCombos.add(comboKey())
+  }
   const flowers = layout.centers.map((c, fi) => {
-    const target = randInt(rng, 4, 9)
+    const target = targets[fi]
     const used = new Set()
     const petals = []
     for (let pi = 0; pi < perFlower; pi++) {
@@ -51,5 +70,6 @@ export function generateFunMathPage(page, seed) {
 }
 
 export function generateFunMathPages(pages, seed) {
-  return pages.map((p) => generateFunMathPage(p, seed))
+  const usedCombos = new Set()
+  return pages.map((p) => generateFunMathPage(p, seed, usedCombos))
 }
