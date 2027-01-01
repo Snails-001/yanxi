@@ -108,7 +108,7 @@ watch(
 
 function onClearAll() {
   if (!records.value.length) return
-  if (window.confirm('确定清空全部打印记录吗？清空后无法找回之前生成的答案。')) {
+  if (window.confirm('确定清空全部历史记录吗？清空后无法找回之前生成的答案。')) {
     clearRecords()
     collapsed.value = {}
   }
@@ -125,13 +125,13 @@ watch(open, (v) => {
 </script>
 
 <template>
-  <div v-if="open" class="pr-mask no-print" role="dialog" aria-modal="true" aria-label="打印记录">
+  <div v-if="open" class="pr-mask no-print" role="dialog" aria-modal="true" aria-label="历史记录">
     <div class="pr-dialog">
       <div class="pr-dialog__head">
         <div>
-          <h2 class="pr-dialog__title">打印记录</h2>
+          <h2 class="pr-dialog__title">历史记录</h2>
           <p class="small muted">
-            点「保存当前页为记录」把当前这套的题目与答案存档；重新生成（换一套）后仍可在此找回旧套答案、恢复预览或重新打印。
+            打印后会自动记入历史记录；也可点「保存当前页为记录」手动存档当前这套的题目与答案。重新生成（换一套）后仍可在此找回旧套答案、恢复预览或重新打印。
             <template v-if="user">记录绑定当前账号并自动同步（{{ syncHint }}）。</template>
             <template v-else>记录保存在本机浏览器，<RouterLink to="/login" @click="closePanel">登录</RouterLink> 后可跨设备同步。</template>
           </p>
@@ -150,7 +150,7 @@ watch(open, (v) => {
       </div>
 
       <div class="pr-dialog__filter">
-        <div class="pr-tabs" role="tablist" aria-label="按科目筛选打印记录">
+        <div class="pr-tabs" role="tablist" aria-label="按科目筛选历史记录">
           <button
             v-for="s in RECORD_SUBJECTS"
             :key="s.value"
@@ -173,7 +173,7 @@ watch(open, (v) => {
 
       <div class="pr-dialog__body">
         <div v-if="!visibleRecords.length" class="empty">
-          {{ count ? '当前科目还没有打印记录，可切换「全部」查看其他科目。' : '还没有打印记录。点上方「保存当前页为记录」即可存档当前这套题目与答案。' }}
+          {{ count ? '当前科目还没有历史记录，可切换「全部」查看其他科目。' : '还没有历史记录。打印后会自动记入，也可点上方「保存当前页为记录」存档当前这套题目与答案。' }}
         </div>
 
         <article v-for="rec in visibleRecords" :key="rec.id" class="pr-item">

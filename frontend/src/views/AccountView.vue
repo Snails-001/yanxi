@@ -314,7 +314,7 @@ const syncText = computed(() => {
       <span class="eyebrow">Account</span>
       <h1>我的账号</h1>
       <p class="lead">
-        管理账号资料与密码；错题本和打印记录会在登录后自动同步到账号，换设备登录同一账号即可继续使用。
+        管理账号资料与密码；错题本和历史记录会在登录后自动同步到账号，换设备登录同一账号即可继续使用。
       </p>
     </div>
   </section>
@@ -397,12 +397,12 @@ const syncText = computed(() => {
             </div>
             <div>
               <strong>{{ recordCount }}</strong>
-              <span class="small muted"> 条打印记录</span>
+              <span class="small muted"> 条历史记录</span>
             </div>
           </div>
           <p class="small muted">同步状态：{{ syncText }}</p>
           <p class="small muted" style="margin-top: 8px">
-            错题本与打印记录按账号保存在服务器；在一台设备上增删后会自动同步，登录另一台设备后自动拉取合并。
+            错题本与历史记录按账号保存在服务器；在一台设备上增删后会自动同步，登录另一台设备后自动拉取合并。
           </p>
           <div class="account-actions">
             <button

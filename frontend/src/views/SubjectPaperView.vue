@@ -210,8 +210,10 @@ function recordCurrent(scope = printScope.value) {
 
 useCurrentPageSaver(recordCurrent)
 
+// 打印即自动记入历史记录（同一套重复打印不新增），方便日后找回试卷与答案
 function printPaper(scope = 'both') {
   printScope.value = scope
+  recordCurrent(scope)
   nextTick(() => {
     window.print()
   })

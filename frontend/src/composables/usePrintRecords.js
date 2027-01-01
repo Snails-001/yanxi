@@ -1,8 +1,8 @@
 import { ref, computed, shallowRef, onMounted, onBeforeUnmount } from 'vue'
 import { scopedKey } from './session.js'
 
-// 打印记录：本地存储打底；登录账号后由 useCloudSync 与后端数据库双向同步。
-// 点击「打印记录」时把当前这套的题目与答案存档，
+// 历史记录（内部沿用 print-records 键与接口名）：本地存储打底；登录账号后由 useCloudSync 与后端数据库双向同步。
+// 打印时（以及点击「历史记录」面板的手动保存）把当前这套的题目与答案存档，
 // 使重新生成（换一套）后仍能找回旧套的花心/花瓣算式、练习答案或试卷答案。
 // 存储键按当前账号分桶（游客用基础键，登录后用 `<base>:u<id>`），避免同一设备多账号串数据。
 const STORAGE_KEY = 'practice-bank:print-records:v1'
@@ -251,12 +251,12 @@ export function usePrintRecords() {
     if (latest && latest.fingerprint === fp) {
       latest.createdAt = Date.now()
       save(records.value)
-      noteSaved('当前页已在记录中')
+      noteSaved('当前页已在历史记录中')
       return null
     }
     records.value = trim([safe, ...records.value])
     save(records.value)
-    noteSaved('已手动保存当前页题目与答案')
+    noteSaved('已记入历史记录')
     return safe
   }
 

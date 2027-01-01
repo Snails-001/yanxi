@@ -150,7 +150,7 @@ check(header.indexOf('class="nav__link nav__record"') < header.indexOf('nav__use
 const app = read('src/App.vue')
 check(app.includes('initCloudSync()') && app.includes('ensureAuthReady()'), 'App 启动时初始化云同步与登录态')
 check(read('src/components/PrintRecordsPanel.vue').includes('syncState'), '打印记录面板展示同步状态')
-check(read('src/data/site.js').includes('注册并登录后，错题本与打印记录会按账号同步保存到服务器'), 'FAQ 文案更新为账号云同步口径')
+check(read('src/data/site.js').includes('注册并登录后，错题本与历史记录会按账号同步保存到服务器'), 'FAQ 文案更新为账号云同步口径')
 const footer = read('src/components/SiteFooter.vue')
 const siteSrc = read('src/data/site.js')
 check(footer.includes('footerNotes') && siteSrc.includes('export const footerNotes'), '页脚说明列读取 footerNotes')

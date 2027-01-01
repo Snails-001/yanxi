@@ -2552,7 +2552,7 @@ details.fold > .fold__body {
 /* 小册子封面（沿用 .booklet-cover，仅练习内容摘要行略收紧） */
 .hz-cover .booklet-cover__note { font-size: 7.5pt; line-height: 1.55; }
 
-/* ---------- 打印记录（全科目通用，仅屏幕显示） ---------- */
+/* ---------- 历史记录（内部沿用 print-records 命名；全科目通用，仅屏幕显示） ---------- */
 .pr-mask {
   position: fixed;
   inset: 0;

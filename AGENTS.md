@@ -67,7 +67,7 @@
     │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
     │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供 PrintFoot 与各纸张页脚使用）
-    │   │                 PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站打印记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
+    │   │                 PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
     │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
     │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / TemplateDetailView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
@@ -81,7 +81,7 @@
 ## 前台页面
 
 顶部导航路由固定为六项，顺序不可改：**首页 数学 语文 英语 模板库 联系**（定义在 `frontend/src/data/site.js` 的 `navItems`）；
-「联系」之后附加一个「打印记录（N）」按钮（`SiteHeader.vue` 的 `.nav__record`，点击打开全站打印记录面板）；
+「联系」之后附加一个「历史记录（N）」按钮（`SiteHeader.vue` 的 `.nav__record`，点击打开全站历史记录面板；内部仍用 `print-records` 键 / 接口命名）；
 「打印记录」之后是账号入口（`.nav__user`：未登录显示「登录」→ `/login`，已登录显示昵称或用户名 → `/account`）。
 
 品牌为 **砚习**（`frontend/src/data/site.js`：`name: '砚习'`、`fullName: '砚习 · 小学 1–6 年级练习题库'`、`tagline: '纸上练习，日日研习'`）。
@@ -769,7 +769,7 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
     允许的两类原图级处理：清除四角英文字母水印（纯白背景区域独立暗像素包围盒）；第 4 张顶部「数字开花」
     四字按字形连通域做距离 <= 8 px 的轮廓保留、内部填白（「留外轮廓、去黑色填充」的空心字，横幅轮廓连通域不动）。
     `flower-4.webp` 保留去水印实心字版以便回退。
-19. **打印记录只由「手动保存记录」生成；总入口在顶部导航「联系」之后**
+19. **打印自动记入「历史记录」；用户可见名称统一为「历史记录」；总入口在顶部导航「联系」之后**
     数据层 `usePrintRecords.js`（localStorage 键 `practice-bank:print-records:v1`，上限 80 条 / 2.5 MB），
     面板 `PrintRecordsPanel.vue` 挂在 `App.vue`，由顶部导航 `.nav__record`（`SiteHeader.vue`，位于「联系」之后）打开；
     各页左侧设置栏（模板详情页在页头）只放「手动保存记录」按钮——但**数学相关页面（`/math`、`/math/paper`、
@@ -777,9 +777,13 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
     （用户要求取消数学、语文的左侧栏手动保存记录按钮），这些页面改用面板里的「保存当前页为记录」；
     语文专项练习 `/chinese/hanzi` 左侧按钮文案为「保存模板」；英语学科/试卷页与模板详情页保留「手动保存记录」。
     页面 setup 仍通过 `useCurrentPageSaver(recordCurrent)` 注册当前页存档函数，供面板「保存当前页为记录」调用。
-    **禁止**在「换一套」、打印按钮或打开面板时自动写入记录：否则用户改了内容想翻旧答案时，
-    会把新状态插到列表顶部、把旧答案挤到下面（用户原话「重新生成后会找不到答案」「只保留打印记录」）。
-    记录按 `source + subjectKey + route.query + answerGroups` 指纹去重，重复保存只更新时间；
+    **打印即自动记入历史记录**（2027-01-01 用户反馈「打印后打印记录里没有记录」后改口径）：各页打印函数
+    （`MathArithView.printWith`、`ChineseHanziView.printPaper`、`SubjectPaperView.printPaper`、`TemplateDetailView.printPaper`）
+    在 `window.print()` 之前先 `recordCurrent(scope)`；「换一套」与打开面板仍不自动存档；
+    面板内「重新打印」直接按记录 `route` 还原并打印，不新增记录。侧栏提示 `savedNotice` 为「已记入历史记录」/「当前页已在历史记录中」。
+    用户可见文案统一叫「历史记录」（页头按钮、面板标题与提示、账号页、登录/注册页、FAQ、页脚说明）；
+    `practice-bank:print-records:v1` 键名、`/api/print-records/` 接口、组件 / 函数名保持不变。
+    记录按 `source + subjectKey + route.query + answerGroups` 指纹去重（仅与最新一条比较），重复保存只更新时间；
     每条含 `answerGroups`（可展开核对答案）、`route`（确定性还原预览）、`customData`（自定义内容快照）。
     自定义内容快照通过 `pendingRestore` 交给目标页回填：看拼音写词逐位打字作答
     （`usePinyinAnswers.js` 的 `snapshotAnswers` / `restoreAnswers`）与题目练习筛选条件（SubjectView）；

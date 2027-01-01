@@ -162,8 +162,13 @@ function reseed() {
   router.replace({ query: buildQuery(type.value, norm) })
 }
 
+// 打印即自动记入历史记录（同一套重复打印不新增），方便日后找回答案
 function printWith(withAnswers) {
   printMode.value = withAnswers ? 'both' : 'paper'
+  const scope = isFun.value
+    ? (withAnswers ? '打印题卡（含答案）' : '打印题卡（无答案）')
+    : (withAnswers ? '打印练习 + 答案' : '只打印练习')
+  recordCurrent(scope)
   nextTick(() => window.print())
 }
 

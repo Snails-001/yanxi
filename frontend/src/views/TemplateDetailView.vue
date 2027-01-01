@@ -202,8 +202,10 @@ function recordCurrent(batch = printBatch.value) {
 
 useCurrentPageSaver(recordCurrent)
 
+// 打印即自动记入历史记录（同一版式重复打印不新增），方便日后找到并复打这张纸
 function printPaper(batch = 'all') {
   printBatch.value = batch
+  recordCurrent(batch)
   nextTick(() => {
     window.print()
   })

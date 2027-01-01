@@ -63,7 +63,7 @@ onMounted(() => {
       <span class="eyebrow">Account</span>
       <h1>登录</h1>
       <p class="lead">
-        登录后，错题本与打印记录会保存到你的账号，换设备也能继续使用；未登录时数据只保存在本机浏览器。
+        登录后，错题本与历史记录会保存到你的账号，换设备也能继续使用；未登录时数据只保存在本机浏览器。
       </p>
     </div>
   </section>
@@ -110,7 +110,7 @@ onMounted(() => {
         </form>
       </div>
       <p class="small muted auth-foot">
-        登录仅用于保存你的错题本与打印记录，不会读取本机上的其他内容。
+        登录仅用于保存你的错题本与历史记录，不会读取本机上的其他内容。
       </p>
     </div>
   </section>

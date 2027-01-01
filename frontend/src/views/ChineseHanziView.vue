@@ -379,10 +379,17 @@ function saveCurrentRecord() {
 }
 
 // ---- 打印 ----
+// 打印即自动记入历史记录（同一套重复打印不新增），方便日后找回内容与答案
 const printMode = ref('all')
+function printScopeText() {
+  return format.value === 'booklet'
+    ? `打印小册子（${sheetCount.value} 张 A4）`
+    : `打印练习纸（${doc.value.practice} 页）`
+}
 function printPaper(batch = 'all') {
   flushContent()
   printMode.value = batch
+  recordCurrent(printScopeText())
   nextTick(() => window.print())
 }
 

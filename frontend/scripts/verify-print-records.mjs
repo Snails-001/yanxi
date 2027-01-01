@@ -101,7 +101,7 @@ check(count.value === 0, '清空全部记录生效')
 
 // 2. 全科目页面接入核对
 const headerSrc = read('src/components/SiteHeader.vue')
-for (const token of ['navItems', 'openPrintRecords', 'nav__record', '打印记录（{{ recordCount }}）']) {
+for (const token of ['navItems', 'openPrintRecords', 'nav__record', '历史记录（{{ recordCount }}）']) {
   check(headerSrc.includes(token), `SiteHeader 顶部导航包含 ${token}`)
 }
 check(headerSrc.indexOf('v-for="item in navItems"') < headerSrc.indexOf('class="nav__link nav__record"'),
@@ -155,7 +155,7 @@ const detailSrc = read('src/views/TemplateDetailView.vue')
 check(detailSrc.includes('练习 ${practicePages.value} 页'), '模板页记录摘要包含自定义练习页数')
 check(read('src/components/PrintRecordsPanel.vue').includes('pendingRestore'), '记录面板传递自定义内容恢复载荷')
 
-// 2b. 口径锁定：只手动保存生成记录，换一套、打印与打开记录面板都不自动存档
+// 2b. 口径锁定：打印自动记入历史记录（换一套不自动存档）；仍保留面板内手动保存当前页入口
 const funcsOf = (file) => {
   const text = read(file)
   const out = {}
@@ -167,7 +167,7 @@ const funcsOf = (file) => {
 }
 const mathFuncs = funcsOf('src/views/MathArithView.vue')
 check(!mathFuncs.reseed.includes('recordCurrent'), '换一套不自动存档')
-check(!mathFuncs.printWith.includes('recordCurrent'), '数学专项打印不自动存档')
+check(mathFuncs.printWith.includes('recordCurrent'), '数学专项打印自动记入历史记录')
 for (const file of [
   'src/views/MathArithView.vue',
   'src/views/ChineseHanziView.vue',
@@ -179,14 +179,25 @@ for (const file of [
   check(text.includes('useCurrentPageSaver(recordCurrent)'), `${file} 注册当前页手动存档函数`)
 }
 for (const file of ['src/views/ChineseHanziView.vue', 'src/views/SubjectPaperView.vue', 'src/views/TemplateDetailView.vue']) {
-  check(!funcsOf(file).printPaper.includes('recordCurrent'), `${file} 打印不自动存档`)
+  check(funcsOf(file).printPaper.includes('recordCurrent'), `${file} 打印自动记入历史记录`)
+}
+// 打印函数必须先存档再调起打印（window.print 之后记录来不及写入的情况避免）
+for (const [file, fn] of [
+  ['src/views/MathArithView.vue', mathFuncs.printWith],
+  ['src/views/ChineseHanziView.vue', funcsOf('src/views/ChineseHanziView.vue').printPaper],
+  ['src/views/SubjectPaperView.vue', funcsOf('src/views/SubjectPaperView.vue').printPaper],
+  ['src/views/TemplateDetailView.vue', funcsOf('src/views/TemplateDetailView.vue').printPaper],
+]) {
+  check(fn && fn.indexOf('recordCurrent') > -1 && fn.indexOf('recordCurrent') < fn.indexOf('window.print'), `${file} 打印时先记入历史记录再调起打印`)
 }
 const panelSrc = read('src/components/PrintRecordsPanel.vue')
-check(panelSrc.includes('保存当前页为记录') && panelSrc.includes('saveCurrent'), '记录面板提供手动保存当前页按钮')
+check(panelSrc.includes('保存当前页为记录') && panelSrc.includes('saveCurrent'), '历史记录面板提供手动保存当前页按钮')
+check(panelSrc.includes('历史记录') && !panelSrc.includes('打印记录'), '面板文案统一为历史记录')
+check(!read('src/components/SiteHeader.vue').includes('打印记录'), '页头按钮文案已改为历史记录')
 
 // 3. 屏幕/打印样式与纪律
 const css = read('src/styles/main.css')
-for (const token of ['.pr-mask', '.pr-dialog', '.pr-item', '.pr-answers__list', '打印记录']) {
+for (const token of ['.pr-mask', '.pr-dialog', '.pr-item', '.pr-answers__list', '历史记录']) {
   check(css.includes(token), `main.css 包含 ${token}`)
 }
 check(!/\.pr-(mask|dialog|item|tabs|answers)[\s\S]{0,400}(animation|transition)\s*:/.test(css), '打印记录样式不含动画或过渡')

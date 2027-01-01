@@ -49,7 +49,7 @@ function isActive(to) {
           class="nav__link nav__record"
           @click="openPrintRecords"
         >
-          打印记录（{{ recordCount }}）
+          历史记录（{{ recordCount }}）
         </button>
         <RouterLink
           v-if="user"
