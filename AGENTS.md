@@ -431,7 +431,7 @@
   数学专项练习纸（`.arith-sheet__head`）、试卷卷头（`.exam__title` 下直接 `.exam__meta`）与参考答案区（`arith__answers` 无题组编号说明行）均已去掉说明文字。
   **所有打印纸页脚中间显示品牌标 + 地址提示**（2027-01-01，`components/BrandMark.vue`：砚池图形 + 「砚习」字标，颜色 `currentColor` + 朱砂点，
   打印保留颜色）：统一由 `components/PrintFoot.vue`（`.foot-center` = `BrandMark` 在前 + `.foot-note` 文字在后）居中呈现，
-  文案取自 `data/site.js` 的 `repoUrl`：「生成更多内容请访问网址：https://github.com/Snails-001/yanxi」。
+  文案取自 `data/site.js` 的 `repoUrl`：「获取更多内容请访问网址：https://github.com/Snails-001/yanxi」。
   页脚均为三栏 `grid-template-columns: 1fr auto 1fr`：左侧纸名 / 规格 / 页数统计、中间 `.foot-center`、右侧 `.foot-end`（页码或纸张尺寸，贴右）。
   接入处：`PaperSheet` 页脚（左规格 / 小册子书名，右 `pageText`）、`HanziPage` A4 页脚（固定 6.5 mm，字号 7pt）与小册子页脚、
   数学专项 `arith-sheet` 页脚（多页时右侧「第 x 页 / 共 y 页」）与 `arith__answers` 页脚、`ExamSheet` 卷末 `.exam__foot`（仅居中品牌标 + 提示）；

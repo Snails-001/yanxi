@@ -8,7 +8,7 @@ import { repoUrl } from '../data/site.js'
   <span class="foot-center">
     <BrandMark class="foot-center__brand" />
     <span class="foot-note">
-      <span class="foot-note__text">生成更多内容请访问网址：</span><span class="foot-note__url">{{ repoUrl }}</span>
+      <span class="foot-note__text">获取更多内容请访问网址：</span><span class="foot-note__url">{{ repoUrl }}</span>
     </span>
   </span>
 </template>
