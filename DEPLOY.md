@@ -257,13 +257,13 @@ docker compose down -v       # 连同数据库卷一起删除（危险，数据�
 
 ```python
 # accounts/api.py（现状）
-PHONE_SMS_PREFIX = '【习题练习】'
+PHONE_SMS_PREFIX = '【砚习】'
 def _sms_text(purpose, code):
     ...
     return f'{PHONE_SMS_PREFIX}验证码 {code}，用于{action}，5 分钟内有效，请勿泄露给他人。'
 ```
 
-即后端生成一条完整文案 `【习题练习】验证码 123456，用于注册账号，5 分钟内有效，请勿泄露给他人。`，再交给「短信后端」发送。**本地开发**默认 `ConsoleSmsBackend`（只打印到控制台并在页面显示 `devCode`）；**生产**需要真实送达，有两条路：
+即后端生成一条完整文案 `【砚习】验证码 123456，用于注册账号，5 分钟内有效，请勿泄露给他人。`，再交给「短信后端」发送。**本地开发**默认 `ConsoleSmsBackend`（只打印到控制台并在页面显示 `devCode`）；**生产**需要真实送达，有两条路：
 
 | 方案 | 你需要做的事 | 适合 |
 |---|---|---|
@@ -375,7 +375,7 @@ docker compose up -d --build web
 docker compose logs --tail=50 web
 ```
 
-> 说明：真实短信正文由腾讯云「签名 + 模板」决定；`PHONE_SMS_PREFIX` 在此方案里只影响后端日志与正则取码。若希望日志文案与短信一致，可把 `accounts/api.py` 的 `PHONE_SMS_PREFIX` 改为 `【砚习】` 后重新构建。
+> 说明：真实短信正文由腾讯云「签名 + 模板」决定；`PHONE_SMS_PREFIX` 已统一为 `【砚习】`，此处只影响后端日志与正则取码。控制台审核通过的签名同样填写「砚习」（不带【】），模板正文不要再写【】。
 
 ### 第 2 步（备选）：方案 B —— HTTP 网关 + 内置 `HttpSmsBackend`
 
@@ -383,7 +383,7 @@ docker compose logs --tail=50 web
 
 - `POST {DJANGO_SMS_HTTP_URL}`，`Content-Type: application/json; charset=utf-8`
 - 若设置了 `DJANGO_SMS_HTTP_TOKEN`，请求头带 `Authorization: Bearer <token>`
-- 请求体：`{"phone": "13800138000", "content": "【习题练习】验证码 123456，用于注册账号，..."}`
+- 请求体：`{"phone": "13800138000", "content": "【砚习】验证码 123456，用于注册账号，..."}`
 - **返回 2xx 视为成功**；非 2xx、超时（`DJANGO_SMS_HTTP_TIMEOUT`，默认 10 秒）、连接失败都会抛错，后端接口返回 **502「验证码发送失败，请稍后重试」** 并删除本次验证码记录，用户可直接重试。
 - 网关自己负责：校验 Bearer Token、从 `content` 中用 `(\d{6})` 提取验证码、调厂商模板接口（如腾讯云 `SendSms` / 阿里云 `SendSms`）、成功返回 200。
 
@@ -521,7 +521,7 @@ curl -s -b /tmp/c.txt -H "X-CSRFToken: $TOKEN" -H "Origin: $BASE" -H "Content-Ty
 - [ ] 后台超级管理员密码足够强，演示账号已删除/改密
 - [ ] SMTP 与短信在真实环境测通（注册、登录、发验证码、找回密码）
 - [ ] 已配置 `db_data` 定时备份并验证过一次恢复
-- [ ] 短信签名/模板使用正式主体；`PHONE_SMS_PREFIX` 与 `DEFAULT_FROM_EMAIL` 品牌文字如需统一为「砚习」已替换
+- [ ] 短信签名/模板使用正式主体（签名「砚习」）；`PHONE_SMS_PREFIX` 已为 `【砚习】`；`DEFAULT_FROM_EMAIL` 与邮件标题品牌文字尚未替换为「砚习」，如需统一请在 `mysite/settings.py` / `accounts/api.py` 修改
 
 ## 附录：不用 Docker 的裸机部署要点
 

@@ -86,7 +86,7 @@
 页头 `SiteHeader.vue` 的 `.brand` 是内联 SVG 砚池标志（`.brand__logo`，30px，超椭圆方框 + 墨池 + 朱砂点，`currentColor` + `var(--accent)`）+ 宋体「砚习」（`.brand__mark`）+「小学 1–6 年级」（`.brand__sub`）；
 浏览器标题由 `router/index.js` 的 `afterEach` 写为 `{meta.title} · 砚习`（无 meta 时 `砚习 · 小学 1–6 年级练习题库`），`index.html` 静态 `<title>` 同此并声明 `favicon.svg` / `favicon.png` / `apple-touch-icon.png`（在 `frontend/public/`）；
 品牌源文件（SVG/透明 PNG 与 `index.html` 提案页）在仓库根目录 `brand/`。
-后端邮件标题、短信签名 `PHONE_SMS_PREFIX`、`DEFAULT_FROM_EMAIL` 仍为「习题练习」，待短信签名报备后再统一替换。
+短信签名 `PHONE_SMS_PREFIX` 已统一为「【砚习】」；后端邮件标题、邮件正文与 `DEFAULT_FROM_EMAIL` 仍为「习题练习」，待后续统一替换。
 
 分段选择器 `PickerBar`（`.picker` + `.picker__item`，用于各页的年级 / 题型 / 难度 / 每页题数 / 卷型 / 范围 /
 模板库筛选 / 小册子参数）的选项为 `flex: 1 1 0; min-width: max-content`，**等宽铺满整条**（放不下才换行，
@@ -848,6 +848,6 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
 - 汉字笔顺字形数据来自 `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`public/hanzi-data/ARPHICPL.TXT`），
   正式对外发布前需遵守该授权（保留授权文本，不得单独售卖字形数据）；多音字仅对「了 → le」做了覆盖，其余取单字最常用读音
 - 无 CI；部署配置已加入 `Dockerfile` / `docker-compose.yml` / `.dockerignore` / `deploy/nginx.conf`（含 `nginx.https.conf.example`）与 `.env.example`，步骤见 `DEPLOY.md`。本机（Windows 开发机）未安装 Docker，Docker 文件与镜像构建**尚未在 Docker 环境实测**，改动后请在服务器上 `docker compose up -d --build` 验证
-- 生产短信：本地默认 console 后端；生产默认 `accounts.sms.HttpSmsBackend`（`DJANGO_SMS_HTTP_URL` / `DJANGO_SMS_HTTP_TOKEN`），或按 DEPLOY.md 方案 A 新建 `accounts/sms_tencent.py` 并设 `DJANGO_SMS_BACKEND=accounts.sms_tencent.TencentSmsBackend`；短信签名 `PHONE_SMS_PREFIX` 仍为「【习题练习】」，换「砚习」需改 `accounts/api.py`（并在厂商申请对应签名/模板）
+- 生产短信：本地默认 console 后端；生产默认 `accounts.sms.HttpSmsBackend`（`DJANGO_SMS_HTTP_URL` / `DJANGO_SMS_HTTP_TOKEN`），或按 DEPLOY.md 方案 A 新建 `accounts/sms_tencent.py` 并设 `DJANGO_SMS_BACKEND=accounts.sms_tencent.TencentSmsBackend`；短信签名 `PHONE_SMS_PREFIX` 已统一为「【砚习】」（需在厂商侧申请签名「砚习」与对应模板）
 - 许可证为 `LICENSE`（PolyForm Noncommercial License 1.0.0，禁止商用）；GitHub 仓库 https://github.com/Snails-001/yanxi 为公开仓库
 - 若需单一端口部署，可将 `frontend/dist` 接入 Django 的 `STATICFILES_DIRS` 并让 Django 兜底返回 `index.html`（会失去热更新）

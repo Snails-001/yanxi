@@ -805,7 +805,7 @@ class PhoneRegisterTests(BaseApiTestCase):
         self.assertEqual(len(sms_outbox), 1)
         msg = sms_outbox[0]
         self.assertEqual(msg['phone'], self.PHONE)
-        self.assertIn('【习题练习】', msg['content'])
+        self.assertIn('【砚习】', msg['content'])
         self.assertIn('注册账号', msg['content'])
         code = sms_code(msg)
         self.assertRegex(code, r'^\d{6}$')
