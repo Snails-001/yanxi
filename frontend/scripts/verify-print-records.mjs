@@ -130,8 +130,16 @@ const pageFiles = [
 ]
 for (const file of pageFiles) {
   const text = read(file)
-  check(text.includes('手动保存记录'), `${file} 提供手动保存记录按钮`)
   check(!text.includes('function openRecords'), `${file} 不再重复放打印记录入口按钮`)
+}
+check(!read('src/views/MathArithView.vue').includes('手动保存记录'), 'MathArithView 左侧栏不提供手动保存记录按钮')
+for (const file of ['src/views/SubjectPaperView.vue', 'src/views/SubjectView.vue']) {
+  const text = read(file)
+  check(text.includes('v-if="subjectKey !== \'math\'"'), `${file} 数学学科隐藏手动保存记录按钮`)
+  check(text.includes('手动保存记录'), `${file} 非数学学科保留手动保存记录按钮`)
+}
+for (const file of ['src/views/ChineseHanziView.vue', 'src/views/TemplateDetailView.vue']) {
+  check(read(file).includes('手动保存记录'), `${file} 左侧栏提供手动保存记录按钮`)
 }
 
 // 2a. 自定义内容 / 自定义版式页的手动存档与恢复

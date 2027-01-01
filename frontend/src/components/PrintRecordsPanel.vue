@@ -173,7 +173,7 @@ watch(open, (v) => {
 
       <div class="pr-dialog__body">
         <div v-if="!visibleRecords.length" class="empty">
-          {{ count ? '当前科目还没有打印记录，可切换「全部」查看其他科目。' : '还没有打印记录。在页面左侧点「手动保存记录」，或点上方「保存当前页为记录」即可存档当前这套题目与答案。' }}
+          {{ count ? '当前科目还没有打印记录，可切换「全部」查看其他科目。' : '还没有打印记录。点上方「保存当前页为记录」即可存档当前这套题目与答案。' }}
         </div>
 
         <article v-for="rec in visibleRecords" :key="rec.id" class="pr-item">

@@ -370,6 +370,7 @@ function printPaper(scope = 'both') {
                     只打印参考答案
                   </button>
                   <button
+                    v-if="subjectKey !== 'math'"
                     type="button"
                     class="btn btn--quiet practice-actions__wide"
                     @click="recordCurrent"

@@ -318,13 +318,6 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                     <button type="button" class="btn" @click="printWith(cfg.ans ? 1 : 0)">
                       {{ cfg.ans ? '打印题卡（含答案）' : '打印题卡（无答案）' }}
                     </button>
-                    <button
-                      type="button"
-                      class="btn btn--quiet practice-actions__wide"
-                      @click="recordCurrent"
-                    >
-                      手动保存记录
-                    </button>
                   </div>
                 </div>
               </template>
@@ -440,13 +433,6 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                   </button>
                   <button type="button" class="btn" @click="printWith(true)">打印练习 + 答案</button>
                   <button type="button" class="btn" @click="printWith(false)">只打印练习</button>
-                  <button
-                    type="button"
-                    class="btn btn--quiet practice-actions__wide"
-                    @click="recordCurrent"
-                  >
-                    手动保存记录
-                  </button>
                 </div>
               </div>
               </template>

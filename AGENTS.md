@@ -750,7 +750,9 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
 19. **打印记录只由「手动保存记录」生成；总入口在顶部导航「联系」之后**
     数据层 `usePrintRecords.js`（localStorage 键 `practice-bank:print-records:v1`，上限 80 条 / 2.5 MB），
     面板 `PrintRecordsPanel.vue` 挂在 `App.vue`，由顶部导航 `.nav__record`（`SiteHeader.vue`，位于「联系」之后）打开；
-    各页左侧设置栏（模板详情页在页头）只放「手动保存记录」按钮，页面 setup 通过
+    各页左侧设置栏（模板详情页在页头）只放「手动保存记录」按钮——但**数学相关页面（`/math`、`/math/paper`、
+    `/math/arith`）左侧栏不显示该按钮**（用户要求取消数学所有左边栏的手动保存记录按钮），数学页改用面板里的
+    「保存当前页为记录」；页面 setup 仍通过
     `useCurrentPageSaver(recordCurrent)` 注册当前页存档函数，供面板「保存当前页为记录」调用。
     **禁止**在「换一套」、打印按钮或打开面板时自动写入记录：否则用户改了内容想翻旧答案时，
     会把新状态插到列表顶部、把旧答案挤到下面（用户原话「重新生成后会找不到答案」「只保留打印记录」）。
