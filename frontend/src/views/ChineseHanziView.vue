@@ -225,15 +225,7 @@ const glyphChars = computed(() =>
 )
 const glyphs = useHanziGlyphs(glyphChars)
 
-const cellText = computed(() => {
-  if (isPinyinWord.value) return '括号格（一个词一组括号，可逐位打字）'
-  return layout.value.pinyin ? '6 mm 拼音格 + 12 mm 田字格' : '12 mm 田字格'
-})
-
 const sheetTitle = computed(() => spec.value.label)
-function sheetSub(i) {
-  return `${spec.value.tagline} · ${cellText.value} · 第 ${i + 1} / ${pages.value.length} 页`
-}
 
 const summaryText = computed(() => {
   const d = doc.value
@@ -292,7 +284,7 @@ const missingNote = computed(() => {
 const formatHint = computed(() =>
   format.value === 'booklet'
     ? '32 开 122 × 175 mm，按骑马钉补齐 4 的倍数，拼成 A4 横向双页印张；双面打印后沿中线对折装订。空白补齐页不显示，空白印张略去。'
-    : 'A4 纵向 210 × 297 mm，直接打印；每页附标题、说明与姓名 / 班级 / 日期栏。'
+    : 'A4 纵向 210 × 297 mm，直接打印；每页附标题与姓名 / 班级 / 日期栏。'
 )
 
 const coverHint = computed(() =>
@@ -620,7 +612,6 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                     :page-no="i + 1"
                     :total="pages.length"
                     :title="sheetTitle"
-                    :sub="sheetSub(i)"
                   />
                 </div>
               </template>

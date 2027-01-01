@@ -499,10 +499,6 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
               <div v-for="(sheet, si) in pages" :key="`sheet-${si}`" class="arith-sheet">
                 <header class="arith-sheet__head">
                   <h2 class="arith-sheet__title">{{ sheetTitle }}</h2>
-                  <p class="arith-sheet__sub">
-                    {{ sheetMeta }}
-                    <template v-if="pages.length > 1"> · 第 {{ si + 1 }} / {{ pages.length }} 页</template>
-                  </p>
                   <div class="arith-sheet__info">
                     <span>姓名：____________</span>
                     <span>日期：____________</span>
@@ -595,9 +591,6 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
 
               <section class="arith__answers">
                 <h3 class="serif">参考答案</h3>
-                <p class="arith__answers__meta">
-                  {{ sheetTitle }} · {{ sheetMeta }} · 题组编号 {{ cfg.seed }}
-                </p>
                 <div class="arith-answers" :style="{ '--cols': cfg.cols }">
                   <span
                     v-for="p in problems"

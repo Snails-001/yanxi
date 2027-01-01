@@ -48,11 +48,6 @@ const sections = computed(() =>
     <h2 class="exam__title">
       {{ paper.subjectName }}{{ paper.gradeName }} · {{ paper.preset.name }}<template v-if="paper.setLabel">（{{ paper.setLabel }}）</template>
     </h2>
-    <p class="exam__subtitle">
-      {{ paper.scopeLabel }}
-      <template v-if="paper.totalScore"> · 满分 {{ paper.totalScore }} 分</template>
-      <template v-if="paper.duration"> · 建议用时 {{ paper.duration }}</template>
-    </p>
 
     <div class="exam__meta">
       <span>学校：____________</span>

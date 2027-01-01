@@ -426,6 +426,8 @@
   字块高度 = 题头 5 mm + 行数 × 12 mm（`miaohong-bishun` 另加整字描红 12 mm）+ 3 mm 间距，
   按累计高度 ≤ 正文区高度贪心分页（单块超页时独占一页）。
   **小册子 `.hz-sheet.hz-booklet-page` 必须覆盖 `min-height: 0`**，否则 A4 的 `min-height: 297mm` 会把小册子单页撑高。
+  **打印页不设标题下的说明行**（2027-01-01）：A4 汉字练习纸页眉（`.hz-sheet__head`，固定 20 mm，标题下直接是姓名 / 班级 / 日期栏，纵向居中）、
+  数学专项练习纸（`.arith-sheet__head`）、试卷卷头（`.exam__title` 下直接 `.exam__meta`）与参考答案区（`arith__answers` 无题组编号说明行）均已去掉说明文字。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为
   `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`ARPHICPL.TXT` 随目录发布）。**2027-01-01 起为全量覆盖**：
   收录 hanzi-writer-data 中「有笔画数据且有有效拼音」的全部 9529 字（不再只限 3500 常用字——之前输入「韦」等字会提示

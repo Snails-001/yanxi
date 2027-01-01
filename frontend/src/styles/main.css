@@ -762,13 +762,7 @@ details.fold > .fold__body {
 .exam__title {
   text-align: center;
   font-size: 22px;
-  margin-bottom: 6px;
-}
-.exam__subtitle {
-  text-align: center;
-  font-size: 14px;
-  color: var(--ink-2);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .exam__meta {
   display: flex;
@@ -1614,12 +1608,6 @@ details.fold > .fold__body {
 .arith-sheet__title {
   text-align: center;
   font-size: 21px;
-  margin-bottom: 4px;
-}
-.arith-sheet__sub {
-  text-align: center;
-  font-size: 13px;
-  color: var(--ink-2);
   margin-bottom: 12px;
 }
 .arith-sheet__info {
@@ -2002,7 +1990,6 @@ details.fold > .fold__body {
 
 .arith__answers { color: var(--ink-2); }
 .arith__answers h3 { font-size: 16px; color: var(--ink); margin-bottom: 8px; }
-.arith__answers__meta { font-size: 12px; color: var(--ink-3); margin-bottom: 10px; }
 .arith-answers {
   display: grid;
   /* 答案页按纸宽自动分栏（约 4 栏），100 题也能排进一张 A4，不因练习列数少而溢出 */
@@ -2195,7 +2182,8 @@ details.fold > .fold__body {
   border-bottom: 0.3mm solid #000;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 4.5mm;
   overflow: hidden;
   font-family: var(--sans);
 }
@@ -2205,7 +2193,6 @@ details.fold > .fold__body {
   line-height: 1.15;
   font-weight: 600;
 }
-.hz-sheet__sub { text-align: center; font-size: 8pt; line-height: 1.3; color: #444; }
 .hz-sheet__info {
   display: flex;
   justify-content: space-between;

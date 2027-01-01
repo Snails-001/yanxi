@@ -13,7 +13,7 @@ import {
 import { usePinyinAnswers, pinyinAnswerKey } from '../composables/usePinyinAnswers.js'
 
 // 一页汉字书写练习纸：
-//   variant = 'a4'      210 × 297 mm，带页眉（标题 / 说明 / 姓名班级日期栏）与正文 250 mm
+//   variant = 'a4'      210 × 297 mm，带页眉（标题 / 姓名班级日期栏）与正文 250 mm
 //   variant = 'booklet' 32 开小册子单页 122 × 175 mm，不设页眉，页脚为页码（沿用 .paper--booklet 样式）
 const props = defineProps({
   variant: { type: String, default: 'a4' },
@@ -24,7 +24,6 @@ const props = defineProps({
   pageNo: { type: Number, default: 1 },
   total: { type: Number, default: 1 },
   title: { type: String, default: '' },
-  sub: { type: String, default: '' },
 })
 
 const isBooklet = computed(() => props.variant === 'booklet')
@@ -146,10 +145,9 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
     :class="{ 'paper paper--booklet hz-booklet-page': isBooklet }"
     :style="pageStyle"
   >
-    <!-- A4 页眉：标题 + 说明 + 信息栏（固定 20 mm，正文区因此固定为 250 mm） -->
+    <!-- A4 页眉：标题 + 信息栏（固定 20 mm，正文区因此固定为 250 mm） -->
     <header v-if="!isBooklet" class="hz-sheet__head">
       <h2 class="hz-sheet__title">{{ title }}</h2>
-      <p class="hz-sheet__sub">{{ sub }}</p>
       <div class="hz-sheet__info">
         <span>姓名：<i></i></span>
         <span>班级：<i></i></span>
