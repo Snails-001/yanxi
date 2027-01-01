@@ -1,0 +1,450 @@
+// 语文专项练习「汉字书写 / 看拼音写词」的数据与版式计算：
+//   六种题型（汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词），
+//   自定义练习内容（汉字类输入任意汉字，按输入顺序逐个排版、保留重复汉字以便多练同一字；看拼音写词输入拼音或汉字，音节后数字 1–4 自动标声调，
+//   空格分词：空格后代表一个词结束，下一组另起一格括号，一个词可含 2 / 3 / 4 个甚至更多拼音），
+//   两种打印版式（A4 标准练习纸 210 × 297 mm / 32 开小册子 122 × 175 mm，小册子可开关封面）。
+//
+// 版式原则与模板库一致：田字格始终保持 12 mm（写字大小不随版式变化），
+// 换版式只改变每行格数与每页行数；A4 与小册子的每页行数、字块高度都在此按毫米算好，
+// 页面组件只按算出的行列渲染，分页结果与屏幕 / 打印一致；每页都印满整页格子（内容不够时余下用空白格填满）。
+// 看拼音写词排成「括号格」：一个词（空格分词的一组）共用一对括号 ——
+// 括号里可以有 1 个位、2 个位、3 个位或 4 个位（一个拼音一个位），组内拼音与拼音之间不隔开；
+// 每个位上方直接印带声调的拼音（不用四线格），正下方可单独打字、字自动对齐在拼音正下方；每页印满整页括号格。
+import { BOOKLET_PAGE, BOOKLET_USABLE, buildBooklet } from './booklet.js'
+import { HANZI_PINYIN, HANZI_STROKE_COUNT } from './hanzi-pinyin.js'
+import { parsePinyinContent, groupPinyinWords } from './pinyin-input.js'
+
+export const HANZI_CELL = 12 // mm 田字格边长
+export const HANZI_LINE = 0.3 // mm 格子边线线宽（CSS 与布局核算共用；顶线用伪元素叠画，不占行高）
+export const HANZI_PINYIN_H = 6 // mm 拼音四线格高度
+export const HANZI_GUIDE_CELL = 12 // mm「汉字描红（带笔顺）」笔顺示范格：与田字格同宽同列，保证示范行与描红行严格对齐
+export const HANZI_LABEL_H = 5 // mm 字块题头行（序号 · 字 · 拼音 · 画数）
+export const HANZI_BLOCK_GAP = 3 // mm 字块之间的间距
+
+export const HANZI_DEFAULT_CONTENT = '天地人你我他一二三四五上下口耳目手足日月水火'
+
+// 看拼音写词：空格分词，一个词占一对括号（括号内 1–4 个位，按空格决定）
+//   2 个拼音：天空 大地 花草 树木；3 个拼音：小学生 图书馆 向日葵 大自然；4 个拼音：一心一意 花红柳绿 惊天动地
+export const PINYIN_WORD_DEFAULT_CONTENT =
+  'tian1kong1 da4di4 hua1cao3 shu4mu4 xiao3xue2sheng1 tu2shu1guan3 xiang4ri4kui2 da4zi4ran2 yi1xin1yi1yi4 hua1hong2liu3lv4 jing1tian1dong4di4'
+
+// 某题型对应的默认练习内容
+export function defaultHanziContent(type) {
+  return type === 'pinyin-word' ? PINYIN_WORD_DEFAULT_CONTENT : HANZI_DEFAULT_CONTENT
+}
+
+export const hanziTypes = [
+  {
+    value: 'zitie',
+    label: '汉字字帖',
+    tagline: '黑色范字 + 空白田字格临写',
+    desc: '每字占一行：第 1 格印黑色范字（笔顺正确的楷体字形），其余为空白田字格，照着范字临写。',
+  },
+  {
+    value: 'bishun',
+    label: '按笔顺描红',
+    tagline: '逐笔分解，按笔顺描红',
+    desc: '把每个字按笔顺拆成若干格（12 mm 田字格）：第 1 格只印第 1 笔，第 2 格多一笔……最后一格为完整的字，每一格都用淡色印出供按顺序描红，格角数字为该笔的序号（笔画顺序）。不足一行的笔顺格在行尾用空白田字格补满整行，页面余下用空白田字格填满。',
+  },
+  {
+    value: 'miaohong-bishun',
+    label: '汉字描红（带笔顺）',
+    tagline: '整字描红 + 笔顺示范',
+    desc: '每个字上方先用田字格示范笔顺：每一格比上一格多一笔、新写的一笔用深色标出，格角数字为笔画序号；示范行与下方整行整字描红（淡色范字）同为 12 mm 田字格、同列数、左右严格对齐，不足一行时在行尾补空白格，页面余下用空白田字格填满，照着笔顺序描红。',
+  },
+  {
+    value: 'miaohong-pinyin',
+    label: '汉字描红（带拼音）',
+    tagline: '拼音田字格整字描红',
+    desc: '每字占一行的拼音田字格：每格上方是拼音四线格与带声调的拼音，格内是淡色整字，按拼音逐格描红。',
+  },
+  {
+    value: 'pinyin-write',
+    label: '看拼音写字',
+    tagline: '看拼音在田字格里写字',
+    desc: '每字占一行的拼音田字格：每格上方给出拼音，格内为空白田字格，看拼音写出对应的汉字（一行写完换下一个字）。',
+  },
+  {
+    value: 'pinyin-word',
+    label: '看拼音写词',
+    tagline: '看拼音在括号格里写词语',
+    desc: '一个词一组括号（空格分词：一个括号里可以有 1 个位、2 个位、3 个位或 4 个位，按空格决定，括号内拼音与拼音之间不隔开）：每个位上方直接印带声调的拼音（不用四线格），正下方可单独打字，打出的字自动对齐在对应拼音正下方（打印时一并印出）；换行时整词不拆开。输入拼音时音节后加数字 1–4 自动标声调（tian1 → tiān），不写数字则不标声调（tian → tian），v 可代替 ü（lv4 → lǜ），也可直接输入汉字自动注音。',
+  },
+]
+export const hanziTypeValues = hanziTypes.map((t) => t.value)
+export const getHanziType = (value) => hanziTypes.find((t) => t.value === value) || hanziTypes[0]
+
+export const hanziFormats = [
+  { value: 'a4', label: 'A4 标准练习纸' },
+  { value: 'booklet', label: '32 开练习本小册子' },
+]
+export const hanziFormatValues = hanziFormats.map((f) => f.value)
+
+// 两种版式的可用区（毫米）：
+//   A4：210 × 297 mm，页边距 12 mm（与 @page 一致），内容 186 × 273；
+//       页眉（标题 + 说明 + 姓名/班级/日期栏）固定 20 mm，正文区 250 mm。
+//   32 开小册子：122 × 175 mm，页边距 9 / 9 / 8 mm，页脚 6 mm（同 booklet.js），正文区 104 × 150 mm，不设页眉。
+const FORMAT_GEOM = {
+  a4: { width: 210, height: 297, pad: 12, contentW: 186, headH: 20, bodyH: 250 },
+  booklet: {
+    width: BOOKLET_PAGE.w,
+    height: BOOKLET_PAGE.h,
+    contentW: BOOKLET_USABLE.w,
+    headH: 0,
+    bodyH: BOOKLET_USABLE.h,
+  },
+}
+
+const hanRe = /\p{Script=Han}/u
+
+// 自定义练习内容 → 汉字数组：只保留汉字，去掉标点、字母、数字与空格，按输入顺序保留全部汉字。
+// 不再去重：重复出现的汉字各占一行（可多次练同一字），内容量真正决定页数，超过一页自动分页。
+export function parseHanziContent(text) {
+  const out = []
+  for (const ch of String(text ?? '')) {
+    if (hanRe.test(ch)) out.push(ch)
+  }
+  return out
+}
+
+export function hanziPinyinOf(ch) {
+  return HANZI_PINYIN[ch] || ''
+}
+
+export function hanziStrokeCount(ch) {
+  return HANZI_STROKE_COUNT[ch] || 0
+}
+
+// 看拼音写词「括号格」几何（毫米）：一个词（空格分词的一组）共用一对括号 —— 括号内 1–4 个位（一个拼音一个位），
+// 组内拼音与拼音之间只留 slotGap、不画括号；组左右两端各留 padX 给括号弧线；上方直接印拼音、不用四线格，
+// 每个位正下方可单独打字（字居中显示在该拼音正下方，打印时一并印出）。
+//   词与词之间留更大间距（wordGap），换行不拆词（超长词按每行最大位数分段，各段独立成组）；
+//   A4：位宽 13 mm、位距 1.2 mm、括号内边距 2 mm、组距 4.5 mm，拼音区 8 mm + 书写区 10 mm + 行距 13 mm = 行高 31 mm
+//       （版心排 8 行，每行最多 12 位；空白行按 4 + 4 + 4 位三组铺满）；
+//   32 开：位宽 12.5 mm、位距 1 mm、括号内边距 1.6 mm、组距 3.2 mm，拼音区 7 mm + 书写区 9 mm + 行距 9 mm = 行高 25 mm
+//       （版心排 6 行，每行最多 7 位；空白行按 4 + 3 位两组铺满）。
+const PINYIN_WORD_GEOM = {
+  a4: { slotW: 13, slotGap: 1.2, padX: 2, wordGap: 4.5, pinyinH: 8, bracketH: 10, rowGap: 13, pinyinSize: 10, charSize: 15 },
+  booklet: { slotW: 12.5, slotGap: 1, padX: 1.6, wordGap: 3.2, pinyinH: 7, bracketH: 9, rowGap: 9, pinyinSize: 9, charSize: 13 },
+}
+
+export function isPinyinWordType(type) {
+  return type === 'pinyin-word'
+}
+
+// 某版式下某题型的版面参数
+export function hanziLayout(format, type) {
+  const g = FORMAT_GEOM[format] || FORMAT_GEOM.a4
+  const cols = Math.max(1, Math.floor(g.contentW / HANZI_CELL))
+  const pinyin = type === 'miaohong-pinyin' || type === 'pinyin-write'
+  const rowH = pinyin ? HANZI_PINYIN_H + HANZI_CELL : HANZI_CELL
+  const rows = Math.max(1, Math.floor(g.bodyH / rowH))
+  // 笔顺示范格与田字格同宽（12 mm）、同列数：示范行与下方整字描红行左右严格对齐，不再出现大小不一 / 错位
+  const guideCols = cols
+  const common = {
+    format,
+    ...g,
+    cols,
+    rows,
+    rowH,
+    pinyin,
+    guideCols,
+    gridW: cols * HANZI_CELL,
+    guideW: guideCols * HANZI_GUIDE_CELL,
+    // 字块宽度 = 格子行宽 + 0.3 mm 左边框，行在块内左对齐贴合、不出现亚像素抖动。
+    // 示范行与描红行同宽（均 cols × 12 mm），故不再需要取两种行宽的最大值。
+    blockW: cols * HANZI_CELL + HANZI_LINE,
+  }
+  if (type === 'pinyin-word') {
+    const pw = PINYIN_WORD_GEOM[format] || PINYIN_WORD_GEOM.a4
+    const pwRowH = pw.pinyinH + pw.bracketH + pw.rowGap
+    const rows = Math.max(1, Math.floor(g.bodyH / pwRowH))
+    // 一行最多几位：一个含 n 位的括号组宽 = n·slotW + (n-1)·slotGap + 2·padX（要能单独放进版心）
+    const maxSlotsPerRow = Math.max(
+      1,
+      Math.floor((g.contentW - 2 * pw.padX + pw.slotGap) / (pw.slotW + pw.slotGap))
+    )
+    const layout = {
+      ...common,
+      kind: 'pinyin-word',
+      pinyin: true,
+      cols: maxSlotsPerRow,
+      rows,
+      rowH: pwRowH,
+      slotW: pw.slotW,
+      slotGap: pw.slotGap,
+      padX: pw.padX,
+      wordGap: pw.wordGap,
+      maxSlotsPerRow,
+      pinyinH: pw.pinyinH,
+      bracketH: pw.bracketH,
+      pinyinSize: pw.pinyinSize,
+      charSize: pw.charSize,
+      unitH: pw.pinyinH + pw.bracketH,
+    }
+    layout.blankGroups = blankGroupPlan(layout)
+    return layout
+  }
+  return common
+}
+
+// 一个词（若干音节）的组宽（毫米）：n 个位 × slotW + 位距 slotGap + 左右括号内边距 2·padX。
+// 同一个括号把整组包住，组内各拼音之间不再是独立的括号格，所以宽度要算上两端的括号内边距。
+export function pinyinWordWidth(syllables, layout) {
+  const n = Array.isArray(syllables) ? syllables.length : 0
+  if (!n || !layout || !layout.slotW) return 0
+  return n * layout.slotW + (n - 1) * layout.slotGap + 2 * (layout.padX || 0)
+}
+
+// 空白行的空白括号分配：每行最大位数尽量均分成若干组（每组最多 4 位，对应「一个括号 1–4 个位」），
+// 组内位数相同或相差 1，组宽之和不得超过版心；放不下就减少组数，最后兜底为一组。
+export function blankGroupPlan(layout) {
+  if (!layout || !layout.maxSlotsPerRow || !layout.slotW || !layout.contentW) return []
+  const n = Math.max(1, Math.floor(layout.maxSlotsPerRow))
+  const maxGroups = Math.max(1, Math.ceil(n / 4))
+  const per = (c) => c * layout.slotW + Math.max(0, c - 1) * (layout.slotGap || 0) + 2 * (layout.padX || 0)
+  for (let g = maxGroups; g >= 1; g -= 1) {
+    const base = Math.floor(n / g)
+    const rem = n % g
+    const groups = Array.from({ length: g }, (_, i) => base + (i < rem ? 1 : 0))
+    if (groups.reduce((a, c) => a + per(c), 0) <= layout.contentW + 1e-9) return groups
+  }
+  return [n]
+}
+
+// 按词流式排行：相邻括号组之间留 wordGap；放不下就换行，整词换行不拆开；
+// 单个词长过一行时按每行最大位数 maxSlotsPerRow 拆成多段，每段各自成组（带自己的括号）
+export function packPinyinRows(words, layout) {
+  const rows = []
+  if (!layout || !Array.isArray(words)) return rows
+  const maxW = layout.contentW
+  const maxSlots = Math.max(1, layout.maxSlotsPerRow || 1)
+  const items = []
+  for (const w of words) {
+    const syls = Array.isArray(w) ? w : []
+    if (!syls.length) continue
+    for (let i = 0; i < syls.length; i += maxSlots) {
+      items.push({ syllables: syls.slice(i, i + maxSlots), cont: i > 0 })
+    }
+  }
+  let row = null
+  let used = 0
+  for (const item of items) {
+    const width = pinyinWordWidth(item.syllables, layout)
+    if (!row) {
+      row = { no: 1, words: [] }
+      rows.push(row)
+      used = 0
+    }
+    let gap = row.words.length ? layout.wordGap : 0
+    if (row.words.length && used + gap + width > maxW + 1e-9) {
+      row = { no: rows.length + 1, words: [] }
+      rows.push(row)
+      used = 0
+      gap = 0
+    }
+    used += gap + width
+    row.words.push(item.syllables)
+  }
+  return rows
+}
+
+export function isBlockType(type) {
+  return type === 'bishun' || type === 'miaohong-bishun'
+}
+
+// 字块的笔顺分解占几行（bishun 按 12 mm 格、miaohong-bishun 按 10 mm 示范格）
+export function blockLines(type, steps, layout) {
+  const per = type === 'bishun' ? layout.cols : layout.guideCols
+  return Math.max(1, Math.ceil(steps / per))
+}
+
+export function blockHeight(type, steps, layout) {
+  if (type === 'bishun') return HANZI_LABEL_H + blockLines(type, steps, layout) * HANZI_CELL + HANZI_BLOCK_GAP
+  if (type === 'miaohong-bishun') {
+    return HANZI_LABEL_H + blockLines(type, steps, layout) * HANZI_GUIDE_CELL + HANZI_CELL + HANZI_BLOCK_GAP
+  }
+  return layout.rowH
+}
+
+// 把 1..steps 按每行 per 个切成分行数组（如 12 画、每行 10 格 → [[1..10],[11,12]]）
+export function stepLinesOf(steps, per) {
+  const lines = []
+  for (let k = 1; k <= steps; k += per) {
+    const line = []
+    for (let n = k; n < Math.min(k + per, steps + 1); n += 1) line.push(n)
+    lines.push(line)
+  }
+  return lines
+}
+
+// 把一行笔顺格按每行格数补足到整行：补入 0 表示空白格（不印笔画、不带序号），
+// 让按笔顺描红（12 mm 田字格行）与描红带笔顺的示范行（10 mm 小格行）都铺满版心，右侧不留空白
+export function padStepLine(line, per) {
+  const out = Array.isArray(line) ? line.slice() : []
+  const n = Math.max(0, Math.floor(Number(per) || 0))
+  for (let k = out.length; k < n; k += 1) out.push(0)
+  return out
+}
+
+// 字块页下方可补的空白田字格行数：按版心剩余高度取整（不足一行的高度不补），内容少的页也把格子印满整页
+export function blockFillerRowCount(layout, blocks) {
+  if (!layout || !layout.rowH || !Array.isArray(blocks)) return 0
+  const used = blocks.reduce((a, b) => a + (b && b.height ? b.height : 0), 0)
+  return Math.max(0, Math.floor((layout.bodyH - used) / layout.rowH))
+}
+
+/**
+ * 按「题型 + 自定义内容 + 版式」算出全部练习页。
+ * 看拼音写词按空格分词（一组一个词、一个词共用一对括号），另有 words / wordCount / syllableCount 等字段。
+ * @returns {{
+ *   type:string, format:string, chars:string[], layout:object,
+ *   pages:Array<{rows?:Array<{no:number,ch:string}>, blocks?:Array<object>}>,
+ *   practice:number, booklet:object|null, pinyinMissing:string[], strokeMissing:string[]
+ * }}
+ */
+// 单次练习输入上限：防止超长粘贴或恶意 URL query 触发无界排版与渲染
+const MAX_DOC_INPUT = 1200
+const MAX_DOC_CHARS = 240
+const MAX_DOC_WORDS = 120
+
+export function buildHanziDoc({ type = 'zitie', content = '', format = 'a4', withCover = true } = {}) {
+  const safeContent = String(content ?? '').slice(0, MAX_DOC_INPUT)
+  if (type === 'pinyin-word') {
+    const layout = hanziLayout(format, type)
+    const parsed = parsePinyinContent(safeContent)
+    const grouped = groupPinyinWords(parsed.groups)
+    const words = grouped.words.slice(0, MAX_DOC_WORDS)
+    const syllableCount = words.reduce((n, w) => n + w.length, 0)
+    const rowObjs = packPinyinRows(words, layout)
+    const pages = []
+    for (let i = 0; i < rowObjs.length; i += layout.rows) {
+      pages.push({ rows: rowObjs.slice(i, i + layout.rows) })
+    }
+    const booklet =
+      format === 'booklet' && pages.length
+        ? buildBooklet({ practicePages: pages.length, withCover: Boolean(withCover) })
+        : null
+    return {
+      type,
+      format,
+      chars: [],
+      words,
+      wordCount: words.length,
+      syllableCount,
+      inputSyllableCount: parsed.syllables.length,
+      duplicates: grouped.duplicates,
+      layout,
+      pages,
+      practice: pages.length,
+      booklet,
+      pinyinMissing: parsed.unrecognized,
+      strokeMissing: [],
+    }
+  }
+
+  const chars = parseHanziContent(safeContent).slice(0, MAX_DOC_CHARS)
+  const layout = hanziLayout(format, type)
+  const pages = []
+
+  if (isBlockType(type)) {
+    // 字块高度固定（毫米），按累计高度贪心分页；单块超过一页高度时也独占一页
+    let page = { blocks: [], used: 0 }
+    chars.forEach((ch, i) => {
+      const steps = hanziStrokeCount(ch)
+      const height = steps
+        ? blockHeight(type, steps, layout)
+        : HANZI_LABEL_H + HANZI_CELL + HANZI_BLOCK_GAP
+      if (page.blocks.length && page.used + height > layout.bodyH) {
+        pages.push(page)
+        page = { blocks: [], used: 0 }
+      }
+      page.blocks.push({
+        no: i + 1,
+        ch,
+        steps,
+        height,
+        lines: steps ? blockLines(type, steps, layout) : 1,
+      })
+      page.used += height
+    })
+    if (page.blocks.length) pages.push(page)
+  } else {
+    const perPage = layout.rows
+    for (let i = 0; i < chars.length; i += perPage) {
+      pages.push({
+        rows: chars.slice(i, i + perPage).map((ch, j) => ({ no: i + j + 1, ch })),
+      })
+    }
+  }
+
+  // 缺字提示按唯一字去重即可（内容允许重复，但提示里不必把同一个字列多遍）
+  const uniqueChars = [...new Set(chars)]
+  const pinyinMissing = uniqueChars.filter((ch) => !HANZI_PINYIN[ch])
+  const strokeMissing = uniqueChars.filter((ch) => !HANZI_STROKE_COUNT[ch])
+
+  const booklet =
+    format === 'booklet' && pages.length
+      ? buildBooklet({ practicePages: pages.length, withCover: Boolean(withCover) })
+      : null
+
+  return { type, format, chars, layout, pages, practice: pages.length, booklet, pinyinMissing, strokeMissing }
+}
+
+// 小册子某页号对应的练习页数据（封面返回 null，补齐页返回 null 且 padded 为 true）
+export function bookletPracticePage(booklet, doc, no) {
+  const info = booklet.pages.find((p) => p.no === no)
+  if (!info || info.type !== 'practice') return { info, page: null }
+  const idx = no - 1 - booklet.cover
+  return { info, page: idx < doc.pages.length ? doc.pages[idx] : null }
+}
+
+// 当前版式与题型的说明（侧栏说明卡）
+export function hanziCardBody(doc) {
+  const meta = getHanziType(doc.type)
+  const L = doc.layout
+  if (doc.type === 'pinyin-word') {
+    const unit = `一个词一组括号（括号里 1–4 个位，按空格决定，组内拼音之间不隔开），每个位上方直接印拼音、正下方 ${L.bracketH} mm 书写位写一个字，可逐位单独打字并自动对齐到拼音正下方`
+    const capacity =
+      doc.format === 'a4'
+        ? `A4 版式每行最多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（空格分词，相邻括号组之间留较大间距；${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、${doc.practice} 页；内容不足整页时余下用空白括号填满。`
+        : `32 开小册子每行最多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（空格分词，相邻括号组之间留较大间距；${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、练习 ${doc.practice} 页；内容不足整页时余下用空白括号填满。`
+    return `${meta.desc}${capacity}`
+  }
+  const unit = L.pinyin ? `6 mm 拼音格 + 12 mm 田字格` : '12 mm 田字格'
+  const capacity =
+    doc.format === 'a4'
+      ? `A4 版式每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、${doc.practice} 页；内容不足整页时余下用空白格子填满。`
+      : `32 开小册子每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、练习 ${doc.practice} 页；内容不足整页时余下用空白格子填满。`
+  return `${meta.desc}${capacity}`
+}
+
+// 小册子封面文案
+export function hanziCoverMeta(doc) {
+  const meta = getHanziType(doc.type)
+  if (doc.type === 'pinyin-word') {
+    const L = doc.layout
+    const sample = doc.words.slice(0, 6).map((w) => w.join(' ')).join(' / ')
+    const excerpt = doc.wordCount
+      ? `练习内容：${sample}${doc.wordCount > 6 ? ` 等 ${doc.wordCount} 个词` : `（共 ${doc.wordCount} 个词）`}`
+      : '练习内容：请在页面左侧输入拼音或汉字'
+    return {
+      eyebrow: '语文 · 看拼音写词',
+      title: meta.label,
+      spec: `${meta.tagline} · ${doc.wordCount} 个词`,
+      excerpt,
+      note: `一个词一组括号（括号里 1–4 个位，按空格决定，组内拼音之间不隔开）：上方印带声调的拼音，每个拼音正下方一个位写一个字，可逐位打字并自动对齐在拼音正下方；词与词之间留更大间距。本册为 32 开练习本（122 × 175 mm），每行最多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行；沿中线对折后用订书机装订。`,
+    }
+  }
+  const sample = doc.chars.slice(0, 12).join('')
+  const more = doc.chars.length > 12 ? `等 ${doc.chars.length} 字` : `（共 ${doc.chars.length} 字）`
+  return {
+    eyebrow: '语文 · 汉字书写',
+    title: meta.label,
+    spec: `${meta.tagline} · ${doc.chars.length} 字`,
+    excerpt: doc.chars.length ? `练习内容：${sample}${more}` : '练习内容：请在页面左侧输入要练习的汉字',
+    note: `${meta.desc}本册为 32 开练习本（122 × 175 mm），每行 ${doc.layout.cols} 格、每页 ${doc.layout.rows} 行；沿中线对折后用订书机装订。`,
+  }
+}
+
+export { HANZI_PINYIN, HANZI_STROKE_COUNT, parsePinyinContent, groupPinyinWords }

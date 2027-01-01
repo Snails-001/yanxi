@@ -1,0 +1,29 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "gen:bank": "node scripts/generate-question-bank.mjs && node scripts/generate-site-meta.mjs",
+    "gen:meta": "node scripts/generate-site-meta.mjs",
+    "verify:bank": "node scripts/verify-question-bank.mjs",
+    "verify:arith": "node scripts/verify-arith.mjs",
+    "verify:practice": "node scripts/verify-math-practice.mjs",
+    "verify:hanzi": "node scripts/verify-hanzi.mjs",
+    "verify:records": "node scripts/verify-print-records.mjs",
+    "verify:hardening": "node scripts/verify-hardening.mjs",
+    "verify:auth": "node scripts/verify-auth.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "pinyin-pro": "^3.29.5",
+    "vite": "^8.4.6"
+  }
+}

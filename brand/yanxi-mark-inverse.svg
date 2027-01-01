@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="砚习">
+  <defs>
+    <clipPath id="yanxi-well-inv">
+      <rect x="99" y="99" width="314" height="314" rx="83"/>
+    </clipPath>
+  </defs>
+  <!-- 墨底反白：砚台轮廓与墨池为纸白，朱砂提亮 -->
+  <rect x="92" y="92" width="328" height="328" rx="90" fill="none" stroke="#faf8f4" stroke-width="14"/>
+  <g clip-path="url(#yanxi-well-inv)">
+    <path d="M99 268 Q256 310 413 268 L413 413 L99 413 Z" fill="#faf8f4"/>
+  </g>
+  <circle cx="176" cy="176" r="24" fill="#b8492f"/>
+</svg>

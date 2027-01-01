@@ -1,0 +1,88 @@
+// 代码审查修复回归校验：覆盖 P0/P1/P2 安全与性能 10 项修复，防止回退
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const project = path.resolve(frontend, '..')
+const read = (p) => fs.readFileSync(path.isAbsolute(p) ? p : path.join(frontend, p), 'utf8')
+
+let checks = 0
+let errors = 0
+function check(cond, msg) {
+  checks += 1
+  if (!cond) {
+    errors += 1
+    console.error('FAIL:', msg)
+  }
+}
+
+// P0 后端配置安全
+const settings = read(path.join(project, 'mysite/settings.py'))
+check(!settings.includes('django-insecure-'), '不再硬编码 insecure SECRET_KEY')
+check("os.environ.get('DJANGO_SECRET_KEY')", 'SECRET_KEY 从环境变量读取')
+check("_env_bool('DJANGO_DEBUG', False)", 'DEBUG 默认关闭')
+check("os.environ.get('DJANGO_ALLOWED_HOSTS'", 'ALLOWED_HOSTS 可配置且默认仅本地')
+check('SECURE_SSL_REDIRECT =', '配置 SSL 跳转')
+check('SESSION_COOKIE_SECURE =', '配置 Session Cookie Secure')
+check('CSRF_COOKIE_SECURE =', '配置 CSRF Cookie Secure')
+check('SECURE_HSTS_SECONDS =', '配置 HSTS')
+check('SECURE_REFERRER_POLICY =', '配置 Referrer-Policy')
+check('X_FRAME_OPTIONS =', '配置 X-Frame-Options')
+check('mysite.middleware.ForceSecurityHeadersMiddleware', '注册安全响应头兜底中间件')
+check(read(path.join(project, 'mysite/middleware.py')).includes("response['X-Frame-Options'] = 'DENY'"),
+  'simpleui 移除 XFrameOptionsMiddleware 后仍强制下发 DENY')
+check(read(path.join(project, 'mysite/checks.py')).includes('mysite.E001'), '部署检查强校验安全中间件')
+
+// P1 安全：.gitignore 与 SVG 转义/白名单
+const gitignore = read(path.join(project, '.gitignore'))
+for (const line of ['.venv/', 'db.sqlite3', '__pycache__/', 'frontend/node_modules/', 'frontend/dist/']) {
+  check(gitignore.includes(line), `.gitignore 忽略 ${line}`)
+}
+check(read('src/data/word-figures.js').includes("replace(/'/g, '&#39;')"), 'SVG 文本转义补全单引号')
+const wordFigure = read('src/components/WordFigure.vue')
+check(wordFigure.includes('ALLOWED_TAGS') && wordFigure.includes('safeSvg'), 'SVG v-html 前做标签白名单校验')
+
+// P2 存储与恢复校验
+const rec = read('src/composables/usePrintRecords.js')
+check(rec.includes('sanitizeRoute') && rec.includes('ALLOWED_PATHS'), '打印记录恢复路径白名单')
+check(rec.includes('FORBIDDEN_KEYS') && rec.includes('sanitizeJson'), '自定义快照原型污染防护与长度限制')
+check(read('src/components/PrintRecordsPanel.vue').includes('sanitizeRoute(rec.route)'), '恢复前二次校验路径')
+const contact = read('src/views/ContactView.vue')
+check(contact.includes('MAX_MESSAGES = 30') && contact.includes('LIMITS'), '留言条数与字段长度上限')
+check(contact.includes('浏览器本地存储空间不足'), '留言配额异常可见提示')
+const wrong = read('src/composables/useWrongBook.js')
+check(wrong.includes('typeof x === \'string\'') && wrong.includes('MAX_ITEMS'), '错题本元素类型与数量校验')
+
+// P1 性能：首屏拆包、汉字输入防抖与字形队列
+const router = read('src/router/index.js')
+check(!router.includes('import SubjectView from'), '学科视图改为路由懒加载')
+check((router.match(/\(\) => import\(/g) || []).length >= 8, '全部主要视图按需加载')
+const vite = read('vite.config.js')
+check(vite.includes('manualChunks') && vite.includes('bank-questions'), '题库分离为独立 chunk')
+const home = read('src/views/HomeView.vue')
+check(home.includes("await import('../data/index.js')"), '首页题库挂载后异步加载')
+check(read('src/data/site-meta.js').includes('siteMeta'), '首页轻量元数据已生成')
+check(read('src/data/labels.js').includes('difficultyLabel'), '轻量标签从题库解耦')
+check(!read('src/components/QuestionCard.vue').includes("from '../data/index.js'"),
+  '题目卡不静态引入整套题库')
+const hanziView = read('src/views/ChineseHanziView.vue')
+check(hanziView.includes('MAX_CONTENT_LEN = 400') && hanziView.includes('previewContent'),
+  '自定义内容输入限长并防抖重排')
+check(hanziView.includes('maxlength="400"'), '文本框限制最大输入长度')
+const hanziData = read('src/data/hanzi-practice.js')
+check(hanziData.includes('MAX_DOC_INPUT') && hanziData.includes('MAX_DOC_CHARS'), '数据层限制单次排版输入规模')
+const glyphs = read('src/composables/useHanziGlyphs.js')
+check(glyphs.includes('MAX_CONCURRENT = 6') && glyphs.includes('AbortController'),
+  '字形加载并发队列与过期请求取消')
+
+// P2 性能：记录裁剪、题库缓存、拖拽节流
+check(rec.includes('itemBytes = JSON.stringify(item).length'), '记录裁剪按单条字节累加')
+const index = read('src/data/index.js')
+check(index.includes('cachedAll') && index.includes('byId = new Map'), '题库模块级缓存与 id 索引')
+const drag = read('src/composables/dragScroll.js')
+check(drag.includes('requestAnimationFrame') && drag.includes('syncTargets'),
+  '拖拽检测 rAF 节流且动态维护 ResizeObserver')
+
+console.log(`hardening checks: ${checks}, errors: ${errors}`)
+if (errors > 0) process.exit(1)

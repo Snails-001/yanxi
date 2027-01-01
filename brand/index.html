@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>砚习 · 品牌标志提案</title>
+<style>
+  :root{
+    --paper:#faf8f4; --surface:#fff; --wash:#f3f0e9;
+    --ink:#1b1a17; --ink2:#46433d; --ink3:#77736a;
+    --line:#e2ded4; --line2:#c8c2b4;
+    --accent:#9a3b2a; --accent-wash:#f5ebe7;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:#efece5}
+  body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .sheet{width:940px;margin:40px auto;background:var(--paper);box-shadow:0 1px 0 var(--line),0 24px 60px rgba(27,26,23,.08);position:relative;overflow:hidden}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply}
+  .inner{position:relative;padding:64px 72px 72px}
+
+  .eyebrow{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.32em;color:var(--ink3);text-transform:uppercase}
+  .rule{height:1px;background:var(--line);margin:22px 0}
+
+  .cover{padding:78px 0 72px;text-align:center}
+  .cover img{width:150px;height:150px;display:block;margin:0 auto 26px}
+  .cover h1{font-family:var(--serif);font-weight:600;font-size:104px;line-height:1;letter-spacing:.16em;text-indent:.16em}
+  .cover .tag{font-size:13px;letter-spacing:.42em;color:var(--ink3);margin-top:26px;text-indent:.42em}
+  .cover .sub{font-family:var(--serif);font-size:17px;color:var(--ink2);margin-top:14px;letter-spacing:.06em}
+
+  h2{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.08em;display:flex;align-items:baseline;gap:14px}
+  h2 i{font-family:var(--sans);font-style:normal;font-size:11px;letter-spacing:.3em;color:var(--ink3);font-weight:400}
+  .lead{font-size:13.5px;line-height:1.9;color:var(--ink2);margin-top:12px;max-width:640px}
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+  .card{border:1px solid var(--line);background:var(--surface);padding:30px 20px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;position:relative}
+  .card.ink{background:var(--ink);border-color:var(--ink)}
+  .card .cap{position:absolute;left:14px;bottom:12px;font-size:11px;letter-spacing:.18em;color:var(--ink3)}
+  .card.ink .cap{color:#8b857a}
+  .card img{display:block}
+  .sizes{display:flex;align-items:flex-end;gap:22px;margin-top:4px}
+  .sizes figure{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .sizes figcaption{font-size:10.5px;color:var(--ink3);letter-spacing:.08em}
+
+  .lockup{margin-top:26px;display:flex;flex-direction:column;gap:18px}
+  .lockup .band{display:flex;align-items:center;justify-content:center;padding:30px 24px;border:1px solid var(--line);background:var(--surface)}
+  .lockup .band.ink{background:var(--ink);border-color:var(--ink)}
+  .lockup img.h{width:440px;height:auto;display:block}
+  .lockup img.s{width:260px;height:auto;display:block}
+
+  .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:24px}
+  .sw{border:1px solid var(--line);background:var(--surface);padding:0 0 12px}
+  .sw .chip{height:76px}
+  .sw b{display:block;font-size:12.5px;font-weight:600;margin:12px 12px 2px}
+  .sw span{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--ink3);margin:0 12px}
+
+  .cols{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;margin-top:24px}
+  .type-demo .big{font-family:var(--serif);font-weight:600;font-size:64px;letter-spacing:.14em;line-height:1.1}
+  .type-demo p,.notes p{font-size:13px;line-height:1.85;color:var(--ink2);margin-top:10px}
+  .notes ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+  .notes li{font-size:13px;line-height:1.75;color:var(--ink2);padding-left:16px;position:relative}
+  .notes li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--accent)}
+  .notes li b{color:var(--ink);font-weight:600}
+
+  .alts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+  .alt{border:1px solid var(--line);background:var(--surface);padding:20px 20px 18px}
+  .alt .n{font-family:var(--serif);font-weight:600;font-size:26px;letter-spacing:.12em}
+  .alt p{font-size:12.5px;line-height:1.8;color:var(--ink3);margin-top:8px}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.2em;color:var(--ink3)}
+  .foot img{width:26px;height:26px;opacity:.9}
+
+  section{margin-top:56px}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="inner">
+    <div class="eyebrow"><span>Brand Identity Proposal</span><span>2027 · 小学 1–6 年级练习题库</span></div>
+    <div class="rule"></div>
+
+    <div class="cover">
+      <img src="yanxi-mark.svg" alt="砚习标志">
+      <h1>砚习</h1>
+      <div class="tag">YANXI</div>
+      <div class="sub">纸上练习，日日研习</div>
+    </div>
+
+    <section>
+      <h2>标志解读 <i>THE MARK</i></h2>
+      <p class="lead">一方砚台，半池浓墨，起笔处一点朱砂。砚台轮廓取圆角方印，墨池以一道浅弧托出墨面，朱砂点是唯一的颜色——像老师落在作业本上的那一点红，也像每天的日课。全部由基本几何构成，只用墨、纸、朱砂三色，放大不飘、缩小不糊。</p>
+      <div class="grid3">
+        <div class="card"><img src="yanxi-mark.svg" width="132" height="132" alt=""><span class="cap">正形 / 纸底</span></div>
+        <div class="card ink"><img src="yanxi-mark-inverse.svg" width="132" height="132" alt=""><span class="cap">反白 / 墨底</span></div>
+        <div class="card">
+          <div class="sizes">
+            <figure><img src="yanxi-favicon.svg" width="48" height="48" alt=""><figcaption>48</figcaption></figure>
+            <figure><img src="yanxi-favicon.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+            <figure><img src="yanxi-favicon.svg" width="20" height="20" alt=""><figcaption>20</figcaption></figure>
+          </div>
+          <span class="cap">小尺寸 / 导航与标签页</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>标准组合 <i>THE LOCKUP</i></h2>
+      <p class="lead">横版用于页头与信纸抬头，竖版用于封面与分享图。字标用宋体（思源宋体 / 宋体），字距略放，图形与字标间距约为图形宽度的 1/4。</p>
+      <div class="lockup">
+        <div class="band"><img class="h" src="yanxi-logo-horizontal.svg" alt="砚习 横版标准组合"></div>
+        <div class="band ink"><img class="h" src="yanxi-logo-horizontal-inverse.svg" alt="砚习 横版反白组合"></div>
+        <div class="band"><img class="s" src="yanxi-logo-stacked.svg" alt="砚习 竖版组合"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>色彩 <i>PALETTE</i></h2>
+      <p class="lead">延续站点现有的纸墨印刷体系，不新增色相：纸白承托、墨色主笔、朱砂仅作点题。</p>
+      <div class="swatches">
+        <div class="sw"><div class="chip" style="background:#1b1a17"></div><b>墨</b><span>#1B1A17</span></div>
+        <div class="sw"><div class="chip" style="background:#faf8f4"></div><b>纸</b><span>#FAF8F4</span></div>
+        <div class="sw"><div class="chip" style="background:#9a3b2a"></div><b>朱砂</b><span>#9A3B2A</span></div>
+        <div class="sw"><div class="chip" style="background:#77736a"></div><b>副墨</b><span>#77736A</span></div>
+        <div class="sw"><div class="chip" style="background:#e2ded4"></div><b>丝线</b><span>#E2DED4</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>字体与用法 <i>TYPOGRAPHY</i></h2>
+      <div class="cols">
+        <div class="type-demo">
+          <div class="big">砚习</div>
+          <p>字标：思源宋体 / Noto Serif SC 600，字距 +0.08em～0.16em；副标：思源黑体 / Noto Sans SC，字距 +0.32em，常用 21–22px。标题可用宋体，正文沿用站点黑体。</p>
+        </div>
+        <div class="notes">
+          <ul>
+            <li><b>留白：</b>标志四周净空 ≥ 标志宽度的 25%。</li>
+            <li><b>最小尺寸：</b>图形标志不小于 20px，横版组合不小于 120px 宽。</li>
+            <li><b>禁止：</b>不拉伸、不旋转、不加描边阴影、不换色相；反白时朱砂提亮为 #B8492F。</li>
+            <li><b>纹理：</b>只允许叠加极淡纸张颗粒，不改变几何形状。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>备选名 <i>ALTERNATES</i></h2>
+      <p class="lead">如果「砚习」偏文气，下面三个同样按站点调性取名，可直接换字标而不改图形。</p>
+      <div class="alts">
+        <div class="alt"><div class="n">墨格</div><p>墨 + 田字格，最直白地指向小学练字与练习本；图形可换为田字格加一点朱砂。</p></div>
+        <div class="alt"><div class="n">时习</div><p>取自「学而时习之」，强调每日一练与复习；与站点「今日一题」呼应。</p></div>
+        <div class="alt"><div class="n">寸卷</div><p>寸纸只卷，轻盈谦和；适合强调打印用纸、小册子与试卷的特色。</p></div>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span>砚习 YANXI · 品牌标志提案</span>
+      <img src="yanxi-mark.svg" alt="">
+    </div>
+  </div>
+</div>
+</body>
+</html>
