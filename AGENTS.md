@@ -30,11 +30,13 @@
 │   ├── checks.py          项目级部署检查（校验安全中间件，静默 simpleui 导致的 security.W002）
 │   ├── urls.py            根路由：/admin/ 与 /api/
 │   ├── asgi.py / wsgi.py
-├── exercises/             业务应用（示例接口 + 联系页在线留言存储）
+├── exercises/             业务应用（示例接口 + 联系页在线留言存储与新增接口）
 │   ├── views.py           index 视图，返回 JsonResponse
-│   ├── urls.py            app_name = 'exercises'
+│   ├── urls.py            app_name = 'exercises'；`contact/messages/` 挂载在 /api/ 下
+│   ├── api.py             公开接口 create_contact_message（POST /api/contact/messages/，CSRF + 校验 + 限流 + 入库）
 │   ├── models.py          ContactMessage（联系页在线留言：称呼/身份/邮箱/主题/留言内容/提交时间）
 │   ├── admin.py           注册 ContactMessageAdmin（后台可查看/搜索/按身份与主题筛选）
+│   ├── tests.py           11 个后端测试（创建入库/校验/限流/CSRF/405/413）
 │   └── migrations/0001_initial.py（exercises_contactmessage 表）
 ├── accounts/              账号与云同步应用（用户认证、邮箱/手机号验证、找回密码、错题本与打印记录后端存储）
 │   ├── models.py          UserProfile / AuthToken / PhoneCode / WrongBookItem / PrintRecord
@@ -104,7 +106,7 @@
 | `/templates` | 模板库 | **17 份可打印书写用纸**（不是试卷），按学科与用途筛选，附版式规格与打印注意事项 |
 | `/chinese/hanzi` | 语文专项练习（汉字书写 / 看拼音写词） | 页内 `.type-bar` 六题型：汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词（`?type=zitie|bishun|miaohong-bishun|miaohong-pinyin|pinyin-write|pinyin-word`，默认 `zitie`）。汉字类题型支持自定义练习内容（`content`，输入即预览、按输入顺序保留重复汉字、内容超过一页自动分页、**空行或单独一行 `---` 强制另起一页**、忽略标点字母数字空格，默认 22 字）；**看拼音写词**（`pinyin-word`）一个词一组括号（括号里可以有 1 / 2 / 3 / 4 个位，按空格分词决定，组内拼音与拼音之间不隔开）：上方直接印带声调拼音（不用四线格）、每个拼音正下方一个书写位，每个位可单独打字（一位一个字、取最后输入的一个字），打出的字居中显示在该拼音正下方并随纸张打印（作答存内存，侧栏可「清空所填」）；空格分词决定每组几位与组间距（下一组另起一个括号、组间距更大）与整词去重，整词不跨行拆开（超长词按每行最大位数分段、每段各自成组），每行最多 12 位（A4）/ 7 位（小册子）整页印满括号格（空白行按空白括号组填满：A4 4+4+4、小册子 4+3）；输入拼音时音节后数字 1–4 自动标声调、不写数字不标声调，`v` 代 `ü`，也可直接输入汉字自动注音。**所有题型每页都印满整页格子**：自定义内容不够整页时，行式题型余下补空白格（字帖为田字格、看拼音写字 / 带拼音描红为拼音田字格），字块题型（按笔顺 / 带笔顺描红）的笔顺行（按笔顺描红为 15 / 8 格田字格行、带笔顺描红为 15 / 8 格示范田字格行）在行尾补空白格铺满整行，字块下方再按剩余高度补空白田字格行。打印版式 A4 / 32 开小册子（`format=a4|booklet`，`cover=0` 关闭小册子封面，`sides=single` 单面自然页序，`rotate=1` 背面旋转 180°），**无实际内容的补齐页留白、不显示**，整张都无内容的印张也会略去（骑马钉页数仍补齐到 4 的倍数）；宽屏与数学专项练习同一套侧栏布局（左侧 320px 设置卡：练习内容、打印版式、小册子封面开关 / 打印面 / 背面方向、说明卡，底部操作条为打印按钮），右侧按真实尺寸渲染 A4 练习纸或 A4 横向印张；顶部导航高亮语文 |
 | `/templates/:id` | 用纸预览 | **打印版式二选一**：A4 标准练习纸（210×297mm 单页）/ 32 开练习本小册子（122×175mm 单页，自动封面、补齐 4 的倍数、A4 横向双页拼版） |
-| `/contact` | 联系 | 联系方式表、在线留言（仅存 localStorage）、常见问题 |
+| `/contact` | 联系 | 联系方式表、在线留言（提交到后端 `/api/contact/messages/` 写入 ContactMessage 表，本机另存一份历史列表）、常见问题 |
 
 题库数据在 `frontend/src/data/`，共 6708 题：手写题 108 题（3 科 × 6 年级 × 6 题，编号 01–06，保留在各组最前）＋
 自动生成题 6600 题（每年级每科每题型至少 100 题，存于 `src/data/bank/`，由三科入口文件合并）。
@@ -866,6 +868,18 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
 - 注释与文档使用简体中文
 - 新增 Python 依赖后同步更新 `requirements.txt`
 - 根目录已有 `.gitignore`，已忽略 `.venv/`、`frontend/node_modules/`、`frontend/dist/`、`db.sqlite3`、`__pycache__/`、`.env` 与临时目录
+
+## 联系页在线留言（exercises）
+
+`exercises` 应用挂载在 `/api/` 下（`mysite/urls.py` include），提供公开的在线留言新增接口，数据写入 SQLite 表 `exercises_contactmessage`（模型 `ContactMessage`）。
+
+| 路由 | 方法 | 说明 |
+|---|---|---|
+| `/api/contact/messages/` | POST | 新增一条在线留言（无需登录，受 Django CSRF 保护）：请求 JSON `{name, identity, email, topic, content}`；`name` 1–40 字、`email` ≤120 且格式合法、`content` 10–2000 字、`identity` ∈ parent/teacher/student/other、`topic` ∈ content/template/cooperation/bug/other，字段均去首尾空白并做类型校验；成功 201 返回 `{ok: true, message: {id, name, identity, identityLabel, email, topic, topicLabel, content, createdAt}}`；校验失败 400 `{error, errors: {字段: 提示}}`；非 POST 405（`Allow: POST`）；请求体 >32 KB 413；同 IP 10 次/10 分钟滑窗限流 429 |
+
+- 前端：`ContactView.vue` 提交时调用 `apiFetch('/api/contact/messages/', { method: 'POST', body: payload })`（自动携带 `X-CSRFToken`），服务端保存成功后才显示成功提示并把返回记录写入本机「我的留言」（最多 30 条，可删除）；写本机失败不影响已提交的留言；提交中按钮禁用，失败展示服务端 `error` 并回填字段错误。
+- 后台：Django admin「在线留言」可查看、搜索（称呼/邮箱/内容）、按身份与主题筛选。
+- 测试：`manage.py test exercises`（11 个用例：创建入库与返回字段、去空白、全字段校验、缺失字段、全部选项、非法与超长请求体、405、限流、CSRF 强制、后台注册）。
 
 ## 用户认证与云同步（accounts）
 

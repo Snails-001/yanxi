@@ -1,8 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { contact, faqs } from '../data/site.js'
+import { apiFetch } from '../composables/useAuth.js'
 
 const STORAGE_KEY = 'practice-bank:messages:v1'
+const SUBMIT_URL = '/api/contact/messages/'
 const MAX_MESSAGES = 30
 const LIMITS = { name: 40, email: 120, content: 2000 }
 const VALID_IDENTITIES = new Set(contact.identities.map((i) => i.value))
@@ -37,6 +39,8 @@ function loadMessages() {
 
 const messages = ref(loadMessages())
 const submitted = ref(false)
+const submitting = ref(false)
+const submitError = ref('')
 const saveError = ref('')
 const errors = ref({})
 
@@ -54,7 +58,7 @@ function saveMessages(list) {
     saveError.value = ''
     return true
   } catch (e) {
-    saveError.value = '浏览器本地存储空间不足或不可用，留言未保存；请先删除部分旧留言再试。'
+    saveError.value = '浏览器本地存储空间不足或不可用，本机留言记录未保存；请先删除部分旧留言再试。'
     return false
   }
 }
@@ -78,11 +82,12 @@ function validate() {
   return Object.keys(next).length === 0
 }
 
-function submit() {
+async function submit() {
   submitted.value = false
+  submitError.value = ''
+  if (submitting.value) return
   if (!validate()) return
-  const record = {
-    id: Date.now(),
+  const payload = {
     name: form.value.name.trim(),
     identity: VALID_IDENTITIES.has(form.value.identity)
       ? form.value.identity
@@ -90,16 +95,36 @@ function submit() {
     email: form.value.email.trim(),
     topic: VALID_TOPICS.has(form.value.topic) ? form.value.topic : contact.topics[0].value,
     content: form.value.content.trim(),
-    createdAt: new Date().toLocaleString('zh-CN', { hour12: false }),
   }
-  const next = [record, ...messages.value].slice(0, MAX_MESSAGES)
-  if (!saveMessages(next)) {
-    messages.value = loadMessages()
-    return
+  submitting.value = true
+  try {
+    const data = await apiFetch(SUBMIT_URL, { method: 'POST', body: payload })
+    const saved = data && data.message ? data.message : null
+    const record = {
+      id: saved ? Number(saved.id) || Date.now() : Date.now(),
+      name: saved && typeof saved.name === 'string' ? saved.name : payload.name,
+      identity: VALID_IDENTITIES.has(saved && saved.identity) ? saved.identity : payload.identity,
+      email: saved && typeof saved.email === 'string' ? saved.email : payload.email,
+      topic: VALID_TOPICS.has(saved && saved.topic) ? saved.topic : payload.topic,
+      content: saved && typeof saved.content === 'string' ? saved.content : payload.content,
+      createdAt:
+        saved && typeof saved.createdAt === 'string' && saved.createdAt
+          ? saved.createdAt
+          : new Date().toLocaleString('zh-CN', { hour12: false }),
+    }
+    // 留言已真实写入服务器；本机列表只作「我的留言」备份展示，写本机失败不影响本次提交
+    const next = [record, ...messages.value].slice(0, MAX_MESSAGES)
+    if (saveMessages(next)) messages.value = next
+    form.value.content = ''
+    submitted.value = true
+  } catch (err) {
+    if (err && err.errors && typeof err.errors === 'object') {
+      errors.value = { ...err.errors }
+    }
+    submitError.value = (err && err.message) || '留言提交失败，请稍后再试'
+  } finally {
+    submitting.value = false
   }
-  messages.value = next
-  submitted.value = true
-  form.value.content = ''
 }
 
 function removeMessage(id) {
@@ -174,8 +199,9 @@ const hasMessages = computed(() => messages.value.length > 0)
             </div>
 
             <div v-if="submitted" class="notice notice--ok" style="margin-bottom: 20px">
-              留言已保存到当前浏览器本地，不会提交到服务器，可在右侧「我的留言」查看或删除。
+              留言已提交成功，我们会通过邮箱尽快回复；右侧「我的留言」仅在本机保留一份记录，可随时删除。
             </div>
+            <div v-if="submitError" class="notice" role="alert" style="margin-bottom: 20px">{{ submitError }}</div>
             <div v-if="saveError" class="notice" style="margin-bottom: 20px">{{ saveError }}</div>
 
             <form @submit.prevent="submit">
@@ -221,7 +247,9 @@ const hasMessages = computed(() => messages.value.length > 0)
               </label>
 
               <div class="btn-row" style="margin-top: 22px">
-                <button type="submit" class="btn btn--solid">提交留言</button>
+                <button type="submit" class="btn btn--solid" :disabled="submitting">
+                  {{ submitting ? '提交中…' : '提交留言' }}
+                </button>
               </div>
             </form>
           </div>
@@ -229,7 +257,7 @@ const hasMessages = computed(() => messages.value.length > 0)
           <div>
             <div class="section-head">
               <h2>我的留言</h2>
-              <span class="more muted small">仅保存在本机浏览器，最多 {{ MAX_MESSAGES }} 条</span>
+              <span class="more muted small">仅在本机保留记录，最多 {{ MAX_MESSAGES }} 条</span>
             </div>
 
             <div v-if="!hasMessages" class="empty">

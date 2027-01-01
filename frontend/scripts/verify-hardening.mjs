@@ -51,6 +51,16 @@ check(read('src/components/PrintRecordsPanel.vue').includes('sanitizeRoute(rec.r
 const contact = read('src/views/ContactView.vue')
 check(contact.includes('MAX_MESSAGES = 30') && contact.includes('LIMITS'), '留言条数与字段长度上限')
 check(contact.includes('浏览器本地存储空间不足'), '留言配额异常可见提示')
+check(contact.includes("SUBMIT_URL = '/api/contact/messages/'")
+  && contact.includes("apiFetch(SUBMIT_URL, { method: 'POST', body: payload })"),
+  '在线留言通过 API 写入后端 ContactMessage 表')
+check(!contact.includes('不会提交到服务器') && !read('src/data/site.js').includes('不会提交到服务器'),
+  '留言文案不再声称只保存在浏览器本地')
+const contactApi = read(path.join(project, 'exercises/api.py'))
+check(contactApi.includes('ContactMessage.objects.create(') && contactApi.includes('validate_email'),
+  '留言接口服务端二次校验并写入 ContactMessage')
+check(read(path.join(project, 'exercises/urls.py')).includes("path('contact/messages/', api.create_contact_message"),
+  '/api/contact/messages/ 路由已注册')
 const wrong = read('src/composables/useWrongBook.js')
 check(wrong.includes('typeof x === \'string\'') && wrong.includes('MAX_ITEMS'), '错题本元素类型与数量校验')
 
