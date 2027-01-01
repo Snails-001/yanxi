@@ -95,5 +95,13 @@ check(idxSystemSong >= 0, '衬线字体栈包含系统宋体（Songti SC / STSon
 check(idxSystemSong >= 0 && (idxSourceHan < 0 || idxSystemSong < idxSourceHan),
   '衬线字体栈系统宋体优先于 Source Han Serif SC，避免打印时字宽错误导致标题重叠')
 
+// 打印一致性：数学专项练习纸在打印时也必须撑满 @page 12 mm 边距内的 273 mm 版心（留 1 mm 舍入余量）。
+// 若打印态把 min-height 归零，题目网格失去弹性高度，40 题只占半张 A4。
+const mainCss = read('src/styles/main.css')
+check(mainCss.includes('.arith-sheet { min-height: 272mm; break-inside: avoid; page-break-inside: avoid; }'),
+  '数学专项练习纸打印态撑满 A4 版心（272 mm），与屏幕预览一致')
+check(!/\.arith-sheet,\s*\.arith__answers\s*\{[^}]*min-height:\s*0;/.test(mainCss),
+  '数学专项打印态不再把练习纸 min-height 归零')
+
 console.log(`hardening checks: ${checks}, errors: ${errors}`)
 if (errors > 0) process.exit(1)

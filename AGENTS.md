@@ -448,6 +448,9 @@
   小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」，右侧为「32 开 122 × 175 mm」。
   **A4 汉字页高度预算**：页眉 13.5 + 正文 250 + 页脚 6.5 = 270 mm（可用 273 mm，留 3 mm 防打印舍入溢出；
   271 mm 曾导致第二页页脚掉到第 3 页）；打印时 `.hz-sheet .hz-body { height: 250mm }` 不变，每页行数不受影响。
+  **数学专项练习纸打印高度**：打印态 `.arith-sheet { min-height: 272mm }`（`@page` 12 mm 边距内 273 mm 版心，留 1 mm 舍入余量），
+  让 `.arith-grid` 的 `flex: 1` 把题目网格撑满整张 A4，与屏幕预览（297 mm 含 12 mm 内边距）一致；
+  `.arith__answers` 仍为 `min-height: 0`（答案页按内容流）。曾把两者一起归零，导致 40 题只占半张 A4。
   **衬线字体栈必须系统宋体优先**（2027-01-01 用户反馈「打印出的产物与预览栏不一致 / 标题也有缺失」）：
   `--serif` 现为 `"Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`。
   历史上把 `"Source Han Serif SC"` 排首位，机器上若只装了用户级 Heavy 单字重（HKCU 字体「Source Han Serif SC Heavy」），

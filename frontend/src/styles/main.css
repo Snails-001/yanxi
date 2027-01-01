@@ -2748,14 +2748,17 @@ details.fold > .fold__body {
   .arith-sheet,
   .arith__answers {
     width: auto;
-    min-height: 0;
     border: 0;
     padding: 0;
     margin: 0;
     max-width: none;
     background: #fff;
   }
-  .arith-sheet { break-inside: avoid; page-break-inside: avoid; }
+  .arith__answers { min-height: 0; }
+  /* 练习纸在屏幕上是 210 × 297 mm（12 mm 内边距，版心 273 mm）。打印时把 297 mm 归零后，
+     题目网格 flex:1 失去可撑满的高度、只按内容收成一团，一张 A4 变成半张纸。
+     这里让每张练习纸撑满 @page 12 mm 边距内的 273 mm 版心（留 1 mm 舍入余量），预览即所得。 */
+  .arith-sheet { min-height: 272mm; break-inside: avoid; page-break-inside: avoid; }
   .arith-sheet + .arith-sheet {
     break-before: page;
     page-break-before: always;
