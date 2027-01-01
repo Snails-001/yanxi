@@ -759,13 +759,15 @@ details.fold > .fold__body {
   max-width: 820px;
   margin: 0 auto;
 }
-/* 试卷末页右下角品牌标 */
+/* 试卷末页页脚：中间地址提示、右下角品牌标 */
 .exam__foot {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
   margin-top: 20px;
   font-size: 13px;
 }
+.exam__foot > .foot-center { grid-column: 2; color: var(--ink-2); }
 .exam__title {
   text-align: center;
   font-size: 22px;
@@ -899,16 +901,36 @@ details.fold > .fold__body {
   letter-spacing: 0.14em;
   margin-right: -0.14em;
 }
-/* 纸页右下角版记：页码在上、品牌标在下（无页码的纸只有品牌标） */
-.sheet-foot-mark {
+/* 纸页页脚中间：品牌标 + 地址提示（LOGO 字标在前，提示在后），整组居中 */
+.foot-center {
   display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.6mm;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4mm;
+  justify-self: center;
   line-height: 1;
   white-space: nowrap;
 }
-.sheet-foot-mark--start { align-items: flex-start; }
+/* 页脚右侧页码 / 纸张规格：贴右对齐 */
+.foot-end { justify-self: end; white-space: nowrap; }
+.foot-note {
+  font-size: 0.92em;
+  line-height: 1.15;
+}
+/* 小册子单页只有 104 mm 版心：提示折成两行（说明 / 网址），字号缩小避免挤压两侧 */
+.paper--booklet .paper__foot .foot-note,
+.booklet-cover__foot .foot-note {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 5.6pt;
+  line-height: 1.12;
+  text-align: center;
+}
+.paper--booklet .paper__foot .foot-center,
+.booklet-cover__foot .foot-center { gap: 1mm; }
+.paper--booklet .paper__foot .foot-center .brandmark,
+.booklet-cover__foot .foot-center .brandmark { font-size: 6pt; }
 @media print {
   .brandmark {
     -webkit-print-color-adjust: exact;
@@ -962,14 +984,16 @@ details.fold > .fold__body {
 }
 
 .paper__foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
   gap: 4mm;
   margin-top: 4mm;
   font-size: 8pt;
   color: #6f6f6f;
 }
+.paper__foot > .foot-center { grid-column: 2; }
+.paper__foot > .foot-end { grid-column: 3; }
 .paper__foot .brandmark { color: #1b1a17; }
 
 /* 网格：田字格 / 米字格 / 方格 */
@@ -1144,7 +1168,8 @@ details.fold > .fold__body {
 .paper--booklet .paper__foot {
   flex: 0 0 auto;
   margin-top: 0;
-  align-items: flex-end;
+  align-items: end;
+  gap: 2mm;
   font-size: 7pt;
 }
 /* 小册子版面常比可用区窄（格距不变、只减行列），居中比左对齐更平衡。
@@ -1213,14 +1238,16 @@ details.fold > .fold__body {
 }
 .booklet-cover__note p + p { margin-top: 2mm; }
 .booklet-cover__foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
   gap: 3mm;
   margin-top: 5mm;
   font-size: 7pt;
   color: #6f6f6f;
 }
+.booklet-cover__foot > .foot-center { grid-column: 2; }
+.booklet-cover__foot > :last-child { grid-column: 3; justify-self: end; }
 .booklet-cover__foot .brandmark {
   color: #1b1a17;
   font-size: 8pt;
@@ -1682,15 +1709,17 @@ details.fold > .fold__body {
    练习纸是 flex 列，margin-top: auto 把页脚推到纸底 */
 .arith-sheet__foot {
   flex: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
   gap: 4mm;
   margin-top: auto;
   padding-top: 4mm;
   font-size: 8.5pt;
   color: var(--ink-2);
 }
+.arith-sheet__foot > .foot-center { grid-column: 2; }
+.arith-sheet__foot > .foot-end { grid-column: 3; }
 .arith-sheet__foot .brandmark { color: var(--ink); }
 
 /* 趣味数学题卡：A4 横向 297 × 210 mm；正方形原图按原始比例等比缩放为 200 × 200 mm 居中，
@@ -2284,12 +2313,14 @@ details.fold > .fold__body {
 .hz-sheet__foot {
   flex: none;
   height: 6.5mm;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
   font-size: 7pt;
   color: #444;
 }
+.hz-sheet__foot > .foot-center { grid-column: 2; }
+.hz-sheet__foot > .foot-end { grid-column: 3; }
 
 /* 行式版面（字帖 / 拼音田字格）：整行居中，行内每格 12 mm */
 .hz-rows { width: max-content; margin: 0 auto; }

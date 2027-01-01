@@ -65,8 +65,8 @@
     │   ├── components/    SiteHeader / SiteFooter / QuestionCard / PickerBar
     │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
-    │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供各纸张页脚 / 卷末使用）
-    │   │                 PrintRecordsPanel（全站打印记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
+    │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供 PrintFoot 与各纸张页脚使用）
+    │   │                 PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站打印记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
     │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
     │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / TemplateDetailView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
@@ -429,11 +429,14 @@
   **小册子 `.hz-sheet.hz-booklet-page` 必须覆盖 `min-height: 0`**，否则 A4 的 `min-height: 297mm` 会把小册子单页撑高。
   **打印页不设标题下的说明行**（2027-01-01）：A4 汉字练习纸页眉（`.hz-sheet__head`，固定 13.5 mm，标题下直接是姓名 / 班级 / 日期栏，纵向居中）、
   数学专项练习纸（`.arith-sheet__head`）、试卷卷头（`.exam__title` 下直接 `.exam__meta`）与参考答案区（`arith__answers` 无题组编号说明行）均已去掉说明文字。
-  **所有打印纸右下角显示品牌标**（2027-01-01，`components/BrandMark.vue`：砚池图形 + 「砚习」字标，颜色 `currentColor` + 朱砂点，
-  打印保留颜色）：统一用 `.sheet-foot-mark` 列结构——**页码在上、品牌标在下**（无页码的纸只显示品牌标），右对齐。
-  接入处：`PaperSheet` 页脚（左规格 / 小册子书名，右 `.sheet-foot-mark`）、`HanziPage` A4 页脚（固定 6.5 mm，字号 7pt）与小册子页脚、
-  数学专项 `arith-sheet` 页脚（多页显示「第 x 页 / 共 y 页」）与 `arith__answers` 页脚、`ExamSheet` 卷末 `.exam__foot`；
-  小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」在上、品牌标在下（`.sheet-foot-mark--start`）。
+  **所有打印纸页脚中间显示品牌标 + 地址提示**（2027-01-01，`components/BrandMark.vue`：砚池图形 + 「砚习」字标，颜色 `currentColor` + 朱砂点，
+  打印保留颜色）：统一由 `components/PrintFoot.vue`（`.foot-center` = `BrandMark` 在前 + `.foot-note` 文字在后）居中呈现，
+  文案取自 `data/site.js` 的 `repoUrl`：「生成更多内容请访问网址：https://github.com/Snails-001/yanxi」。
+  页脚均为三栏 `grid-template-columns: 1fr auto 1fr`：左侧纸名 / 规格 / 页数统计、中间 `.foot-center`、右侧 `.foot-end`（页码或纸张尺寸，贴右）。
+  接入处：`PaperSheet` 页脚（左规格 / 小册子书名，右 `pageText`）、`HanziPage` A4 页脚（固定 6.5 mm，字号 7pt）与小册子页脚、
+  数学专项 `arith-sheet` 页脚（多页时右侧「第 x 页 / 共 y 页」）与 `arith__answers` 页脚、`ExamSheet` 卷末 `.exam__foot`（仅居中品牌标 + 提示）；
+  小册子单页版心仅 104 mm：提示折成两行（说明 / 网址）、字号 5.6pt、品牌标 6pt，避免挤压两侧；
+  小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」，右侧为「32 开 122 × 175 mm」。
   **A4 汉字页高度预算**：页眉 13.5 + 正文 250 + 页脚 6.5 = 270 mm（可用 273 mm，留 3 mm 防打印舍入溢出；
   271 mm 曾导致第二页页脚掉到第 3 页）；打印时 `.hz-sheet .hz-body { height: 250mm }` 不变，每页行数不受影响。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为

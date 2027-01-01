@@ -2,7 +2,7 @@
 import { computed, ref, nextTick, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import PickerBar from '../components/PickerBar.vue'
-import BrandMark from '../components/BrandMark.vue'
+import PrintFoot from '../components/PrintFoot.vue'
 import ClockFace from '../components/ClockFace.vue'
 import WordExplain from '../components/WordExplain.vue'
 import { randomSeed } from '../data/arith.js'
@@ -590,10 +590,8 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                 </div>
 
                 <footer class="arith-sheet__foot">
-                  <span class="sheet-foot-mark">
-                    <span v-if="pages.length > 1">第 {{ si + 1 }} 页 / 共 {{ pages.length }} 页</span>
-                    <BrandMark />
-                  </span>
+                  <PrintFoot />
+                  <span v-if="pages.length > 1" class="foot-end">第 {{ si + 1 }} 页 / 共 {{ pages.length }} 页</span>
                 </footer>
               </div>
 
@@ -615,9 +613,7 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                   </span>
                 </div>
                 <footer class="arith-sheet__foot arith__answers__foot">
-                  <span class="sheet-foot-mark">
-                    <BrandMark />
-                  </span>
+                  <PrintFoot />
                 </footer>
               </section>
             </div>

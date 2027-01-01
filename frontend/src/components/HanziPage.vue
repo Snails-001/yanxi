@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BrandMark from './BrandMark.vue'
+import PrintFoot from './PrintFoot.vue'
 import HanziCell from './HanziCell.vue'
 import { BOOKLET_PAGE, BOOKLET_MARGIN, BOOKLET_USABLE } from '../data/booklet.js'
 import {
@@ -313,21 +313,17 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
       </template>
     </div>
 
-    <!-- A4 页脚：右下角版记（页码在上、品牌标在下），固定 6.5 mm -->
+    <!-- A4 页脚：中间品牌标 + 地址提示，右侧页码，固定 6.5 mm -->
     <footer v-if="!isBooklet" class="hz-sheet__foot">
-      <span class="sheet-foot-mark">
-        <span>第 {{ pageNo }} 页 / 共 {{ total }} 页</span>
-        <BrandMark />
-      </span>
+      <PrintFoot />
+      <span class="foot-end">第 {{ pageNo }} 页 / 共 {{ total }} 页</span>
     </footer>
 
-    <!-- 小册子练习页：无页眉，页脚为标题 + 右下角版记（页码在上、品牌标在下） -->
+    <!-- 小册子练习页：无页眉，页脚为标题 + 中间品牌标与地址提示 + 右侧页码 -->
     <div v-if="isBooklet" class="paper__foot">
       <span>{{ title }}</span>
-      <span class="sheet-foot-mark">
-        <span>第 {{ pageNo }} 页 / 共 {{ total }} 页</span>
-        <BrandMark />
-      </span>
+      <PrintFoot />
+      <span class="foot-end">第 {{ pageNo }} 页 / 共 {{ total }} 页</span>
     </div>
   </div>
 </template>

@@ -142,6 +142,9 @@ export const contact = {
   ],
 }
 
+// 开源仓库地址：打印纸页脚中间统一显示
+export const repoUrl = 'https://github.com/Snails-001/yanxi'
+
 export const footerLinks = [
   { label: '首页', to: '/' },
   { label: '数学', to: '/math' },

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BrandMark from './BrandMark.vue'
+import PrintFoot from './PrintFoot.vue'
 import {
   splitStem,
   answerParts,
@@ -123,7 +123,7 @@ const sections = computed(() =>
     </div>
 
     <footer class="exam__foot">
-      <BrandMark />
+      <PrintFoot />
     </footer>
   </div>
 </template>
