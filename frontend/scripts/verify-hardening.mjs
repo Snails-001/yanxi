@@ -109,5 +109,32 @@ check(mainCss.includes('.arith-sheet { min-height: 268mm; break-inside: avoid; p
 check(!/\.arith-sheet,\s*\.arith__answers\s*\{[^}]*min-height:\s*0;/.test(mainCss),
   '数学专项打印态不再把练习纸 min-height 归零')
 
+// 打印标题改成 SVG 字形路径：屏幕仍显示文字，打印时画 Noto Serif SC 600 的字形轮廓，
+// 打印标题彻底不依赖本机字体（规避某些 Windows 环境下打印预览的衬线标题缺字 / 字宽错乱）。
+const printTitleSrc = read('src/components/PrintTitle.vue')
+const glyphData = read('src/data/serif-glyphs.js')
+check(mainCss.includes('.ptitle__svg { display: none; }'), '打印标题 SVG 默认隐藏（屏幕仍显示普通文字）')
+check(mainCss.includes('.ptitle--path .ptitle__text { display: none; }') && mainCss.includes('.ptitle--path .ptitle__svg'),
+  '打印时隐藏标题文字并改画 SVG 字形路径')
+check(printTitleSrc.includes("from '../data/serif-glyphs.js'") && printTitleSrc.includes('supported'),
+  'PrintTitle 引用字形表，缺字时回退普通文字')
+check(glyphData.includes('export const serifGlyphMetrics = { upem: 1000, ascent: 880, descent: 120 }'),
+  '字形表包含 em 盒度量（upem 1000 / ascent 880 / descent 120）')
+for (const ch of ['2', '0', '以', '内', '连', '加', '减', '混', '合', '参', '考', '答', '案', '汉', '字', '帖', '田', '格', '本', '·', '（', '）']) {
+  check(glyphData.includes(`${JSON.stringify(ch)}: [`), `字形表包含标题字符「${ch}」`)
+}
+for (const [file, snippet] of [
+  ['src/views/MathArithView.vue', '<PrintTitle :text="sheetTitle" />'],
+  ['src/views/MathArithView.vue', '<PrintTitle text="参考答案" />'],
+  ['src/components/ExamSheet.vue', '<PrintTitle :text="examTitle" />'],
+  ['src/components/ExamSheet.vue', '<PrintTitle :text="sec.title" />'],
+  ['src/components/HanziPage.vue', '<PrintTitle :text="title" />'],
+  ['src/components/BookletCover.vue', '<PrintTitle :text="template.name" />'],
+  ['src/components/HanziCover.vue', '<PrintTitle :text="title" />'],
+  ['src/components/PaperSheet.vue', '<PrintTitle :text="template.name" />'],
+]) {
+  check(read(file).includes(snippet), `${file} 打印标题改用 PrintTitle（${snippet}）`)
+}
+
 console.log(`hardening checks: ${checks}, errors: ${errors}`)
 if (errors > 0) process.exit(1)

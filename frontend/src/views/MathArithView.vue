@@ -3,6 +3,7 @@ import { computed, ref, nextTick, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import PickerBar from '../components/PickerBar.vue'
 import PrintFoot from '../components/PrintFoot.vue'
+import PrintTitle from '../components/PrintTitle.vue'
 import ClockFace from '../components/ClockFace.vue'
 import WordExplain from '../components/WordExplain.vue'
 import { randomSeed } from '../data/arith.js'
@@ -504,7 +505,7 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
             >
               <div v-for="(sheet, si) in pages" :key="`sheet-${si}`" class="arith-sheet">
                 <header class="arith-sheet__head">
-                  <h2 class="arith-sheet__title">{{ sheetTitle }}</h2>
+                  <h2 class="arith-sheet__title"><PrintTitle :text="sheetTitle" /></h2>
                   <div class="arith-sheet__info">
                     <span>姓名：____________</span>
                     <span>日期：____________</span>
@@ -601,7 +602,7 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
               </div>
 
               <section class="arith__answers">
-                <h3 class="serif">参考答案</h3>
+                <h3 class="serif"><PrintTitle text="参考答案" /></h3>
                 <div class="arith-answers" :style="{ '--cols': cfg.cols }">
                   <span
                     v-for="p in problems"

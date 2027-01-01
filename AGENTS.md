@@ -67,13 +67,13 @@
     │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
     │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供 PrintFoot 与各纸张页脚使用）
-    │   │                 PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
-    │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ index.js（题库模块级缓存 + id Map）
+    │   │                 PrintTitle（打印标题：屏幕显示文字，打印改画 SVG 字形路径，脱离系统字体）/ PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
+    │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ serif-glyphs.js（自动生成的打印标题矢量字形表）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
     │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / TemplateDetailView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
     ├── public/hanzi-data/ 9529 个汉字的笔顺笔画轮廓 JSON（{p 拼音, s 按笔顺的 SVG path 数组}）+ ARPHICPL.TXT 授权文本
     ├── public/fun-math/   4 张「数字开花」底图（flower-1..4-clean.webp 由全图连通域分类只擦文字笔画，轮廓与层级零改动、零残点；flower-1..4.webp 为去水印原图；flower-4-base.webp 为顶部空心字标题原图版；flower-4.webp 为去水印实心字备份）
-    ├── scripts/           题库生成与校验脚本（generate-question-bank.mjs / generate-site-meta.mjs / verify-question-bank.mjs / verify-arith.mjs / verify-math-practice.mjs / verify-hanzi.mjs / verify-print-records.mjs / verify-hardening.mjs / verify-auth.mjs / generate-hanzi-data.mjs / generators/ / data/hanzi-level1.txt 3500 常用字核对基准）
+    ├── scripts/           题库生成与校验脚本（generate-question-bank.mjs / generate-site-meta.mjs / verify-question-bank.mjs / verify-arith.mjs / verify-math-practice.mjs / verify-hanzi.mjs / verify-print-records.mjs / verify-hardening.mjs / verify-auth.mjs / generate-hanzi-data.mjs / generate-serif-glyphs.py（打印标题矢量字形表，需 fonttools）/ generators/ / data/hanzi-level1.txt 3500 常用字核对基准）
     ├── dist/              npm run build 产物
     └── node_modules/
 ```
@@ -453,15 +453,17 @@
   让 `.arith-grid` 的 `flex: 1` 把题目网格撑满整张 A4，与屏幕预览（297 mm 含 12 mm 内边距）一致；
   `.arith__answers` 仍为 `min-height: 0`（答案页按内容流）。曾把两者一起归零（只占半张 A4）；
   后改为 272 mm 时实体打印机 / 浏览器默认边距的可打印高度比 273 mm 少几毫米，页脚被挤到第二页（多打一页），故取 268 mm 留余量。
-  **衬线字体栈必须首选 Noto Serif SC**（2027-01-01 用户多次反馈「打印标题缺失 / 重叠」）：
-  `--serif` 现为 `"Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`。
-  历史问题一：把 `"Source Han Serif SC"` 排首位时，机器上只装了用户级 Heavy 单字重（HKCU 字体），
-  浏览器打印写出错误字宽（文字互相重叠、像缺字）。
-  历史问题二：改用 `"STSong"` / `"SimSun"` 后，这两个字体只有 400 单字重、`font-weight: 600` 依赖浏览器合成加粗，
-  在用户 Edge 打印预览里标题仍缺字 / 挤压（本机 headless 导出 PDF 正常，属环境相关的合成加粗打印缺陷）。
-  Noto Serif SC 是系统已装的 OpenType 可变字体（`C:\WINDOWS\Fonts\NotoSerifSC-VF.ttf`），含真实 600 字重，
-  不用合成加粗，屏幕与打印一致；macOS 无此字体时回退 Songti SC，Windows 未装时回退华文宋体 / 中易宋体。
-  `verify-hardening.mjs` 已加断言：Noto Serif SC 必须排在系统宋体之前。
+  **打印标题用 SVG 字形路径渲染**（2027-01-02 用户第 4 次反馈「标题还是缺字」后的最终方案）：
+  系统衬线字体（Source Han Serif SC Heavy / STSong / SimSun / Noto Serif SC 可变字体）在用户 Edge 打印预览里
+  都出现过标题字宽错乱（字符挤成一团、像缺字），而本机 headless 导出 PDF 正常，属环境相关的字体/打印缺陷。
+  现改为：`components/PrintTitle.vue` 屏幕仍渲染普通文字，`@media print` 下隐藏文字、改画
+  `src/data/serif-glyphs.js` 中预先导出的 Noto Serif SC（wght=600）字形 SVG path——打印标题完全不依赖字体，
+  任何环境输出一致；字形表之外的字符自动回退为普通文字，不会漏字。所有打印标题（数学专项标题 / 参考答案、
+  试卷卷头与大题标题、汉字字帖标题、小册子封面标题、模板纸标题）都改用 `<PrintTitle :text="…" />`。
+  字形表由 `python scripts/generate-serif-glyphs.py`（需 `fonttools`，默认取 `C://Windows//Fonts//NotoSerifSC-VF.ttf`）
+  生成，字符集取自各标题来源源码；改过标题文案后重新运行即可（`verify-hardening.mjs` 会校验常用标题字符在表中）。
+  `--serif` 现为 `"Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`，
+  仅决定屏幕上的衬线字体，不再影响打印标题。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为
   `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`ARPHICPL.TXT` 随目录发布）。**2027-01-01 起为全量覆盖**：
   收录 hanzi-writer-data 中「有笔画数据且有有效拼音」的全部 9529 字（不再只限 3500 常用字——之前输入「韦」等字会提示

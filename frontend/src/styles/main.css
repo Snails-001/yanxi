@@ -884,6 +884,18 @@ details.fold > .fold__body {
 
 /* ---------- 打印纸（模板库） ---------- */
 
+/* 打印标题：屏幕显示普通文字；打印时隐藏文字、改画 SVG 字形路径（见 PrintTitle.vue）。
+   这样打印标题完全不依赖本机安装的衬线字体，不会出现字宽错乱、标题挤成缺字。 */
+.ptitle__svg { display: none; }
+@media print {
+  .ptitle--path .ptitle__text { display: none; }
+  .ptitle--path .ptitle__svg {
+    display: inline-block;
+    vertical-align: -0.12em; /* 字形基线落在文字基线上（下方降部 120/1000 em） */
+    fill: currentColor;
+  }
+}
+
 /* 打印纸品牌标：砚池图形 +「砚习」字标（各纸张组件：PaperSheet / HanziPage / ExamSheet /
    arith-sheet / 小册子封面）。尺寸随父级字号；纸张内以墨色 + 朱砂点呈现。 */
 .brandmark {

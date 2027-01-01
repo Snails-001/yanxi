@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
+import PrintTitle from './PrintTitle.vue'
 import {
   splitStem,
   answerParts,
@@ -31,6 +32,11 @@ function decorateQuestion(q) {
   return { ...q, layout, parts, appendAnswer }
 }
 
+const examTitle = computed(() =>
+  `${props.paper.subjectName}${props.paper.gradeName} · ${props.paper.preset.name}` +
+  (props.paper.setLabel ? `（${props.paper.setLabel}）` : '')
+)
+
 const sections = computed(() =>
   props.paper.sections
     .filter((s) => s.questions.length)
@@ -47,7 +53,7 @@ const sections = computed(() =>
     ]"
   >
     <h2 class="exam__title">
-      {{ paper.subjectName }}{{ paper.gradeName }} · {{ paper.preset.name }}<template v-if="paper.setLabel">（{{ paper.setLabel }}）</template>
+      <PrintTitle :text="examTitle" />
     </h2>
 
     <div class="exam__meta">
@@ -63,7 +69,7 @@ const sections = computed(() =>
 
     <div v-for="sec in sections" :key="sec.title" class="exam__section">
       <h3>
-        {{ sec.title }}
+        <PrintTitle :text="sec.title" />
         <span class="small muted">
           （共 {{ sec.questions.length }} 题，{{ sec.score }} 分）
         </span>

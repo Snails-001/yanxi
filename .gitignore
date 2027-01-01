@@ -11,7 +11,7 @@ db.sqlite3-journal
 
 # 生产构建与本地数据
 staticfiles/
-data/
+/data/
 
 # 前端依赖与构建产物
 frontend/node_modules/

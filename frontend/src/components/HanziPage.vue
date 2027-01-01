@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
+import PrintTitle from './PrintTitle.vue'
 import HanziCell from './HanziCell.vue'
 import { BOOKLET_PAGE, BOOKLET_MARGIN, BOOKLET_USABLE } from '../data/booklet.js'
 import {
@@ -148,7 +149,7 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
   >
     <!-- A4 页眉：标题 + 信息栏（固定 20 mm，正文区因此固定为 250 mm） -->
     <header v-if="!isBooklet" class="hz-sheet__head">
-      <h2 class="hz-sheet__title">{{ title }}</h2>
+      <h2 class="hz-sheet__title"><PrintTitle :text="title" /></h2>
       <div class="hz-sheet__info">
         <span>姓名：<i></i></span>
         <span>班级：<i></i></span>

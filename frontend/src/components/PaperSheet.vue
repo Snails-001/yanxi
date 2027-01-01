@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
+import PrintTitle from './PrintTitle.vue'
 import {
   BOOKLET_PAGE,
   BOOKLET_MARGIN,
@@ -127,7 +128,7 @@ const pageText = computed(() =>
   >
     <!-- A4 版式保留页眉信息栏；小册子练习页不设页眉 -->
     <div v-if="!isBooklet" class="paper__head">
-      <span class="paper__title">{{ template.name }}</span>
+      <span class="paper__title"><PrintTitle :text="template.name" /></span>
       <span class="paper__fields">
         <span>姓名<i></i></span>
         <span>班级<i></i></span>

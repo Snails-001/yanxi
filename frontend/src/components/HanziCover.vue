@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
+import PrintTitle from './PrintTitle.vue'
 import { BOOKLET_PAGE, BOOKLET_MARGIN } from '../data/booklet.js'
 
 // 小册子封面：122 × 175 mm。沿用模板库封面的版式（.booklet-cover），
@@ -26,7 +27,7 @@ const pageStyle = computed(() => ({
   <div class="paper paper--booklet booklet-cover hz-cover" :style="pageStyle">
     <div class="booklet-cover__top">
       <div class="booklet-cover__eyebrow">{{ eyebrow }}</div>
-      <div class="booklet-cover__title">{{ title }}</div>
+      <div class="booklet-cover__title"><PrintTitle :text="title" /></div>
       <div class="booklet-cover__rule"></div>
       <div class="booklet-cover__spec">{{ spec }}</div>
     </div>

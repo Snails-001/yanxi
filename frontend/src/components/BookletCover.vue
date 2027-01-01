@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
+import PrintTitle from './PrintTitle.vue'
 import { BOOKLET_PAGE, BOOKLET_MARGIN } from '../data/booklet.js'
 
 // 小册子封面：122 × 175 mm。封面是唯一带标题与信息栏的一页，
@@ -26,7 +27,7 @@ const pageStyle = computed(() => ({
       <div class="booklet-cover__eyebrow">
         {{ template.subjectName }} · {{ template.grades }} 年级
       </div>
-      <div class="booklet-cover__title">{{ template.name }}</div>
+      <div class="booklet-cover__title"><PrintTitle :text="template.name" /></div>
       <div class="booklet-cover__rule"></div>
       <div class="booklet-cover__spec">{{ template.cellSpec }}</div>
     </div>
