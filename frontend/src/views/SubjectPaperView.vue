@@ -291,7 +291,7 @@ function printPaper(scope = 'both') {
                     />
                   </div>
                   <div class="filter-bar__group filter-bar__group--full">
-                    <span class="label">套号（共 {{ paper.setCount }} 套）</span>
+                    <span class="label">套号 · 共 {{ paper.setCount }} 套</span>
                     <div class="paper-set">
                       <button
                         type="button"
@@ -322,7 +322,7 @@ function printPaper(scope = 'both') {
                     </div>
                   </div>
                   <div class="filter-bar__group filter-bar__group--full">
-                    <span class="label">参考答案（显示在题目对应位置）</span>
+                    <span class="label">参考答案 · 随题呈现</span>
                     <button
                       type="button"
                       class="btn btn--quiet paper-toggle"
@@ -341,19 +341,18 @@ function printPaper(scope = 'both') {
                   <p class="card__body" style="margin-top: 8px">{{ currentPreset.desc }}</p>
                   <p class="card__body" style="margin-top: 8px">{{ currentPreset.notes }}</p>
                   <p class="small muted" style="margin-top: 8px">
-                    同一卷型共 {{ paper.setCount }} 套（第 1–{{ paper.setCount }} 套），套内题目不重复，切换套号即可换一套新题；输入套号可直接跳到任意一套。
+                    同卷型共 {{ paper.setCount }} 套，套内不重题；换套号即换新题，也可直接输入套号跳转。
                   </p>
                   <p v-if="paper.shortSections.length" class="small" style="margin-top: 12px; color: var(--accent-ink)">
                     本年级题量有限，以下题型未取满：{{
                       paper.shortSections.map((s) => `${s.type} ${s.questions.length}/${s.want}`).join('、')
-                    }}。把抽题范围改为「本学科全年级」可补足。
+                    }}；将抽题范围改为「本学科全年级」可补足。
                   </p>
                 </div>
 
                 <p class="small muted practice-side__tip">
-                  答案直接显示在对应题目上：选择题与填空题填在括号内 / 横线上，计算题填在等号后的横线上，判断题填在括号内，应用题排在题目下方。
-                  「打印试卷 + 答案」同样印在题目对应位置；「只打印试卷」适合发给学生；「只打印参考答案」只印带答案的题面。
-                  打印请把缩放设为 100% 并关闭浏览器页眉页脚。
+                  答案随题就位：选择、判断入括号，填空落横线，计算填在等号后，应用题附于题下。
+                  「打印试卷 + 答案」照此付印，「只打印试卷」供学生作答，「只打印参考答案」仅印带答案的题面。打印缩放 100%，关闭浏览器页眉页脚。
                 </p>
               </div>
 

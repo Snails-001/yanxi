@@ -362,7 +362,7 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                     />
                   </div>
                   <div class="filter-bar__group filter-bar__group--full">
-                    <span class="label">{{ spec.dimsLabel || '行列布局（每行题数 × 每页行数，行数可选到 25 行）' }}</span>
+                    <span class="label">{{ spec.dimsLabel || '行列布局（每行题数 · 每页行数）' }}</span>
                     <div class="arith-dims">
                       <label v-if="!spec.colsFixed" class="arith-dim">
                         <span class="arith-dim__label">每行题数</span>
@@ -398,19 +398,18 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                   <p class="card__body" style="margin-top: 8px">{{ cardBody }}</p>
                   <p v-if="duplicateCount > 0" class="small" style="margin-top: 10px; color: var(--accent-ink)">
                     <template v-if="poolCount">
-                      当前设置下最多只能出 {{ poolCount }} 道不同题目（调换两个数的位置已算作不同的题），
-                      本套 {{ cfg.count }} 题中有 {{ duplicateCount }} 道重复，重复题已分散排列；
+                      当前设置最多可出 {{ poolCount }} 道不同题目，本套 {{ cfg.count }} 题中 {{ duplicateCount }} 道重复，已分散排列；
                     </template>
                     <template v-else>
-                      当前设置下可出的不重复题目有限，本套有 {{ duplicateCount }} 道重复；
+                      当前设置可出的不重复题目有限，本套 {{ duplicateCount }} 道重复；
                     </template>
-                    可调整选项（如更换类型、扩大数值范围、放宽规则或减少题量），也可点「换一套」换一组。
+                    放宽条件或减少题量即可减轻重复，也可「换一套」再取。
                   </p>
                 </div>
 
                 <p class="small muted practice-side__tip">
-                  屏幕上的参考答案直接显示在题目中（横式在等号后、竖式在横线下方或商的位置、时间换算填在括号里、钟表题在钟面下方、应用题在每题「答：」后，并在每题下方直接展开示意图与解题思路）；
-                  打印时应用题解析与示意图同样印在每题下方，参考答案另起一页；只打印练习不含答案与解析。打印请把缩放设为 100% 并关闭浏览器页眉页脚。
+                  参考答案随题呈现：横式在等号后，竖式在横线下或商位，换算入括号，钟表在钟面下，应用题落于「答：」后，并附示意图与解题思路。
+                  打印时解析随题排在下方，答案另起一页；「只打印练习」不含答案与解析。打印缩放 100%，关闭浏览器页眉页脚。
                 </p>
               </div>
 
@@ -418,7 +417,7 @@ const paperLink = computed(() => ({ path: '/math/paper', query: { ...gradeQuery.
                 <div class="practice-seed">
                   <span class="practice-seed__label">题组编号</span>
                   <code class="arith-seed">{{ cfg.seed }}</code>
-                  <span class="small muted">同一配置 + 编号结果相同，刷新不变</span>
+                  <span class="small muted">同配置同编号，结果恒定</span>
                   <span v-if="savedNotice" class="small muted practice-cleared">{{ savedNotice }}</span>
                 </div>
                 <div class="btn-row practice-actions">

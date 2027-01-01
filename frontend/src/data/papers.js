@@ -40,8 +40,8 @@ export const paperPresets = [
     duration: '10–15 分钟',
     perType: { low: 2, mid: 2, high: 2 },
     scope: 'grade',
-    desc: '每种题型各取 2 题，题量少、针对性强，适合当堂反馈掌握情况。',
-    notes: '建议课前 10–15 分钟完成，当场讲评。',
+    desc: '每题型各取 2 题，短小精当，适合当堂反馈。',
+    notes: '建议 10–15 分钟完成，当场讲评。',
   },
   {
     id: 'after-class',
@@ -50,8 +50,8 @@ export const paperPresets = [
     duration: { low: '20 分钟', mid: '25 分钟', high: '30 分钟' },
     perType: { low: 3, mid: 4, high: 4 },
     scope: 'grade',
-    desc: '按学段每种题型各取 3–4 题，覆盖本年级主要考点，适合课后当天完成。',
-    notes: '建议课后当天完成，批改后把错题登记到错题本。',
+    desc: '按学段每题型取 3–4 题，覆盖本年级重点，适合课后温习。',
+    notes: '当天完成，批改后记入错题本。',
   },
   {
     id: 'unit-test',
@@ -60,8 +60,8 @@ export const paperPresets = [
     duration: { low: '40 分钟', mid: '45 分钟', high: '60 分钟' },
     perType: { low: 5, mid: 6, high: 6 },
     scope: 'grade',
-    desc: '按学段每种题型各取 5–6 题，题量接近正式测试，建议限时完成。',
-    notes: '按正式考试时间作答，做完逐题订正。',
+    desc: '按学段每题型取 5–6 题，题量近于正式测试，建议限时作答。',
+    notes: '按考试时长作答，逐题订正。',
   },
   {
     id: 'review-all',
@@ -70,8 +70,8 @@ export const paperPresets = [
     duration: { low: '60 分钟', mid: '75 分钟', high: '90 分钟' },
     perType: { low: 6, mid: 7, high: 8 },
     scope: 'subject',
-    desc: '从本学科 1–6 年级统一抽题，按学段每种题型各取 6–8 题，用于期末前的综合检测。',
-    notes: '跨年级组卷，题目按题型排列，不按年级排序。',
+    desc: '本学科 1–6 年级统一抽题，每题型 6–8 题，用于期末综合检测。',
+    notes: '跨年级组卷，按题型排列。',
   },
 ]
 

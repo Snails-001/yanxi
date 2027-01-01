@@ -38,37 +38,37 @@ export const hanziTypes = [
     value: 'zitie',
     label: '汉字字帖',
     tagline: '黑色范字 + 空白田字格临写',
-    desc: '每字占一行：第 1 格印黑色范字（笔顺正确的楷体字形），其余为空白田字格，照着范字临写。',
+    desc: '每字一行：首格印黑色范字，余为空白田字格，照范字临写。',
   },
   {
     value: 'bishun',
     label: '按笔顺描红',
     tagline: '逐笔分解，按笔顺描红',
-    desc: '把每个字按笔顺拆成若干格（12 mm 田字格）：第 1 格只印第 1 笔，第 2 格多一笔……最后一格为完整的字，每一格都用淡色印出供按顺序描红，格角数字为该笔的序号（笔画顺序）。不足一行的笔顺格在行尾用空白田字格补满整行，页面余下用空白田字格填满。',
+    desc: '每字按笔顺拆格：首格仅第 1 笔，其后逐格添一笔，末格为整字；各格淡色印出，格角数字为笔顺序号。不足一行以空白格补满，余页亦然。',
   },
   {
     value: 'miaohong-bishun',
     label: '汉字描红（带笔顺）',
     tagline: '整字描红 + 笔顺示范',
-    desc: '每个字上方先用田字格示范笔顺：每一格比上一格多一笔、新写的一笔用深色标出，格角数字为笔画序号；示范行与下方整行整字描红（淡色范字）同为 12 mm 田字格、同列数、左右严格对齐，不足一行时在行尾补空白格，页面余下用空白田字格填满，照着笔顺序描红。',
+    desc: '每字先以示范格演示笔顺（逐格添一笔，新笔深色标出，格角数字为序号），其下整行淡色整字描红；上下同列对齐，不足处以空白格补齐。',
   },
   {
     value: 'miaohong-pinyin',
     label: '汉字描红（带拼音）',
     tagline: '拼音田字格整字描红',
-    desc: '每字占一行的拼音田字格：每格上方是拼音四线格与带声调的拼音，格内是淡色整字，按拼音逐格描红。',
+    desc: '每字一行拼音田字格：格上为拼音四线格与带声调拼音，格内为淡色整字，逐格描红。',
   },
   {
     value: 'pinyin-write',
     label: '看拼音写字',
     tagline: '看拼音在田字格里写字',
-    desc: '每字占一行的拼音田字格：每格上方给出拼音，格内为空白田字格，看拼音写出对应的汉字（一行写完换下一个字）。',
+    desc: '每字一行拼音田字格：格上给出拼音，格内留空，按音写字。',
   },
   {
     value: 'pinyin-word',
     label: '看拼音写词',
     tagline: '看拼音在括号格里写词语',
-    desc: '一个词一组括号（空格分词：一个括号里可以有 1 个位、2 个位、3 个位或 4 个位，按空格决定，括号内拼音与拼音之间不隔开）：每个位上方直接印带声调的拼音（不用四线格），正下方可单独打字，打出的字自动对齐在对应拼音正下方（打印时一并印出）；换行时整词不拆开。输入拼音时音节后加数字 1–4 自动标声调（tian1 → tiān），不写数字则不标声调（tian → tian），v 可代替 ü（lv4 → lǜ），也可直接输入汉字自动注音。',
+    desc: '一个词一组括号（按空格分词，1–4 个位一组，组内不隔开）：位上方印带声调拼音，下方可逐位打字并对齐；换行不拆词。',
   },
 ]
 export const hanziTypeValues = hanziTypes.map((t) => t.value)
@@ -404,18 +404,18 @@ export function hanziCardBody(doc) {
   const meta = getHanziType(doc.type)
   const L = doc.layout
   if (doc.type === 'pinyin-word') {
-    const unit = `一个词一组括号（括号里 1–4 个位，按空格决定，组内拼音之间不隔开），每个位上方直接印拼音、正下方 ${L.bracketH} mm 书写位写一个字，可逐位单独打字并自动对齐到拼音正下方`
+    const unit = `组间留距，位上方印拼音，正下方 ${L.bracketH} mm 书写位写一字`
     const capacity =
       doc.format === 'a4'
-        ? `A4 版式每行最多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（空格分词，相邻括号组之间留较大间距；${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、${doc.practice} 页；内容不足整页时余下用空白括号填满。`
-        : `32 开小册子每行最多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（空格分词，相邻括号组之间留较大间距；${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、练习 ${doc.practice} 页；内容不足整页时余下用空白括号填满。`
+        ? `A4 每行至多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、${doc.practice} 页；不足整页以空白括号补齐。`
+        : `32 开小册子每行至多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、练习 ${doc.practice} 页；不足整页以空白括号补齐。`
     return `${meta.desc}${capacity}`
   }
   const unit = L.pinyin ? `6 mm 拼音格 + 12 mm 田字格` : '12 mm 田字格'
   const capacity =
     doc.format === 'a4'
-      ? `A4 版式每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、${doc.practice} 页；内容不足整页时余下用空白格子填满。`
-      : `32 开小册子每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、练习 ${doc.practice} 页；内容不足整页时余下用空白格子填满。`
+      ? `A4 每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、${doc.practice} 页；不足整页以空白格补齐。`
+      : `32 开小册子每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、练习 ${doc.practice} 页；不足整页以空白格补齐。`
   return `${meta.desc}${capacity}`
 }
 

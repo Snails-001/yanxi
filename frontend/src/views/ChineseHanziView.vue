@@ -268,8 +268,8 @@ const cardBody = computed(() => {
   const d = doc.value
   if (!hasContent.value) {
     return isPinyinWord.value
-      ? '还没有可练习的拼音。在「练习内容」里输入拼音（如 tian1kong1 da4di4）或直接粘贴汉字，即可生成括号格练习纸（一个词一组括号，括号里 1–4 个位）。'
-      : '还没有输入汉字。在「练习内容」里输入或粘贴要练的生字即可生成练习纸。'
+      ? '尚未输入拼音。在「练习内容」中输入拼音或粘贴汉字即可成页。'
+      : '尚未输入汉字。在「练习内容」中输入或粘贴生字即可成页。'
   }
   return hanziCardBody(d)
 })
@@ -291,20 +291,20 @@ const missingNote = computed(() => {
 
 const formatHint = computed(() =>
   format.value === 'booklet'
-    ? '32 开单页 122 × 175 mm，按骑马钉规则补齐 4 的倍数并拼成 A4 横向双页印张；双面打印后沿中线对折装订，封面可单独开关。无实际内容的补齐页留白、不显示，整张都无内容的印张也会略去。'
-    : 'A4 纵向单页 210 × 297 mm，直接打印；每页带标题、说明与姓名 / 班级 / 日期栏。'
+    ? '32 开 122 × 175 mm，按骑马钉补齐 4 的倍数，拼成 A4 横向双页印张；双面打印后沿中线对折装订。空白补齐页不显示，空白印张略去。'
+    : 'A4 纵向 210 × 297 mm，直接打印；每页附标题、说明与姓名 / 班级 / 日期栏。'
 )
 
 const coverHint = computed(() =>
   withCover.value
-    ? '启用封面：首张正面右侧为封面，印有标题、练习内容摘要与姓名 / 班级 / 学校 / 日期栏。'
-    : '关闭封面：不印封面，第 1 页练习直接位于首张正面右侧，页序与补齐规则不变；无内容的补齐页留白、不显示。'
+    ? '首张正面右侧为封面，印标题、内容摘要与姓名 / 班级 / 学校 / 日期栏。'
+    : '不印封面，第 1 页练习直接起于首张正面右侧，页序不变；空白补齐页不显示。'
 )
 
 const sidesHint = computed(() =>
   sides.value === 'double'
-    ? '打印机自动双面，一次印完正反面。打印设置里选「短边翻转」。'
-    : '单面打印：不按骑马钉重排页序，按第 1 页、第 2 页……的自然顺序每两页并排印一张 A4 横向，一次印完，不需要翻面重印。'
+    ? '自动双面，一次印完正反面；打印设置选「短边翻转」。'
+    : '单面打印，按自然页序每两页并排印一张 A4 横向，不重排、不翻面。'
 )
 
 // ---- 打印记录：打印时存档练习内容与所填答案，换内容后仍可找回 ----
@@ -452,9 +452,7 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
               <div class="practice-side__scroll">
                 <div class="filter-bar">
                   <div class="filter-bar__group filter-bar__group--full">
-                    <span class="label">
-                      {{ isPinyinWord ? '练习内容（输入拼音，空格分词，音节后可加 1–4 标声调）' : '练习内容（自定义输入或粘贴要练的汉字）' }}
-                    </span>
+                    <span class="label">练习内容</span>
                     <textarea
                       class="textarea hz-content-input"
                       :class="{ 'hz-content-input--pinyin': isPinyinWord }"
@@ -468,15 +466,13 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                       @blur="flushContent"
                     ></textarea>
                     <span v-if="isPinyinWord" class="field__hint">
-                      已识别 <strong>{{ doc.wordCount }}</strong> 个词（{{ doc.syllableCount }} 个拼音，即 <strong>{{ doc.syllableCount }}</strong> 个位）：一个词一组括号，括号里可以有 1 / 2 / 3 / 4 个位，组内拼音与拼音之间不隔开；
-                      空格分词决定每组几位与组间距（下一组另起一个括号，组与组之间留较大间距）；
-                      音节后数字 1–4 自动标声调（tian1 → tiān），不写数字不标声调（tian → tian），v 可代替 ü（lv4 → lǜ）；也可直接输入汉字自动注音。
+                      已识别 <strong>{{ doc.wordCount }}</strong> 个词（{{ doc.syllableCount }} 个拼音）。音节后 1–4 标声调（tian1 → tiān），不写则不标；v 可代 ü（lv4 → lǜ）；亦可直接输入汉字自动注音。
                     </span>
                     <span v-if="isPinyinWord" class="field__hint">
-                      每个拼音正下方的书写位可单独打字（一位一个字），字会自动对齐在该拼音正下方并随练习纸一并打印。<template v-if="filledAnswers">已填 <strong>{{ filledAnswers }}</strong> 个字，<button type="button" class="hz-clear-btn" @click="clearPinyinAnswers">清空所填</button></template>
+                      每个拼音正下方可逐位打字，打印一并印出。<template v-if="filledAnswers">已填 <strong>{{ filledAnswers }}</strong> 个字，<button type="button" class="hz-clear-btn" @click="clearPinyinAnswers">清空所填</button></template>
                     </span>
                     <span v-else class="field__hint">
-                      已识别 <strong>{{ doc.chars.length }}</strong> 个汉字（重复汉字各占一行、可多次练同一字，内容超过一页会自动分页；标点、字母、数字与空格自动忽略）。
+                      已识别 <strong>{{ doc.chars.length }}</strong> 个汉字。重复字各占一行，内容超过一页会自动分页；标点、字母、数字与空格自动忽略。
                     </span>
                     <span v-if="missingNote" class="field__hint hz-warn">{{ missingNote }}</span>
                   </div>
@@ -529,13 +525,13 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                         <span>背面旋转 180°</span>
                       </label>
                       <span class="field__hint">
-                        先按默认设置打一张试样：若对折后背面内容上下颠倒，再勾选此项重打。
+                        先按默认试印一张；若折后背面上下颠倒，再勾选重打。
                       </span>
                     </div>
                   </template>
 
                   <span class="field__hint filter-bar__hint">
-                    选择题型与输入内容后即时排版；切换版式不会丢失练习内容。打印请把缩放设为 100% 并关闭浏览器页眉页脚。
+                    选择题型并输入内容即即时排版，切换版式不丢内容。打印缩放 100%，关闭浏览器页眉页脚。
                   </span>
                 </div>
 
@@ -548,10 +544,10 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
 
                 <p class="small muted practice-side__tip">
                   <template v-if="isPinyinWord">
-                    看拼音写词一个词一组括号（括号里可以有 1、2、3 或 4 个位，组内拼音与拼音之间不隔开）：上方直接印带声调的拼音（不用四线格），每个拼音正下方一个书写位；空格分词——每个空格结束一组，下一组另起一个括号，组与组之间留较大间距，换行时整词不拆开。每个拼音正下方的书写位里可单独打字，打出的字自动居中显示在该拼音正下方（打印时一并印出）。每行最多 {{ layout.maxSlotsPerRow }} 位、每页 {{ layout.rows }} 行，内容不足时余下用空白括号填满。小册子打印：A4 横向、双面打印选「短边翻转」，印完沿中线对折装订。
+                    每行至多 {{ layout.maxSlotsPerRow }} 位、每页 {{ layout.rows }} 行。小册子：A4 横向、双面「短边翻转」，沿中线对折装订。
                   </template>
                   <template v-else>
-                    字帖与描红按笔顺轮廓字形印制（楷体字形，淡色为描红）；默认内容取自小学常用字，可随意改写、粘贴课文生字表。每页印满整页格子，内容不足时余下用空白格子填满。小册子打印：A4 横向、双面打印选「短边翻转」，印完沿中线对折装订。
+                    楷体字形，淡色为描红；默认取小学常用字，可改写或粘贴课文生字表。小册子：A4 横向、双面「短边翻转」，沿中线对折装订。
                   </template>
                 </p>
               </div>

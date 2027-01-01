@@ -97,7 +97,7 @@ const arithSpec = {
     return [
       { key: 'mode', label: '练习类型', value: cfg.mode, options: arithModes },
       { key: 'format', label: '书写形式', value: cfg.format, options: arithFormats },
-      { key: 'max', label: '数值范围（操作数与结果均不超过上限）', value: cfg.max, options: arithRanges },
+      { key: 'max', label: '数值范围', value: cfg.max, options: arithRanges },
       {
         key: 'rule',
         label: '进位规则',
@@ -129,8 +129,8 @@ const arithSpec = {
   sheetMeta: (cfg) =>
     `${labelOf(arithFormats, cfg.format)} · 进位规则：${arithRuleLabel(cfg.mode, cfg.rule)} · 共 ${cfg.count} 题`,
   cardBody: (cfg, uniqueCount) =>
-    `数值范围指两个数与计算结果都不超过上限；减法被减数不小于减数，结果至少为 1。调换两个数的位置（如 3+5 与 5+3）各算一道不同的题；同一套内先把所有不同算式各出一次，用尽后才重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
-  hint: '「换一套」不设次数上限，每点一次都会生成一套新题并更新题组编号；屏幕上「显示参考答案」直接显示在等号后（竖式在横线下方），打印时答案单独成页，「只打印练习」适合发给学生。',
+    `数值范围指两数与结果均不超过上限；减法不出现负数与 0。交换两数位置（如 3+5 与 5+3）视为不同题；同套先出尽不同算式再重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
+  hint: '「换一套」不限次数，每次换一组新题并更新编号。答案落在等号后（竖式在横线下）；打印时答案单独成页，「只打印练习」适合发给学生。',
 }
 
 // ---------------- 连加连减 ----------------
@@ -159,7 +159,7 @@ const chainSpec = {
       { key: 'format', label: '书写形式', value: cfg.format, options: arithFormats },
       {
         key: 'max',
-        label: '数值范围（每步中间结果与最终结果均不超过上限）',
+        label: '数值范围',
         value: cfg.max,
         options: arithRanges,
       },
@@ -184,8 +184,8 @@ const chainSpec = {
   sheetMeta: (cfg) =>
     `${labelOf(arithFormats, cfg.format)} · 进位规则：${chainRuleLabel(cfg.mode, cfg.rule)} · 共 ${cfg.count} 题`,
   cardBody: (cfg, uniqueCount) =>
-    `三个数连加、连减或加减混合：每一步的中间结果与最终结果都不超过上限且不小于 1（减法不出现 0 或负数）；10 以内连加、连减没有「两步都进位/退位」的题，因此不提供该项规则。调换加数或减数的位置（如 3+5+2 与 5+3+2、9-2-3 与 9-3-2）各算一道不同的题；同一套内先把不同算式各出一次，用尽后才重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
-  hint: '「换一套」不设次数上限，每点一次都会生成一套新题并更新题组编号；屏幕上「显示参考答案」直接显示在等号后（连加连减竖式的答案在横线下方），打印时答案单独成页，「只打印练习」适合发给学生。',
+    `三个数连加、连减或混合，每步中间结果与最终结果均不超过上限且不小于 1；10 以内连加、连减无「两步皆进位 / 退位」之题，故不设该项规则。交换加数或减数位置（如 3+5+2 与 5+3+2）视为不同题；同套先出尽不同算式再重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
+  hint: '「换一套」不限次数，每次换一组新题并更新编号。答案落在等号后（连加连减竖式在横线下）；打印时答案单独成页，「只打印练习」适合发给学生。',
 }
 
 // ---------------- 乘除练习 ----------------
@@ -208,7 +208,7 @@ const muldivSpec = {
     return [
       { key: 'mode', label: '练习类型', value: cfg.mode, options: muldivModes },
       { key: 'format', label: '书写形式', value: cfg.format, options: muldivFormats },
-      { key: 'max', label: '数值范围（两个数与计算结果均不超过上限）', value: cfg.max, options: arithRanges },
+      { key: 'max', label: '数值范围', value: cfg.max, options: arithRanges },
       {
         key: 'rule',
         label: '进位规则',
@@ -230,8 +230,8 @@ const muldivSpec = {
   sheetMeta: (cfg) =>
     `${labelOf(muldivFormats, cfg.format)} · 进位规则：${muldivRuleLabel(cfg.mode, cfg.rule)} · 共 ${cfg.count} 题`,
   cardBody: (cfg, uniqueCount) =>
-    `乘数为 1–9 的一位数且积不超过上限，被乘数、乘数都可取 1（如 1×8、8×1）；除法均为整除（商为正整数），除数在 1–9 之间、被除数不超过上限（如 8÷1、8÷8、1÷1）。进位判定：乘法某一位「数字 × 乘数 + 低位进位」满十即进位，除法某一位不够除需与下一位合起来再除即退位（乘数或除数为 1 时不进位也不退位）。调换乘数与被乘数的位置（如 2×8 与 8×2）各算一道不同的题，除法调换除数与商（如 12÷3 与 12÷4）同理；同一套内先出两个数都大于 1 的常规题，常规题出完才补充含 1 的题，所有不同算式各出一次后才重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
-  hint: '「换一套」不设次数上限，每点一次都会生成一套新题并更新题组编号；屏幕上「显示参考答案」：横式答案跟在等号后，乘法竖式答案在横线下方，除法竖式答案在商的位置；打印时答案单独成页，「只打印练习」适合发给学生。',
+    `乘数为 1–9 的一位数且积不超过上限，两数均可取 1；除法均为整除，除数 1–9、被除数不超过上限。进位指乘某位「该位数字 × 乘数 + 低位进位」满十，退位指除某位不够除、与下一位合并再除（乘数或除数为 1 时均不涉及）。交换两数位置（如 2×8 与 8×2）视为不同题；同套先出常规题（两数皆大于 1），再补含 1 的题，出尽不同算式后重复。本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
+  hint: '「换一套」不限次数，每次换一组新题并更新编号。横式答案在等号后，乘法竖式在横线下，除法竖式在商位；打印时答案单独成页，「只打印练习」适合发给学生。',
 }
 
 // ---------------- 时间单位换算 ----------------
@@ -256,8 +256,8 @@ const timeSpec = {
   sheetTitle: (cfg) => `时间单位换算（${timeLevelMeta[cfg.level].short}）`,
   sheetMeta: (cfg) => `${timeLevelMeta[cfg.level].hint} · 共 ${cfg.count} 题`,
   cardBody: (cfg, uniqueCount) =>
-    `1天 = 24时，1时 = 60分，1分 = 60秒。${cfg.level === 'advanced' ? '进阶换算含复合单位，如「1时30分 = ( )分」与「90分 = ( )时( )分」。' : '基础换算只出现天↔时、时↔分、分↔秒的整倍数换算。'}同一套内优先不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
-  hint: '「换一套」不设次数上限，每点一次都会生成一套新题并更新题组编号；屏幕上「显示参考答案」直接填在括号里，打印时括号留空，「只打印练习」适合发给学生。',
+    `1天 = 24时，1时 = 60分，1分 = 60秒。${cfg.level === 'advanced' ? '进阶含复合单位，如「1时30分 = ( )分」「90分 = ( )时( )分」。' : '基础只取天↔时、时↔分、分↔秒的整倍换算。'}同套优先不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
+  hint: '「换一套」不限次数，每次换一组新题并更新编号。答案填入括号，打印时括号留空；「只打印练习」适合发给学生。',
 }
 
 // ---------------- 认识钟表 ----------------
@@ -282,8 +282,8 @@ const clockSpec = {
   sheetTitle: (cfg) => `认识钟表（${labelOf(clockTicks, cfg.tick)}）`,
   sheetMeta: (cfg) => `看钟面写时刻 · 共 ${cfg.count} 题`,
   cardBody: (cfg, uniqueCount) =>
-    `钟面为 12 时制：整时与半时只出现分针指 12 或 6 的时刻；5 分钟间隔为分针落在 12 个大格刻度上；任意为 1 分钟的任意时刻。同一套内优先不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
-  hint: '「换一套」不设次数上限，每点一次都会生成一套新题并更新题组编号；屏幕上「显示参考答案」在钟面下方显示时刻（如 3时30分），打印时钟面下方留空，「只打印练习」适合发给学生。',
+    `钟面为 12 时制：整时与半时的分针指向 12 或 6；5 分钟间隔落在 12 个大格上；任意为精确到 1 分钟的时刻。同套优先不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`,
+  hint: '「换一套」不限次数，每次换一组新题并更新编号。答案在钟面下方（如 3时30分），打印时留空；「只打印练习」适合发给学生。',
 }
 
 // ---------------- 应用题 ----------------
@@ -295,7 +295,7 @@ const wordSpec = {
   gridFormat: () => 'word',
   // 应用题题干较长，固定每题一行（单列），只保留「每页行数」可调
   colsFixed: 1,
-  dimsLabel: '版面布局（每题一行，行数可选到 25 行）',
+  dimsLabel: '版面布局',
   normalize(raw) {
     const gradeNum = Number(raw.grade)
     const grade = Number.isInteger(gradeNum) && gradeNum >= 1 && gradeNum <= 6 ? gradeNum : 0
@@ -311,7 +311,7 @@ const wordSpec = {
     return [
       {
         key: 'grade',
-        label: '适用年级（按年级适配可出题型与数字范围）',
+        label: '适用年级',
         value: cfg.grade,
         options: wordGrades,
       },
@@ -336,29 +336,29 @@ const wordSpec = {
   sheetMeta: (cfg) => `每题一行 · 共 ${cfg.count} 题`,
   cardBody: (cfg, uniqueCount) => {
     if (!cfg.grade) {
-      return `共 18 类应用题：排队与间隔类（${wordProblemTypes
+      return `共 18 类：排队与间隔（${wordProblemTypes
         .filter((t) => t.groupKey === 'interval')
         .map((t) => t.label.replace('问题', ''))
-        .join('、')}）、数量关系类（${wordProblemTypes
+        .join('、')}）、数量关系（${wordProblemTypes
         .filter((t) => t.groupKey === 'quantity')
         .map((t) => t.label.replace('问题', ''))
-        .join('、')}）、经典模型类（${wordProblemTypes
+        .join('、')}）、经典模型（${wordProblemTypes
         .filter((t) => t.groupKey === 'classic')
         .map((t) => t.label.replace('问题', ''))
         .join('、')}）与组数。${
-        cfg.kind === WORD_MIX ? '当前为混合生成，每道题从 18 类中随机抽取。' : `当前只出「${wordProblemLabel(cfg.kind)}」。`
-      }同一套内不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`
+        cfg.kind === WORD_MIX ? '当前为混合抽取，每题从 18 类中随机取。' : `当前只出「${wordProblemLabel(cfg.kind)}」。`
+      }同套不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`
     }
     const kinds = wordKindsForGrade(cfg.grade)
     const labels = wordProblemTypes
       .filter((t) => kinds.includes(t.value))
       .map((t) => t.label.replace('问题', ''))
       .join('、')
-    return `${wordGradeLabel(cfg.grade)}适配：可出 ${kinds.length} 类（${labels}），题面数字与答案均不超过 ${wordGradeCap(cfg.grade)}。${
-      cfg.kind === WORD_MIX ? '当前为混合生成，每道题从本年级可出的类型中随机抽取。' : `当前只出「${wordProblemLabel(cfg.kind)}」。`
-    }同一套内不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`
+    return `${wordGradeLabel(cfg.grade)}适配：可出 ${kinds.length} 类（${labels}），数字与答案均不超过 ${wordGradeCap(cfg.grade)}。${
+      cfg.kind === WORD_MIX ? '当前为混合抽取，每题从本年级可出的类型中随机取。' : `当前只出「${wordProblemLabel(cfg.kind)}」。`
+    }同套不重复，本套 ${cfg.count} 题中 ${uniqueCount} 题不重复。`
   },
-  hint: '「换一套」不设次数上限，每点一次都会生成一套新题并更新题组编号；同套内不会出现重复题目。屏幕上「显示参考答案」在每题「答：」后显示答案，并在每题下方直接展开示意图与解题思路（单列：图在上、思路在下，按当前年级调整讲解深度）；打印「练习 + 答案」时解析同样印在每题下方，参考答案另起一页；「只打印练习」留出答语横线、不含答案与解析，适合发给学生。',
+  hint: '「换一套」不限次数，每次换一组新题并更新编号；同套不重题。答案落于每题「答：」后，并展开示意图与解题思路；打印时解析随题排在下方，答案另起一页；「只打印练习」留出答句横线，不含答案与解析。',
 }
 
 // ---------------- 趣味数学（数字开花题卡） ----------------
@@ -387,10 +387,10 @@ const funSpec = {
     cfg.card === FUN_MATH_ALL ? '数字开花（共 4 张题卡）' : selectedFunMathPages(cfg.card)[0].title,
   sheetMeta: (cfg) => `A4 横向 · 原图等比缩放 · 共 ${selectedFunMathPages(cfg.card).length} 页`,
   cardBody: (cfg) =>
-    `共 ${funMathPages.length} 张「数字开花」涂色题卡：花心得数随机生成（4–9），花瓣同步生成结果等于花心的 10 以内加减算式（第 4 张印完整等式），字号与位置按原图文字包围盒实测标定；底图保留原图轮廓、线稿细节与上下层关系，仅清除四角英文字母水印，第 4 张顶部「数字开花」四个字保留外轮廓、去除黑色填充。原图保持正方形原始比例，等比缩放到 200 mm 高居中排入 297 × 210 mm 的 A4 横向页面；当前显示 ${selectedFunMathPages(cfg.card).length} 页。${
-      cfg.ans ? '当前显示花瓣算式（答案）' : '当前已关闭答案（花瓣留空，学生按花心自行写出算式并涂色）'
-    }，可在下方切换；点「换一套」重新随机生成花心与花瓣算式。`,
-  hint: '花心数字随机生成、花瓣算式跟随花心自动生成；「换一套」不设次数上限。「关闭答案」隐藏花瓣算式留空花瓣，花心数字始终显示，打印跟随当前答案状态。文字字号与位置按原图实测，不覆盖原图花瓣轮廓。预览栏按 A4 横向显示整张题卡，视口不够宽时可在预览图上按住鼠标左键左右拖动查看；打印使用 A4 横向、缩放 100%、关闭浏览器页眉页脚，每张题卡各占一页。',
+    `共 ${funMathPages.length} 张「数字开花」涂色题卡：花心得数随机生成（4–9），花瓣算式随花心而变、结果恒等（第 4 张印完整等式）；字号与位置依原图实测，底图保留原轮廓与线稿层次，仅去四角英文水印，第 4 张「数字开花」保留外轮廓、去除黑色填充。原图等比缩至 200 mm 高，居中排入 297 × 210 mm 的 A4 横向页面；当前 ${selectedFunMathPages(cfg.card).length} 页。${
+      cfg.ans ? '当前显示花瓣算式（答案）' : '当前已关闭答案（花瓣留空，学生按花心自写算式并涂色）'
+    }；「换一套」重新随机生成。`,
+  hint: '花心随机生成，花瓣算式随之而定；「换一套」不限次数。「关闭答案」隐藏花瓣算式、只留花心，打印随当前状态。字号与位置依原图实测，不覆盖原图花瓣轮廓；预览可按住左键左右拖动。打印用 A4 横向、缩放 100%、关闭页眉页脚，每张题卡一页。',
 }
 
 export const practiceSpecs = {
