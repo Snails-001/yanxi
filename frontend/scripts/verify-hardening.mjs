@@ -141,5 +141,25 @@ for (const [file, snippet] of [
   check(read(file).includes(snippet), `${file} 打印标题改用 PrintTitle（${snippet}）`)
 }
 
+// 小册子打印：297 × 210 mm 印张与 A4 横向纸张完全相等，实体打印机不可打印边距 / 浏览器分页舍入
+// 只要吃掉零点几毫米就溢出成一张空白页；页型留 5 mm 安全边，打印态把印张收进 287 × 200 mm 可用区
+// （两页 122 × 175 mm 原尺寸，padding 12.5 / 21.5 mm 后与纸张的总留白和屏幕一致，版面坐标不变）。
+check(/@page imposition\s*\{[^}]*size:\s*A4 landscape;[^}]*margin:\s*5mm;/.test(mainCss),
+  '@page imposition 为 A4 横向并留 5 mm 安全边')
+check(/\.imposition__sheet\s*\{[^}]*width:\s*287mm !important;[^}]*height:\s*200mm !important;[^}]*padding:\s*12\.5mm 21\.5mm !important;/s.test(mainCss),
+  '打印态印张收进 287 × 200 mm 可用区，两页 122 × 175 mm 仍居中')
+// 印张用命名页 imposition；根元素若留在默认纵向 @page，印张之后的匿名尾部内容会落回默认纵向页，
+// 在打印预览末尾多出一张纵向空白页。小册子模式把命名页挂到根元素（同趣味数学的 paper-landscape 做法）。
+check(mainCss.includes('html.print-imposition-doc') && mainCss.includes('html.print-imposition-doc body { page: imposition; }'),
+  '小册子打印时根元素锁定 imposition 命名页（防止末尾多一张纵向空白页）')
+check(read('src/views/ChineseHanziView.vue').includes("classList.toggle('print-imposition-doc'"),
+  '汉字书写小册子切换 print-imposition-doc 根类')
+check(read('src/views/TemplateDetailView.vue').includes("classList.toggle('print-imposition-doc'"),
+  '模板库小册子切换 print-imposition-doc 根类')
+check(mainCss.includes('.app-shell { min-height: 0; }'),
+  '打印态取消 .app-shell 的 100vh 最小高度（避免超出页高的舍入余量）')
+check(mainCss.includes('#app > :not(.app-shell) { display: none !important; }'),
+  '打印态隐藏注入 #app 根下的非应用节点（防止尾部内容多出空白页）')
+
 console.log(`hardening checks: ${checks}, errors: ${errors}`)
 if (errors > 0) process.exit(1)

@@ -2653,10 +2653,13 @@ details.fold > .fold__body {
   size: A4 landscape;
   margin: 0;
 }
-/* 小册子印张：整张 A4 横向铺满，页内留白由 .imposition__sheet 的 padding 控制 */
+/* 小册子印张：A4 横向（297 × 210 mm）四周留 5 mm 安全边。
+   297 × 210 恰好等于纸张尺寸，实体打印机的不可打印边距或浏览器分页舍入只要吃掉零点几毫米，
+   整张印张就溢出成 2 页（第 2 页完全空白）；留 5 mm 后印张落在 287 × 200 mm 的页内可用区，
+   两页 122 × 175 mm 由 .imposition__sheet 的 padding 居中（合计留白与原来一致，版面坐标不变）。 */
 @page imposition {
   size: A4 landscape;
-  margin: 0;
+  margin: 5mm;
 }
 
 @media print {
@@ -2664,6 +2667,10 @@ details.fold > .fold__body {
      不会切回默认纵向 @page 多出一张纵向空白页。 */
   html.print-landscape-doc,
   html.print-landscape-doc body { page: paper-landscape; }
+  /* 小册子同理：印张用命名页 imposition，若根元素仍留在默认纵向 @page，
+     印张之后的匿名尾部内容（或页型收尾）会落回默认纵向页，多印一张纵向空白页。 */
+  html.print-imposition-doc,
+  html.print-imposition-doc body { page: imposition; }
   .site-header,
   .site-footer,
   .no-print { display: none !important; }
@@ -2673,7 +2680,11 @@ details.fold > .fold__body {
      本站内容全部在 #app 内，打印时隐藏 html / body 下其余子元素（head / body / 脚本 / 样式除外）。 */
   html > :not(head):not(body),
   body > :not(#app):not(script):not(style):not(link) { display: none !important; }
+  /* 少数扩展会往 #app 根里插节点，同样隐藏；本站 #app 下只有 .app-shell */
+  #app > :not(.app-shell) { display: none !important; }
   body { background: #fff; font-size: 12pt; }
+  /* 屏幕撑满首屏的 100vh 在打印态无意义，且与页高比较时可能多出舍入高度 */
+  .app-shell { min-height: 0; }
   .app-main { padding: 0; }
   .wrap { max-width: none; padding: 0; }
   /* 专项练习 / 学科页 / 试卷页的侧栏分栏：打印时只剩右侧内容，容器收回整页宽度 */
@@ -2758,6 +2769,11 @@ details.fold > .fold__body {
     margin: 0;
     page: imposition;
     break-inside: avoid;
+    /* 打印态收进 @page imposition 的 287 × 200 mm 可用区（覆盖组件内联的 297 × 210 mm 与 padding）：
+       两页 122 × 175 mm 仍原尺寸，纸张四周 5 mm + 印张 padding 后的总留白与屏幕上相同 */
+    width: 287mm !important;
+    height: 200mm !important;
+    padding: 12.5mm 21.5mm !important;
   }
   /* 加减练习：每张练习纸一页，参考答案另起一页；打印范围 paper 时不含答案 */
   .arith-scroll { overflow: visible; }

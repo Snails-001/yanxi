@@ -50,6 +50,15 @@ const withCover = computed(() => String(route.query.cover ?? '1') !== '0')
 const sides = computed(() => (route.query.sides === 'single' ? 'single' : 'double'))
 const rotateBack = computed(() => String(route.query.rotate ?? '') === '1')
 
+// 小册子整份打印流都是 A4 横向印张页型：把命名页挂到根元素，
+// 避免印张之后的匿名尾部内容落回默认纵向 @page，多印一张纵向空白页。
+watch(
+  () => format.value === 'booklet',
+  (val) => document.documentElement.classList.toggle('print-imposition-doc', val),
+  { immediate: true }
+)
+onBeforeUnmount(() => document.documentElement.classList.remove('print-imposition-doc'))
+
 // 看拼音写词的练习内容应当是「词」：拼音书写（可带声调数字 / 声调字母），或以空格、标点分词的汉字；
 // 纯汉字连写串（如「天地人你我他……」）属于汉字练习内容，不是词，不该出现在看拼音写词的练习内容里。
 function isPinyinWordContent(text) {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch, nextTick } from 'vue'
+import { computed, ref, watch, nextTick, onUnmounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import PaperSheet from '../components/PaperSheet.vue'
 import BookletSheet from '../components/BookletSheet.vue'
@@ -45,6 +45,15 @@ const canBooklet = computed(() => bookletSupported(template.value))
 
 // 横向用纸不支持小册子：mode 强制回退到 A4，保证渲染与打印都不会用到空版面
 const mode = computed(() => (format.value === 'booklet' && canBooklet.value ? 'booklet' : 'a4'))
+
+// 小册子整份打印流都是 A4 横向印张页型：把命名页挂到根元素，
+// 避免印张之后的匿名尾部内容落回默认纵向 @page，多印一张纵向空白页。
+watch(
+  mode,
+  (val) => document.documentElement.classList.toggle('print-imposition-doc', val === 'booklet'),
+  { immediate: true }
+)
+onUnmounted(() => document.documentElement.classList.remove('print-imposition-doc'))
 
 // 换一份用纸时按新链接的参数重置，避免沿用上一份的选择
 watch(

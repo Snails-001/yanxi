@@ -574,7 +574,7 @@
 
 详情页支持链接直达：`/templates/tianzi-book?format=booklet&pages=20&cover=0&rotate=1&sides=single`。
 
-**打印相关的四条硬性约束**（都踩过）：
+**打印相关的硬性约束**（都踩过）：
 
 1. 格线与定位线一律用 `border` 实现，**不能用 `background`**——浏览器打印默认不输出背景图形。
 2. 横向命名页 `@page paper-landscape` 边距必须为 0。留 12mm 边距后可用宽只剩 273 mm，
@@ -584,6 +584,16 @@
 4. 屏幕上的 `.imposition-scroll { padding-bottom: 8px }` 会让 210 mm 印张容器高 802 px > 页高 793.7 px，
    多印一张 A4 纵向空白页；`@media print` 里必须把该 `padding-bottom` 归零（2027-01-01 修复，
    修复后单面 1 张 / 双面 2 面 / 描红带拼音 2 张，PDF 页数与预览张数一致）。
+5. **小册子印张（`.imposition__sheet`）打印时不能占满 297 × 210 mm**（2027-01-02 修复）：整张与
+   A4 横向纸张完全相等，实体打印机不可打印边距 / 打印预览分页舍入只要吃掉零点几毫米就多打一张空白页。
+   现在 `@page imposition { size: A4 landscape; margin: 5mm; }`，打印态
+   `.imposition__sheet { width: 287mm !important; height: 200mm !important; padding: 12.5mm 21.5mm !important; }`，
+   两页 122 × 175 mm 保持原尺寸、纸张四周 5 mm + 印张 padding 的总留白与屏幕一致（版面坐标不变）。
+   另外印张用命名页 `imposition`，**根元素也必须锁定同一页型**：小册子模式视图给 `<html>` 加
+   `print-imposition-doc`（同趣味数学的 `print-landscape-doc` 做法），`@media print` 下
+   `html.print-imposition-doc, html.print-imposition-doc body { page: imposition; }`；否则印张之后的匿名尾部
+   内容会落回默认纵向 `@page`，在打印预览末尾多出一张纵向空白页。`@media print` 还取消了
+   `.app-shell { min-height: 100vh }`，并隐藏注入 `#app` 根下的非 `.app-shell` 节点。
 
 双面打印选**短边翻转**（沿竖直边翻面），对折后页序才正确；详情页提供「背面旋转 180°」开关兜底。
 打印机不支持双面时可选「单面打印」：顶部按钮拆成「第 1 步 · 打印正面」「第 2 步 · 打印反面」两批，
