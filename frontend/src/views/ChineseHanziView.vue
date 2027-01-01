@@ -458,13 +458,13 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                       @blur="flushContent"
                     ></textarea>
                     <span v-if="isPinyinWord" class="field__hint">
-                      已识别 <strong>{{ doc.wordCount }}</strong> 个词（{{ doc.syllableCount }} 个拼音）。音节后 1–4 标声调（tian1 → tiān），不写则不标；v 可代 ü（lv4 → lǜ）；亦可直接输入汉字自动注音。
+                      已识别 <strong>{{ doc.wordCount }}</strong> 个词（{{ doc.syllableCount }} 个拼音）。音节后 1–4 标声调（tian1 → tiān），不写则不标；v 可代 ü（lv4 → lǜ）；亦可直接输入汉字自动注音。空一行或单独一行 --- 另起一页。
                     </span>
                     <span v-if="isPinyinWord" class="field__hint">
                       每个拼音正下方可逐位打字，打印一并印出。<template v-if="filledAnswers">已填 <strong>{{ filledAnswers }}</strong> 个字，<button type="button" class="hz-clear-btn" @click="clearPinyinAnswers">清空所填</button></template>
                     </span>
                     <span v-else class="field__hint">
-                      已识别 <strong>{{ doc.chars.length }}</strong> 个汉字。重复字各占一行，内容超过一页会自动分页；标点、字母、数字与空格自动忽略。
+                      已识别 <strong>{{ doc.chars.length }}</strong> 个汉字。重复字各占一行，内容超过一页会自动分页；标点、字母、数字与空格自动忽略。空一行或单独一行 --- 另起一页。
                     </span>
                     <span v-if="missingNote" class="field__hint hz-warn">{{ missingNote }}</span>
                   </div>

@@ -37,6 +37,7 @@ import {
   HANZI_STROKE_COUNT,
   parsePinyinContent,
   groupPinyinWords,
+  splitPageSegments,
 } from '../src/data/hanzi-practice.js'
 import { applyToneDigit, addToneMark, stripToneMarks, toneNumberOf } from '../src/data/pinyin-input.js'
 import {
@@ -995,6 +996,58 @@ for (const format of formatValues) {
   )
   const viewSrc = fs.readFileSync(path.join(root, 'src/views/ChineseHanziView.vue'), 'utf8')
   ok(!viewSrc.includes('个不同汉字') && viewSrc.includes('内容超过一页会自动分页'), '侧栏提示应说明保留重复汉字并自动分页')
+}
+
+// ---------- 11. 手动强制分页：空行 / 单独一行 --- 另起一页 ----------
+{
+  ok(splitPageSegments('天地人\n\n你我他').length === 2, '空行应切分为两段')
+  ok(splitPageSegments('天地人\n---\n你我他').length === 2, '单独一行 --- 应切分为两段')
+  ok(splitPageSegments('a\n——\nb').length === 2, '单独一行 —— 应切分为两段')
+  ok(splitPageSegments('\n---\n天地\n---\n---\n你我\n---\n').length === 2, '首尾与连续分页符不应产生空段')
+  ok(splitPageSegments('天地人').length === 1, '无分页符应为 1 段')
+  ok(splitPageSegments('   \n\n').length === 0, '纯空白内容不应有分段')
+  ok(splitPageSegments('tian1kong1\nda4di4').length === 1, '单个换行不是分页符')
+
+  // 看拼音写词：11 个词分成 1 + 10 时，小册子应排 2 页（第 1 页 1 行、第 2 页 5 行），词数与拼音数不变
+  const pwHead = 'tian1kong1 da4di4 hua1cao3'
+  const pwRest = PINYIN_WORD_DEFAULT_CONTENT.replace(pwHead, '').trim()
+  for (const fmt of ['booklet', 'a4']) {
+    const base = buildHanziDoc({ type: 'pinyin-word', content: PINYIN_WORD_DEFAULT_CONTENT, format: fmt })
+    const brk = buildHanziDoc({ type: 'pinyin-word', content: `${pwHead}\n---\n${pwRest}`, format: fmt })
+    const blank = buildHanziDoc({ type: 'pinyin-word', content: `${pwHead}\n\n${pwRest}`, format: fmt })
+    ok(base.practice === 1, `看拼音写词无分页符应 1 页（${fmt}），实际 ${base.practice}`)
+    ok(brk.practice === 2 && blank.practice === 2, `看拼音写词分页后应 2 页（${fmt}）：${brk.practice}/${blank.practice}`)
+    ok(brk.wordCount === base.wordCount && brk.syllableCount === base.syllableCount, `分页不应改变词数/拼音数（${fmt}）`)
+    ok(brk.pages[0].rows.length === 1, `分页后第 1 页应只有 1 行（${fmt}），实际 ${brk.pages[0].rows.length}`)
+    ok(brk.pages[1].rows.length === base.pages[0].rows.length - 1, `分页后第 2 页行数不符（${fmt}）`)
+    const all = brk.pages.flatMap((p) => p.rows)
+    ok(all.map((r) => r.no).join(',') === all.map((_, i) => i + 1).join(','), `分页后行号应连续（${fmt}）`)
+    ok(brk.booklet ? brk.booklet.practice === 2 : true, `分页后小册子练习页数应为 2（${fmt}）`)
+  }
+  const pwDup = buildHanziDoc({ type: 'pinyin-word', content: 'tian1kong1\n---\ntian1kong1 da4di4', format: 'a4' })
+  ok(pwDup.wordCount === 2 && pwDup.duplicates === 1, '跨页重复词仍应去重')
+
+  // 汉字行式：每段各自从新页起排，分页后的余行补空白（页面 rows 少于 layout.rows 时渲染层自动补格）
+  for (const type of ['zitie', 'miaohong-pinyin', 'pinyin-write']) {
+    for (const fmt of ['a4', 'booklet']) {
+      const doc = buildHanziDoc({ type, content: '天地人\n\n你我他', format: fmt })
+      ok(doc.practice === 2, `汉字行式分页应 2 页（${type}/${fmt}），实际 ${doc.practice}`)
+      ok(doc.pages[0].rows.length === 3 && doc.pages[1].rows.length === 3, `汉字行式分页每页 3 行（${type}/${fmt}）`)
+      const flat = doc.pages.flatMap((p) => p.rows.map((r) => r.ch)).join('')
+      ok(flat === '天地人你我他', `汉字行式分页后字形顺序错误（${type}/${fmt}）：${flat}`)
+      ok(doc.pages.flatMap((p) => p.rows.map((r) => r.no)).join(',') === '1,2,3,4,5,6', `汉字行式分页编号错误（${type}/${fmt}）`)
+    }
+  }
+  // 字块式：按分页符另起一页，字块序号连续
+  for (const type of ['bishun', 'miaohong-bishun']) {
+    const doc = buildHanziDoc({ type, content: '天地人\n---\n你我他', format: 'a4' })
+    ok(doc.practice === 2, `字块式分页应 2 页（${type}），实际 ${doc.practice}`)
+    ok(doc.pages[0].blocks.length === 3 && doc.pages[1].blocks.length === 3, `字块式分页每页 3 字（${type}）`)
+    ok(doc.pages[1].blocks.map((b) => b.no).join(',') === '4,5,6', `字块式分页序号应连续（${type}）`)
+  }
+  const viewSrc2 = fs.readFileSync(path.join(root, 'src/views/ChineseHanziView.vue'), 'utf8')
+  ok(viewSrc2.includes('空一行或单独一行 --- 另起一页'), '输入提示应说明手动分页写法')
+  ok(viewSrc2.includes('空一行或单独一行 --- 另起一页。') && (viewSrc2.match(/空一行或单独一行 --- 另起一页/g) || []).length === 2, '两种题型的输入提示都应说明手动分页')
 }
 
 console.log(`checks: ${checks}, errors: ${errors.length}`)

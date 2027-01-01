@@ -308,18 +308,78 @@ const MAX_DOC_INPUT = 1200
 const MAX_DOC_CHARS = 240
 const MAX_DOC_WORDS = 120
 
+// 手动分页符：单独一行「---」（3 个及以上连字符）或「——」（2 个及以上破折号），以及空行（只含空白的行）。
+// 分页符之后的内容另起一页；连续的分页符、首尾的分页符与空白段落不会产生空白页。
+const PAGE_BREAK_LINE = /^(?:-{3,}|—{2,})$/
+
+export function splitPageSegments(text) {
+  const lines = String(text ?? '').split(/\r?\n/)
+  const segments = []
+  let buf = []
+  const flush = () => {
+    const seg = buf.join('\n')
+    if (seg.trim()) segments.push(seg)
+    buf = []
+  }
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (!trimmed || PAGE_BREAK_LINE.test(trimmed)) {
+      flush()
+      continue
+    }
+    buf.push(line)
+  }
+  flush()
+  return segments
+}
+
 export function buildHanziDoc({ type = 'zitie', content = '', format = 'a4', withCover = true } = {}) {
   const safeContent = String(content ?? '').slice(0, MAX_DOC_INPUT)
+  // 按手动分页符切成若干段，每段各自排版分页（段内排满照常自动换页，段间强制另起一页）
+  const segments = splitPageSegments(safeContent)
   if (type === 'pinyin-word') {
     const layout = hanziLayout(format, type)
-    const parsed = parsePinyinContent(safeContent)
-    const grouped = groupPinyinWords(parsed.groups)
-    const words = grouped.words.slice(0, MAX_DOC_WORDS)
+    const parsedList = segments.map((seg) => parsePinyinContent(seg))
+    const wordsBySeg = segments.map(() => [])
+    const allWords = []
+    const seen = new Set()
+    const unrecognized = []
+    let duplicates = 0
+    let inputSyllableCount = 0
+    parsedList.forEach((parsed, si) => {
+      inputSyllableCount += parsed.syllables.length
+      for (const ch of parsed.unrecognized) {
+        if (!unrecognized.includes(ch)) unrecognized.push(ch)
+      }
+      for (const g of parsed.groups) {
+        const chunk = g.map((s) => (typeof s === 'string' ? s : s && s.text)).filter(Boolean)
+        if (!chunk.length) continue
+        const key = chunk.join(' ')
+        if (seen.has(key)) {
+          duplicates += 1
+          continue
+        }
+        seen.add(key)
+        allWords.push(chunk)
+        wordsBySeg[si].push(chunk)
+      }
+    })
+    const words = allWords.slice(0, MAX_DOC_WORDS)
+    const allowed = new Set(words)
     const syllableCount = words.reduce((n, w) => n + w.length, 0)
-    const rowObjs = packPinyinRows(words, layout)
     const pages = []
-    for (let i = 0; i < rowObjs.length; i += layout.rows) {
-      pages.push({ rows: rowObjs.slice(i, i + layout.rows) })
+    let rowOffset = 0
+    for (const segWords of wordsBySeg) {
+      const kept = segWords.filter((w) => allowed.has(w))
+      if (!kept.length) continue
+      const rowObjs = packPinyinRows(kept, layout)
+      rowObjs.forEach((row, i) => {
+        row.no = rowOffset + i + 1
+      })
+      rowOffset += rowObjs.length
+      for (let i = 0; i < rowObjs.length; i += layout.rows) {
+        pages.push({ rows: rowObjs.slice(i, i + layout.rows) })
+      }
     }
     const booklet =
       format === 'booklet' && pages.length
@@ -332,49 +392,66 @@ export function buildHanziDoc({ type = 'zitie', content = '', format = 'a4', wit
       words,
       wordCount: words.length,
       syllableCount,
-      inputSyllableCount: parsed.syllables.length,
-      duplicates: grouped.duplicates,
+      inputSyllableCount,
+      duplicates,
       layout,
       pages,
       practice: pages.length,
       booklet,
-      pinyinMissing: parsed.unrecognized,
+      pinyinMissing: unrecognized,
       strokeMissing: [],
     }
   }
 
-  const chars = parseHanziContent(safeContent).slice(0, MAX_DOC_CHARS)
+  // 汉字类内容同样按分页符分段，全文共用 240 字上限
+  const segCharsList = []
+  let budget = MAX_DOC_CHARS
+  for (const seg of segments) {
+    if (budget <= 0) break
+    const list = parseHanziContent(seg).slice(0, budget)
+    budget -= list.length
+    if (list.length) segCharsList.push(list)
+  }
+  const chars = segCharsList.flat()
   const layout = hanziLayout(format, type)
   const pages = []
 
   if (isBlockType(type)) {
-    // 字块高度固定（毫米），按累计高度贪心分页；单块超过一页高度时也独占一页
-    let page = { blocks: [], used: 0 }
-    chars.forEach((ch, i) => {
-      const steps = hanziStrokeCount(ch)
-      const height = steps
-        ? blockHeight(type, steps, layout)
-        : HANZI_LABEL_H + HANZI_CELL + HANZI_BLOCK_GAP
-      if (page.blocks.length && page.used + height > layout.bodyH) {
-        pages.push(page)
-        page = { blocks: [], used: 0 }
+    // 字块高度固定（毫米），段内按累计高度贪心分页；单块超过一页高度时也独占一页；分页符另起一页
+    let seq = 0
+    for (const list of segCharsList) {
+      let page = { blocks: [], used: 0 }
+      for (const ch of list) {
+        seq += 1
+        const steps = hanziStrokeCount(ch)
+        const height = steps
+          ? blockHeight(type, steps, layout)
+          : HANZI_LABEL_H + HANZI_CELL + HANZI_BLOCK_GAP
+        if (page.blocks.length && page.used + height > layout.bodyH) {
+          pages.push(page)
+          page = { blocks: [], used: 0 }
+        }
+        page.blocks.push({
+          no: seq,
+          ch,
+          steps,
+          height,
+          lines: steps ? blockLines(type, steps, layout) : 1,
+        })
+        page.used += height
       }
-      page.blocks.push({
-        no: i + 1,
-        ch,
-        steps,
-        height,
-        lines: steps ? blockLines(type, steps, layout) : 1,
-      })
-      page.used += height
-    })
-    if (page.blocks.length) pages.push(page)
+      if (page.blocks.length) pages.push(page)
+    }
   } else {
     const perPage = layout.rows
-    for (let i = 0; i < chars.length; i += perPage) {
-      pages.push({
-        rows: chars.slice(i, i + perPage).map((ch, j) => ({ no: i + j + 1, ch })),
-      })
+    let seq = 0
+    for (const list of segCharsList) {
+      for (let i = 0; i < list.length; i += perPage) {
+        pages.push({
+          rows: list.slice(i, i + perPage).map((ch, j) => ({ no: seq + i + j + 1, ch })),
+        })
+      }
+      seq += list.length
     }
   }
 
