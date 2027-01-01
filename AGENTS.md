@@ -453,7 +453,13 @@
   让 `.arith-grid` 的 `flex: 1` 把题目网格撑满整张 A4，与屏幕预览（297 mm 含 12 mm 内边距）一致；
   `.arith__answers` 仍为 `min-height: 0`（答案页按内容流）。曾把两者一起归零（只占半张 A4）；
   后改为 272 mm 时实体打印机 / 浏览器默认边距的可打印高度比 273 mm 少几毫米，页脚被挤到第二页（多打一页），故取 268 mm 留余量。
-  **打印标题用 SVG 字形路径渲染**（2027-01-02 用户第 4 次反馈「标题还是缺字」后的最终方案）：
+  **打印时隐藏浏览器扩展注入的浮层**（2027-01-02 最终定位的真实根因）：
+  iTab 新标签页扩展会向 `<html>` 注入 `<itab-launcher>`（fixed 定位、100×16 圆角黑条），陪读蛙扩展向 `<body>` 注入
+  `<read-frog>` / `<read-frog-selection>`；打印时这些 fixed 浮层会被原样印在第一页顶部、盖住纸头标题，
+  看起来像「标题缺字 / 文字重叠」（屏幕预览正常，所以此前误判为字体问题）。`@media print` 已加：
+  `html > :not(head):not(body), body > :not(#app):not(script):not(style):not(link) { display: none !important; }`
+  （本站内容全在 #app 内，打印时隐藏页面根下的其它元素）。已用用户 Chrome 配置（含扩展）实测：加规则后 PDF 与干净配置完全一致。
+  **打印标题用 SVG 字形路径渲染**（2027-01-02 用户多次反馈「标题还是缺字」时的加固方案，保留）：
   系统衬线字体（Source Han Serif SC Heavy / STSong / SimSun / Noto Serif SC 可变字体）在用户 Edge 打印预览里
   都出现过标题字宽错乱（字符挤成一团、像缺字），而本机 headless 导出 PDF 正常，属环境相关的字体/打印缺陷。
   现改为：`components/PrintTitle.vue` 屏幕仍渲染普通文字，`@media print` 下隐藏文字、改画

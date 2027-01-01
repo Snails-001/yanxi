@@ -113,6 +113,11 @@ check(!/\.arith-sheet,\s*\.arith__answers\s*\{[^}]*min-height:\s*0;/.test(mainCs
 // 打印标题彻底不依赖本机字体（规避某些 Windows 环境下打印预览的衬线标题缺字 / 字宽错乱）。
 const printTitleSrc = read('src/components/PrintTitle.vue')
 const glyphData = read('src/data/serif-glyphs.js')
+// 打印时隐藏浏览器扩展注入的浮层：iTab 新标签页把 <itab-launcher>（fixed 定位的黑条）挂在 <html> 下，
+// 陪读蛙把 <read-frog> 挂在 <body> 下，打印时会被印在第一页顶部盖住标题，看起来像标题缺字 / 文字重叠。
+check(mainCss.includes('html > :not(head):not(body),'), '打印样式在 html 级隐藏扩展注入的浮层节点')
+check(mainCss.includes('body > :not(#app):not(script):not(style):not(link) { display: none !important; }'),
+  '打印样式在 body 级隐藏扩展注入的浮层节点（仅保留 #app）')
 check(mainCss.includes('.ptitle__svg { display: none; }'), '打印标题 SVG 默认隐藏（屏幕仍显示普通文字）')
 check(mainCss.includes('.ptitle--path .ptitle__text { display: none; }') && mainCss.includes('.ptitle--path .ptitle__svg'),
   '打印时隐藏标题文字并改画 SVG 字形路径')

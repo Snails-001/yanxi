@@ -2667,6 +2667,12 @@ details.fold > .fold__body {
   .site-header,
   .site-footer,
   .no-print { display: none !important; }
+  /* 浏览器扩展注入的浮层直接挂在页面根下（iTab 新标签页的 <itab-launcher> 挂在 <html> 下，
+     陪读蛙的 <read-frog> / <read-frog-selection> 挂在 <body> 下），且多为 fixed 定位；
+     打印时会被原样印在第一页顶部、盖住纸头标题，看起来像「标题缺字 / 文字重叠」。
+     本站内容全部在 #app 内，打印时隐藏 html / body 下其余子元素（head / body / 脚本 / 样式除外）。 */
+  html > :not(head):not(body),
+  body > :not(#app):not(script):not(style):not(link) { display: none !important; }
   body { background: #fff; font-size: 12pt; }
   .app-main { padding: 0; }
   .wrap { max-width: none; padding: 0; }
