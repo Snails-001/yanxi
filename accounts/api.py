@@ -46,8 +46,8 @@ VERIFY_TOKEN_TTL = 24 * 3600
 RESET_TOKEN_TTL = 30 * 60
 TOKEN_MIN_LEN = 20
 TOKEN_MAX_LEN = 200
-EMAIL_VERIFY_SUBJECT = '【习题练习】请验证你的邮箱'
-PASSWORD_RESET_SUBJECT = '【习题练习】重置密码'
+EMAIL_VERIFY_SUBJECT = '【砚习】请验证你的邮箱'
+PASSWORD_RESET_SUBJECT = '【砚习】重置密码'
 MAX_WRONG_ITEMS = 5000
 MAX_WRONG_ID_LEN = 80
 MAX_PRINT_RECORDS = 80
@@ -293,16 +293,16 @@ def _send_verification_mail(user, link):
     name_html = escape(user.username)
     text = (
         f'{user.username}，你好：\n\n'
-        '欢迎注册「习题练习」。请打开下面的链接验证你的邮箱：\n\n'
+        '欢迎注册「砚习」。请打开下面的链接验证你的邮箱：\n\n'
         f'{link}\n\n'
         '链接 24 小时内有效。如果这不是你本人的操作，请忽略本邮件。\n\n'
-        '— 习题练习'
+        '— 砚习'
     )
     html = _mail_html(
         '验证你的邮箱',
         [
             f'{name_html}，你好：',
-            '欢迎注册「习题练习」。请点击下面的按钮验证你的邮箱，链接 24 小时内有效。',
+            '欢迎注册「砚习」。请点击下面的按钮验证你的邮箱，链接 24 小时内有效。',
         ],
         link,
         '验证邮箱',
@@ -315,16 +315,16 @@ def _send_reset_mail(user, link):
     name_html = escape(user.username)
     text = (
         f'{user.username}，你好：\n\n'
-        f'我们收到了重置「习题练习」账号（{user.username}）密码的请求。请打开下面的链接设置新密码：\n\n'
+        f'我们收到了重置「砚习」账号（{user.username}）密码的请求。请打开下面的链接设置新密码：\n\n'
         f'{link}\n\n'
         '链接 30 分钟内有效，且只能使用一次。如果这不是你本人的操作，请忽略本邮件，你的密码不会被修改。\n\n'
-        '— 习题练习'
+        '— 砚习'
     )
     html = _mail_html(
         '重置密码',
         [
             f'{name_html}，你好：',
-            f'我们收到了重置「习题练习」账号（{name_html}）密码的请求。'
+            f'我们收到了重置「砚习」账号（{name_html}）密码的请求。'
             '请点击下面的按钮设置新密码，链接 30 分钟内有效且只能使用一次。',
         ],
         link,

@@ -43,6 +43,8 @@ for (const token of [
   check(api.includes(token), `accounts/api.py 包含 ${token}`)
 }
 check(!api.includes('raw_password') && !api.includes("password = '"), 'accounts/api.py 无明文密码硬编码')
+check(api.includes("EMAIL_VERIFY_SUBJECT = '【砚习】请验证你的邮箱'") && api.includes("PASSWORD_RESET_SUBJECT = '【砚习】重置密码'"), '邮件标题品牌统一为「砚习」')
+check(!api.includes('习题练习'), 'accounts/api.py 无旧品牌「习题练习」')
 check(api.includes("raise ApiException('用户名或密码错误', 400)"), '登录失败返回统一提示，不泄露账号是否存在')
 check(api.includes("raise ApiException('请先登录', 401)") || api.includes("_json({'error': '请先登录'}, 401)"), '未登录访问云同步接口返回 401')
 
@@ -77,6 +79,7 @@ check(settings.includes('CSRF_COOKIE_HTTPONLY = False'), 'CSRF Cookie 允许前�
 for (const token of ['DEFAULT_FROM_EMAIL', 'SITE_URL', 'DJANGO_EMAIL_HOST', 'DJANGO_EMAIL_PORT', 'DJANGO_EMAIL_USE_TLS', 'MAILERS = {\'default\': _mailer}', 'SMS_BACKEND', 'DJANGO_SMS_HTTP_URL', 'DJANGO_SMS_HTTP_TOKEN', 'DJANGO_SMS_HTTP_TIMEOUT']) {
   check(settings.includes(token), `settings 含邮件配置 ${token}`)
 }
+check(settings.includes("'砚习 <no-reply@localhost>'"), '默认发件人品牌统一为「砚习」')
 check(read(path.join(project, 'mysite/urls.py')).includes("include('accounts.urls')"), '根路由挂载 accounts.urls')
 const adminPy = read(path.join(project, 'accounts/admin.py'))
 for (const token of ['UserProfileAdmin', 'WrongBookItemAdmin', 'PrintRecordAdmin', 'AuthTokenAdmin', 'PhoneCodeAdmin']) {
@@ -148,6 +151,13 @@ const app = read('src/App.vue')
 check(app.includes('initCloudSync()') && app.includes('ensureAuthReady()'), 'App 启动时初始化云同步与登录态')
 check(read('src/components/PrintRecordsPanel.vue').includes('syncState'), '打印记录面板展示同步状态')
 check(read('src/data/site.js').includes('注册并登录后，错题本与打印记录会按账号同步保存到服务器'), 'FAQ 文案更新为账号云同步口径')
+const footer = read('src/components/SiteFooter.vue')
+const siteSrc = read('src/data/site.js')
+check(footer.includes('footerNotes') && siteSrc.includes('export const footerNotes'), '页脚说明列读取 footerNotes')
+for (const token of ['免登录即可练习', '跨设备同步', '邮箱或手机号注册', '缩放 100%']) {
+  check(siteSrc.includes(token), `页脚说明包含「${token}」`)
+}
+check(!footer.includes('5173') && !footer.includes('/admin/') && !footer.includes('/api/'), '页脚不再展示开发环境信息')
 const testsSrc = fs.readFileSync(path.join(frontend, '..', 'accounts/tests.py'), 'utf8')
 for (const token of ['CsrfEnforcementTests', 'EmailVerificationTests', 'PasswordResetTests', 'PhoneRegisterTests', 'PhoneBindTests', 'PasswordResetByPhoneTests', 'BrokenEmailBackend', 'BrokenSmsBackend', 'django.core.mail.backends.locmem.EmailBackend', 'accounts.sms.LocmemSmsBackend']) {
   check(testsSrc.includes(token), `后端测试含 ${token}`)

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { contact, faqs, site } from '../data/site.js'
+import { contact, faqs } from '../data/site.js'
 
 const STORAGE_KEY = 'practice-bank:messages:v1'
 const MAX_MESSAGES = 30
@@ -174,7 +174,7 @@ const hasMessages = computed(() => messages.value.length > 0)
             </div>
 
             <div v-if="submitted" class="notice notice--ok" style="margin-bottom: 20px">
-              留言已保存到当前浏览器本地。{{ site.notice }}
+              留言已保存到当前浏览器本地，不会提交到服务器，可在右侧「我的留言」查看或删除。
             </div>
             <div v-if="saveError" class="notice" style="margin-bottom: 20px">{{ saveError }}</div>
 

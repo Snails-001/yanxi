@@ -521,7 +521,7 @@ curl -s -b /tmp/c.txt -H "X-CSRFToken: $TOKEN" -H "Origin: $BASE" -H "Content-Ty
 - [ ] 后台超级管理员密码足够强，演示账号已删除/改密
 - [ ] SMTP 与短信在真实环境测通（注册、登录、发验证码、找回密码）
 - [ ] 已配置 `db_data` 定时备份并验证过一次恢复
-- [ ] 短信签名/模板使用正式主体（签名「砚习」）；`PHONE_SMS_PREFIX` 已为 `【砚习】`；`DEFAULT_FROM_EMAIL` 与邮件标题品牌文字尚未替换为「砚习」，如需统一请在 `mysite/settings.py` / `accounts/api.py` 修改
+- [ ] 短信签名/模板使用正式主体（签名「砚习」）；`PHONE_SMS_PREFIX`、邮件标题/正文与默认发件人已统一为「砚习」；生产 `.env` 的 `DJANGO_DEFAULT_FROM_EMAIL` 填正式发件人（如 `砚习 <no-reply@你的域名>`）
 
 ## 附录：不用 Docker 的裸机部署要点
 

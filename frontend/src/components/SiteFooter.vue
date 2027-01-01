@@ -1,6 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { site, footerLinks } from '../data/site.js'
+import { site, footerLinks, footerNotes } from '../data/site.js'
 </script>
 
 <template>
@@ -25,17 +25,14 @@ import { site, footerLinks } from '../data/site.js'
         <div>
           <h4>说明</h4>
           <ul>
-            <li>前台端口 5173（Vite）</li>
-            <li>后台入口 /admin/</li>
-            <li>接口 /api/</li>
-            <li>错题本存于浏览器本地</li>
+            <li v-for="note in footerNotes" :key="note">{{ note }}</li>
           </ul>
         </div>
       </div>
 
       <div class="site-footer__bottom">
         <span>{{ site.fullName }} · {{ site.tagline }}</span>
-        <span>题库内容为示例数据，仅供练习参考</span>
+        <span>内容仅供学习与练习参考</span>
       </div>
     </div>
   </footer>

@@ -190,7 +190,7 @@ if _EMAIL_BACKEND.endswith('smtp.EmailBackend'):
         'timeout': int(os.environ.get('DJANGO_EMAIL_TIMEOUT', '10')),
     }
 MAILERS = {'default': _mailer}
-DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', '习题练习 <no-reply@localhost>')
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_DEFAULT_FROM_EMAIL', '砚习 <no-reply@localhost>')
 # 邮件中的前端站点地址（邮箱验证 / 找回密码链接）；留空时 DEBUG 用 http://127.0.0.1:5173，
 # 生产用请求 Host 的 https 地址，正式部署可用 DJANGO_SITE_URL 显式指定（如 https://example.com）。
 SITE_URL = os.environ.get('DJANGO_SITE_URL', '').strip().rstrip('/')

@@ -468,6 +468,8 @@ class EmailVerificationTests(BaseApiTestCase):
         msg = mail.outbox[0]
         self.assertEqual(msg.to, ['newkid@example.com'])
         self.assertIn('验证', msg.subject)
+        self.assertTrue(msg.subject.startswith('【砚习】'), msg.subject)
+        self.assertIn('砚习', msg.body)
         token = token_from_mail(msg, 'verify-email')
         self.assertTrue(token)
         self.assertEqual(client.get('/api/auth/me/').json()['user']['emailVerified'], False)
@@ -656,7 +658,9 @@ class PasswordResetTests(BaseApiTestCase):
         msg = mail.outbox[0]
         self.assertEqual(msg.to, ['xiaoming@example.com'])
         self.assertIn('重置密码', msg.subject)
+        self.assertTrue(msg.subject.startswith('【砚习】'), msg.subject)
         self.assertIn('xiaoming', msg.body)
+        self.assertIn('砚习', msg.body)
         token = token_from_mail(msg, 'reset-password')
         self.assertTrue(token)
         row = AuthToken.objects.get(user__username='xiaoming', purpose=AuthToken.PURPOSE_RESET)
