@@ -19,11 +19,12 @@
   --ok: #2c6b4f;
   --warn: #8a6a1f;
 
-  /* 衬线栈把系统自带的宋体（macOS 宋体-简 / Windows 华文宋体、中易宋体）排在最前：
-     若把「思源宋体」放首位，机器上只装了 Heavy 单字重（或用户级安装的思源宋体）时，
-     标题会落到这个字重不匹配的字体上，浏览器打印导出 PDF 时字符宽度按错误度量排版、文字互相重叠；
-     系统自带的宋体为静态字重，屏幕与打印（含导出 PDF / 打印机）度量一致。 */
-  --serif: "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  /* 衬线栈首选系统安装的 Noto Serif SC（可变字体，含真实 200–900 全套字重，600 无需合成加粗）：
+     此前首选「Source Han Serif SC」只装了用户级 Heavy 单字重、退而选用的 STSong / SimSun 又只有 400 单字重，
+     浏览器打印（预览 PDF / 实体打印机）对合成加粗的中文衬线字会写出错误的字形步进，标题字互相重叠；
+     Noto Serif SC 用真实 600 字重，屏幕与打印（含导出 PDF / 打印机）度量一致。
+     macOS 没有 Noto Serif SC 时退回系统宋体-简；Windows 未装 Noto 时退回华文宋体 / 中易宋体。 */
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif;
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
@@ -2757,8 +2758,10 @@ details.fold > .fold__body {
   .arith__answers { min-height: 0; }
   /* 练习纸在屏幕上是 210 × 297 mm（12 mm 内边距，版心 273 mm）。打印时把 297 mm 归零后，
      题目网格 flex:1 失去可撑满的高度、只按内容收成一团，一张 A4 变成半张纸。
-     这里让每张练习纸撑满 @page 12 mm 边距内的 273 mm 版心（留 1 mm 舍入余量），预览即所得。 */
-  .arith-sheet { min-height: 272mm; break-inside: avoid; page-break-inside: avoid; }
+     这里让每张练习纸撑满版心，但不能顶到 273 mm：实体打印机（如喷墨机的下边距）或浏览器默认边距
+     会让实际可打印高度比 @page 的 273 mm 少几毫米，272 mm 时页脚会被挤到第二页（多打一张）。
+     取 268 mm 留约 4–5 mm 余量（浏览器默认边距 / 打印机不可打印边距会让实际高度少 1–6 mm）：题目网格仍铺满整页，页脚稳定留在本页。 */
+  .arith-sheet { min-height: 268mm; break-inside: avoid; page-break-inside: avoid; }
   .arith-sheet + .arith-sheet {
     break-before: page;
     page-break-before: always;

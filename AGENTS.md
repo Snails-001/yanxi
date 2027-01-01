@@ -448,15 +448,20 @@
   小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」，右侧为「32 开 122 × 175 mm」。
   **A4 汉字页高度预算**：页眉 13.5 + 正文 250 + 页脚 6.5 = 270 mm（可用 273 mm，留 3 mm 防打印舍入溢出；
   271 mm 曾导致第二页页脚掉到第 3 页）；打印时 `.hz-sheet .hz-body { height: 250mm }` 不变，每页行数不受影响。
-  **数学专项练习纸打印高度**：打印态 `.arith-sheet { min-height: 272mm }`（`@page` 12 mm 边距内 273 mm 版心，留 1 mm 舍入余量），
+  **数学专项练习纸打印高度**：打印态 `.arith-sheet { min-height: 268mm }`（`@page` 12 mm 边距内 273 mm 版心；
+  浏览器默认边距 12.7 mm 时可用 271.6 mm，留约 4 mm 余量），
   让 `.arith-grid` 的 `flex: 1` 把题目网格撑满整张 A4，与屏幕预览（297 mm 含 12 mm 内边距）一致；
-  `.arith__answers` 仍为 `min-height: 0`（答案页按内容流）。曾把两者一起归零，导致 40 题只占半张 A4。
-  **衬线字体栈必须系统宋体优先**（2027-01-01 用户反馈「打印出的产物与预览栏不一致 / 标题也有缺失」）：
-  `--serif` 现为 `"Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`。
-  历史上把 `"Source Han Serif SC"` 排首位，机器上若只装了用户级 Heavy 单字重（HKCU 字体「Source Han Serif SC Heavy」），
-  标题会落到该字重不匹配的字体，浏览器打印导出 PDF 写出错误的字符宽度（文字互相重叠、像缺字），屏幕预览却正常；
-  改序后标题用系统自带静态宋体（Windows 为 STSong / SimSun，macOS 为 Songti SC），屏幕与打印度量一致。
-  `verify-hardening.mjs` 已加断言防止再被排回思源宋体之前。
+  `.arith__answers` 仍为 `min-height: 0`（答案页按内容流）。曾把两者一起归零（只占半张 A4）；
+  后改为 272 mm 时实体打印机 / 浏览器默认边距的可打印高度比 273 mm 少几毫米，页脚被挤到第二页（多打一页），故取 268 mm 留余量。
+  **衬线字体栈必须首选 Noto Serif SC**（2027-01-01 用户多次反馈「打印标题缺失 / 重叠」）：
+  `--serif` 现为 `"Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`。
+  历史问题一：把 `"Source Han Serif SC"` 排首位时，机器上只装了用户级 Heavy 单字重（HKCU 字体），
+  浏览器打印写出错误字宽（文字互相重叠、像缺字）。
+  历史问题二：改用 `"STSong"` / `"SimSun"` 后，这两个字体只有 400 单字重、`font-weight: 600` 依赖浏览器合成加粗，
+  在用户 Edge 打印预览里标题仍缺字 / 挤压（本机 headless 导出 PDF 正常，属环境相关的合成加粗打印缺陷）。
+  Noto Serif SC 是系统已装的 OpenType 可变字体（`C:\WINDOWS\Fonts\NotoSerifSC-VF.ttf`），含真实 600 字重，
+  不用合成加粗，屏幕与打印一致；macOS 无此字体时回退 Songti SC，Windows 未装时回退华文宋体 / 中易宋体。
+  `verify-hardening.mjs` 已加断言：Noto Serif SC 必须排在系统宋体之前。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为
   `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`ARPHICPL.TXT` 随目录发布）。**2027-01-01 起为全量覆盖**：
   收录 hanzi-writer-data 中「有笔画数据且有有效拼音」的全部 9529 字（不再只限 3500 常用字——之前输入「韦」等字会提示

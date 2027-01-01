@@ -84,22 +84,28 @@ const drag = read('src/composables/dragScroll.js')
 check(drag.includes('requestAnimationFrame') && drag.includes('syncTargets'),
   '拖拽检测 rAF 节流且动态维护 ResizeObserver')
 
-// 打印一致性：衬线栈必须把系统自带宋体排在思源宋体之前。
-// 若思源宋体（用户级只装 Heavy 单字重时）排首位，浏览器打印导出 PDF 会给该字体写出错误的字符宽度，标题文字互相重叠。
+// 打印一致性：衬线栈必须首选 Noto Serif SC（可变字体，含真实 600 字重）。
+// 之前首选「思源宋体」（用户级只装 Heavy 单字重）或退到只有 400 单字重的 STSong / SimSun，
+// 浏览器打印预览对合成加粗的中文衬线字会写出错误的字形步进（标题缺字 / 重叠）。
 const serifVar = (read('src/styles/main.css').match(/--serif:\s*([^;]+);/) || [])[1] || ''
+const idxNotoSerif = serifVar.indexOf('Noto Serif SC')
 const idxSystemSong = Math.min(
   ...['Songti SC', 'STSong', 'SimSun'].map((f) => serifVar.indexOf(f)).filter((i) => i >= 0)
 )
 const idxSourceHan = serifVar.indexOf('Source Han Serif SC')
-check(idxSystemSong >= 0, '衬线字体栈包含系统宋体（Songti SC / STSong / SimSun）')
+check(serifVar.trimStart().startsWith('"Noto Serif SC"'),
+  '衬线字体栈首选 Noto Serif SC（真实 600 字重，避免打印合成加粗导致标题缺字）')
 check(idxSystemSong >= 0 && (idxSourceHan < 0 || idxSystemSong < idxSourceHan),
-  '衬线字体栈系统宋体优先于 Source Han Serif SC，避免打印时字宽错误导致标题重叠')
+  '系统宋体仍排在 Source Han Serif SC 之前作为回退')
+check(idxNotoSerif >= 0 && idxNotoSerif < idxSystemSong,
+  'Noto Serif SC 排在系统宋体之前')
 
-// 打印一致性：数学专项练习纸在打印时也必须撑满 @page 12 mm 边距内的 273 mm 版心（留 1 mm 舍入余量）。
-// 若打印态把 min-height 归零，题目网格失去弹性高度，40 题只占半张 A4。
+// 打印一致性：数学专项练习纸在打印时撑满版心但不能顶到 273 mm。
+// 实体打印机 / 浏览器默认边距会让实际可打印高度少几毫米，272 mm 曾把页脚挤到第二页（多打一页）；
+// 268 mm 留 4–5 mm 余量，题目网格仍铺满整页、页脚留在本页。
 const mainCss = read('src/styles/main.css')
-check(mainCss.includes('.arith-sheet { min-height: 272mm; break-inside: avoid; page-break-inside: avoid; }'),
-  '数学专项练习纸打印态撑满 A4 版心（272 mm），与屏幕预览一致')
+check(mainCss.includes('.arith-sheet { min-height: 268mm; break-inside: avoid; page-break-inside: avoid; }'),
+  '数学专项练习纸打印态撑满 A4 版心（268 mm，留 4–5 mm 余量），页脚不会溢到第二页')
 check(!/\.arith-sheet,\s*\.arith__answers\s*\{[^}]*min-height:\s*0;/.test(mainCss),
   '数学专项打印态不再把练习纸 min-height 归零')
 
