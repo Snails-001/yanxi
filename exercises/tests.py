@@ -1,6 +1,8 @@
 import json
 
+from django.conf import settings
 from django.contrib import admin
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
 
@@ -156,3 +158,87 @@ class ContactMessageApiTests(TestCase):
 
     def test_admin_registered(self):
         self.assertTrue(admin.site.is_registered(ContactMessage))
+
+
+@override_settings(
+    SECURE_SSL_REDIRECT=False,
+    SESSION_COOKIE_SECURE=False,
+    CSRF_COOKIE_SECURE=False,
+)
+class ContactMessageAdminTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.admin_user = User.objects.create_superuser('admin', 'admin@example.com', 'Admin-Pass-2027')
+        self.client = Client()
+        self.client.force_login(self.admin_user)
+
+    def admin_menus(self):
+        html = self.client.get('/admin/').content.decode('utf-8')
+        start = html.find('var menus=') + len('var menus=')
+        end = html.find('</script>', start)
+        return json.loads(html[start:end].strip().rstrip(';'))
+
+    def test_menu_config_first_level_and_second_level_named_contact(self):
+        menus = settings.SIMPLEUI_CONFIG['menus']
+        self.assertFalse(settings.SIMPLEUI_CONFIG['system_keep'])
+        self.assertEqual(menus[0]['name'], '在线留言')
+        self.assertEqual(menus[0]['models'][0]['name'], '在线留言')
+        self.assertEqual(menus[0]['models'][0]['url'], '/admin/exercises/contactmessage/')
+        self.assertEqual([m['name'] for m in menus], ['在线留言', '账号与云同步', '认证和授权'])
+
+    def test_admin_sidebar_has_contact_menu_and_keeps_other_groups(self):
+        menus = self.admin_menus()
+        names = [item['name'] for item in menus]
+        self.assertEqual(names[0], '在线留言')
+        self.assertIn('账号与云同步', names)
+        self.assertIn('认证和授权', names)
+        self.assertNotIn('Exercises', names)
+        sub = menus[0]['models'][0]
+        self.assertEqual(sub['name'], '在线留言')
+        self.assertEqual(sub['url'], '/admin/exercises/contactmessage/')
+
+    def test_changelist_queries_real_rows_from_database(self):
+        old = ContactMessage.objects.create(
+            name='张爸爸', identity='parent', email='zhang@example.com',
+            topic='template', content='希望增加五年级上册的英语单词默写模板。',
+        )
+        new = ContactMessage.objects.create(
+            name='李老师', identity='teacher', email='li@example.com',
+            topic='content', content='三年级数学第二单元的参考答案有误，请核对一下。',
+        )
+        res = self.client.get('/admin/exercises/contactmessage/')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, '张爸爸')
+        self.assertContains(res, 'zhang@example.com')
+        self.assertContains(res, '模板需求与建议')
+        self.assertContains(res, '李老师')
+        self.assertContains(res, 'li@example.com')
+        self.assertContains(res, '三年级数学第二单元的参考答案有误，请核对一下。')
+        self.assertContains(res, f'/admin/exercises/contactmessage/{old.id}/change/')
+        self.assertContains(res, f'/admin/exercises/contactmessage/{new.id}/change/')
+        rows = list(res.context['cl'].result_list)
+        self.assertEqual(rows, [new, old])
+
+    def test_changelist_search_and_filters(self):
+        ContactMessage.objects.create(
+            name='张爸爸', identity='parent', email='zhang@example.com',
+            topic='template', content='希望增加五年级上册的英语单词默写模板。',
+        )
+        ContactMessage.objects.create(
+            name='李老师', identity='teacher', email='li@example.com',
+            topic='content', content='三年级数学第二单元的参考答案有误，请核对一下。',
+        )
+        res = self.client.get('/admin/exercises/contactmessage/', {'q': 'li@example.com'})
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, '李老师')
+        self.assertNotContains(res, '张爸爸')
+        res = self.client.get('/admin/exercises/contactmessage/', {'topic__exact': 'template'})
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, '张爸爸')
+        self.assertNotContains(res, '李老师')
+
+    def test_changelist_requires_staff_login(self):
+        anon = Client()
+        res = anon.get('/admin/exercises/contactmessage/')
+        self.assertEqual(res.status_code, 302)
+        self.assertIn('/admin/login/', res['Location'])

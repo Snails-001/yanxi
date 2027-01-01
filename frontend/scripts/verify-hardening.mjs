@@ -61,6 +61,10 @@ check(contactApi.includes('ContactMessage.objects.create(') && contactApi.includ
   '留言接口服务端二次校验并写入 ContactMessage')
 check(read(path.join(project, 'exercises/urls.py')).includes("path('contact/messages/', api.create_contact_message"),
   '/api/contact/messages/ 路由已注册')
+check(settings.includes("'system_keep': False")
+  && settings.includes("'name': '在线留言'")
+  && settings.includes("'/admin/exercises/contactmessage/'"),
+  'simpleui 后台一级/二级「在线留言」菜单指向留言列表')
 const wrong = read('src/composables/useWrongBook.js')
 check(wrong.includes('typeof x === \'string\'') && wrong.includes('MAX_ITEMS'), '错题本元素类型与数量校验')
 

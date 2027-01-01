@@ -205,3 +205,43 @@ SMS_BACKEND = os.environ.get('DJANGO_SMS_BACKEND') or (
 SMS_HTTP_URL = os.environ.get('DJANGO_SMS_HTTP_URL', '').strip()
 SMS_HTTP_TOKEN = os.environ.get('DJANGO_SMS_HTTP_TOKEN', '').strip()
 SMS_HTTP_TIMEOUT = int(os.environ.get('DJANGO_SMS_HTTP_TIMEOUT', '10'))
+
+# django-simpleui 后台侧边栏菜单：一级「在线留言」→ 二级「在线留言」进入 ContactMessage 列表（查询真实数据）。
+# 设为全量自定义（system_keep=False）而不是追加，避免 exercises 应用再以默认的「Exercises」分组重复出现；
+# 其余分组与 simpleui 默认保持一致（认证和授权、账号与云同步）。
+SIMPLEUI_CONFIG = {
+    'system_keep': False,
+    'dynamic': False,
+    'menus': [
+        {
+            'name': '在线留言',
+            'icon': 'fas fa-comment-dots',
+            'models': [
+                {
+                    'name': '在线留言',
+                    'icon': 'fas fa-inbox',
+                    'url': '/admin/exercises/contactmessage/',
+                },
+            ],
+        },
+        {
+            'name': '账号与云同步',
+            'icon': 'fas fa-users-cog',
+            'models': [
+                {'name': '打印记录', 'icon': 'fas fa-print', 'url': '/admin/accounts/printrecord/'},
+                {'name': '用户资料', 'icon': 'fas fa-id-card', 'url': '/admin/accounts/userprofile/'},
+                {'name': '短信验证码', 'icon': 'fas fa-sms', 'url': '/admin/accounts/phonecode/'},
+                {'name': '账号令牌', 'icon': 'fas fa-key', 'url': '/admin/accounts/authtoken/'},
+                {'name': '错题本记录', 'icon': 'fas fa-book', 'url': '/admin/accounts/wrongbookitem/'},
+            ],
+        },
+        {
+            'name': '认证和授权',
+            'icon': 'fas fa-shield-alt',
+            'models': [
+                {'name': '用户', 'icon': 'fas fa-user', 'url': '/admin/auth/user/'},
+                {'name': '组', 'icon': 'fas fa-users', 'url': '/admin/auth/group/'},
+            ],
+        },
+    ],
+}

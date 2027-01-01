@@ -25,7 +25,7 @@
 ├── .venv/                 Python 虚拟环境（Python 3.12.10）
 ├── .gitignore             忽略 .venv、db.sqlite3、前端依赖与构建产物
 ├── mysite/                项目配置包
-│   ├── settings.py        全局配置（密钥/DEBUG/ALLOWED_HOSTS/安全 Cookie/HSTS 走环境变量，默认生产口径）
+│   ├── settings.py        全局配置（密钥/DEBUG/ALLOWED_HOSTS/安全 Cookie/HSTS 走环境变量，默认生产口径）；末尾 `SIMPLEUI_CONFIG` 定义后台侧边栏菜单（一级/二级「在线留言」置顶，其余分组保持默认）
 │   ├── middleware.py      ForceSecurityHeadersMiddleware：兜底 X-Frame-Options / nosniff / Referrer-Policy
 │   ├── checks.py          项目级部署检查（校验安全中间件，静默 simpleui 导致的 security.W002）
 │   ├── urls.py            根路由：/admin/ 与 /api/
@@ -35,8 +35,8 @@
 │   ├── urls.py            app_name = 'exercises'；`contact/messages/` 挂载在 /api/ 下
 │   ├── api.py             公开接口 create_contact_message（POST /api/contact/messages/，CSRF + 校验 + 限流 + 入库）
 │   ├── models.py          ContactMessage（联系页在线留言：称呼/身份/邮箱/主题/留言内容/提交时间）
-│   ├── admin.py           注册 ContactMessageAdmin（后台可查看/搜索/按身份与主题筛选）
-│   ├── tests.py           11 个后端测试（创建入库/校验/限流/CSRF/405/413）
+│   ├── admin.py           注册 ContactMessageAdmin（列表含身份/主题中文标签、内容预览、提交时间；搜索/筛选/时间层级；菜单入口见 settings.SIMPLEUI_CONFIG）
+│   ├── tests.py           16 个后端测试（创建入库/校验/限流/CSRF/405/413 + 后台菜单/真实数据列表/搜索筛选/登录跳转）
 │   └── migrations/0001_initial.py（exercises_contactmessage 表）
 ├── accounts/              账号与云同步应用（用户认证、邮箱/手机号验证、找回密码、错题本与打印记录后端存储）
 │   ├── models.py          UserProfile / AuthToken / PhoneCode / WrongBookItem / PrintRecord
@@ -878,8 +878,8 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
 | `/api/contact/messages/` | POST | 新增一条在线留言（无需登录，受 Django CSRF 保护）：请求 JSON `{name, identity, email, topic, content}`；`name` 1–40 字、`email` ≤120 且格式合法、`content` 10–2000 字、`identity` ∈ parent/teacher/student/other、`topic` ∈ content/template/cooperation/bug/other，字段均去首尾空白并做类型校验；成功 201 返回 `{ok: true, message: {id, name, identity, identityLabel, email, topic, topicLabel, content, createdAt}}`；校验失败 400 `{error, errors: {字段: 提示}}`；非 POST 405（`Allow: POST`）；请求体 >32 KB 413；同 IP 10 次/10 分钟滑窗限流 429 |
 
 - 前端：`ContactView.vue` 提交时调用 `apiFetch('/api/contact/messages/', { method: 'POST', body: payload })`（自动携带 `X-CSRFToken`），服务端保存成功后才显示成功提示并把返回记录写入本机「我的留言」（最多 30 条，可删除）；写本机失败不影响已提交的留言；提交中按钮禁用，失败展示服务端 `error` 并回填字段错误。
-- 后台：Django admin「在线留言」可查看、搜索（称呼/邮箱/内容）、按身份与主题筛选。
-- 测试：`manage.py test exercises`（11 个用例：创建入库与返回字段、去空白、全字段校验、缺失字段、全部选项、非法与超长请求体、405、限流、CSRF 强制、后台注册）。
+- 后台：`mysite/settings.py` 的 `SIMPLEUI_CONFIG`（`system_keep=False` 全量自定义，避免 exercises 再以默认「Exercises」分组重复出现）定义侧边栏菜单：一级「在线留言」→ 二级「在线留言」→ `/admin/exercises/contactmessage/`，其后保留「账号与云同步」「认证和授权」分组。`ContactMessageAdmin` 列表直接查询数据库真实记录：`id / 称呼 / 身份（中文标签）/ 邮箱 / 主题（中文标签）/ 留言内容预览（40 字）/ 提交时间`，按提交时间倒序、每页 50 条、`date_hierarchy=created_at`，支持搜索（称呼/邮箱/内容）与按身份、主题筛选，详情页只读提交时间。
+- 测试：`manage.py test exercises`（16 个用例：创建入库与返回字段、去空白、全字段校验、缺失字段、全部选项、非法与超长请求体、405、限流、CSRF 强制、后台注册 + 菜单配置两级均名「在线留言」、侧边栏菜单 JSON 含在线留言且保留其他分组、列表展示数据库真实记录并按时间倒序、搜索与筛选、未登录 302 跳登录）。
 
 ## 用户认证与云同步（accounts）
 
