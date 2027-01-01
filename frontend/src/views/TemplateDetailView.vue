@@ -4,7 +4,7 @@ import { useRoute, RouterLink } from 'vue-router'
 import PaperSheet from '../components/PaperSheet.vue'
 import BookletSheet from '../components/BookletSheet.vue'
 import { vDragScroll } from '../composables/dragScroll.js'
-import { usePrintRecords, useCurrentPageSaver } from '../composables/usePrintRecords.js'
+import { usePrintRecords } from '../composables/usePrintRecords.js'
 import { templates } from '../data/index.js'
 import {
   PRACTICE_OPTIONS,
@@ -208,8 +208,6 @@ function recordCurrent(batch = printBatch.value) {
     ],
   })
 }
-
-useCurrentPageSaver(recordCurrent)
 
 // 打印即自动记入历史记录（同一版式重复打印不新增），方便日后找到并复打这张纸
 function printPaper(batch = 'all') {

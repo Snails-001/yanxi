@@ -5,7 +5,7 @@ import PickerBar from '../components/PickerBar.vue'
 import ExamSheet from '../components/ExamSheet.vue'
 import { getSubject } from '../data/index.js'
 import { paperPresets, paperScopes, paperSetCount, buildPaper } from '../data/papers.js'
-import { usePrintRecords, useCurrentPageSaver } from '../composables/usePrintRecords.js'
+import { usePrintRecords } from '../composables/usePrintRecords.js'
 
 const props = defineProps({
   subjectKey: { type: String, required: true },
@@ -207,8 +207,6 @@ function recordCurrent(scope = printScope.value) {
     answerGroups: groups,
   })
 }
-
-useCurrentPageSaver(recordCurrent)
 
 // 打印即自动记入历史记录（同一套重复打印不新增），方便日后找回试卷与答案
 function printPaper(scope = 'both') {

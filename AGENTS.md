@@ -62,14 +62,14 @@
     │   ├── composables/useQuestionPractice.js   题目练习的作答状态（按题目 id 存在内存，翻页保留）
     │   ├── composables/useHanziGlyphs.js   汉字笔顺字形按需加载（并发队列 ≤6 + 内容变更取消过期请求 + 缓存）
     │   ├── composables/usePinyinAnswers.js   看拼音写词「书写位逐位打字」的作答（模块级 reactive，键 = 词文本#音节序号，作答仅内存，可由打印记录保存快照并恢复）
-    │   ├── composables/usePrintRecords.js   全科目打印记录（localStorage 按账号分桶 + 登录后云同步，手动保存当前页题目与答案、去重、恢复载荷、当前页存档注册）
+    │   ├── composables/usePrintRecords.js   全科目打印记录（localStorage 按账号分桶 + 登录后云同步，去重、恢复载荷；打印自动记入）
     │   ├── composables/dragScroll.js   v-drag-scroll 指令，小册子/趣味数学预览栏按住左键直接拖动预览图平移（rAF 节流 + 动态 ResizeObserver）
     │   ├── composables/scrollIsolation.js   侧栏滚动隔离（document wheel 监听，侧栏内滚轮不带动页面滚动；main.js 启动时注册）
     │   ├── components/    SiteHeader / SiteFooter / QuestionCard / PickerBar
     │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
     │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供 PrintFoot 与各纸张页脚使用）
-    │   │                 PrintTitle（打印标题：屏幕显示文字，打印改画 SVG 字形路径，脱离系统字体）/ PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印、手动保存当前页）
+    │   │                 PrintTitle（打印标题：屏幕显示文字，打印改画 SVG 字形路径，脱离系统字体）/ PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印；Esc 或点击遮罩空白处关闭）
     │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ serif-glyphs.js（自动生成的打印标题矢量字形表）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
     │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / TemplateDetailView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
@@ -808,10 +808,12 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
     面板 `PrintRecordsPanel.vue` 挂在 `App.vue`，由顶部导航 `.nav__record`（`SiteHeader.vue`，位于「联系」之后）打开；
     各页左侧设置栏（模板详情页在页头）只放「手动保存记录」按钮——但**数学相关页面（`/math`、`/math/paper`、
     `/math/arith`）与语文页面（`/chinese` 题目练习、`/chinese/paper` 试卷与练习）左侧栏不显示该按钮**
-    （用户要求取消数学、语文的左侧栏手动保存记录按钮），这些页面改用面板里的「保存当前页为记录」；
-    语文专项练习 `/chinese/hanzi` 左侧按钮文案为「保存模板」，点击即 `recordCurrent('保存模板')` 记入历史记录
-    （记录 `printScope` 显示「保存模板」）；英语学科/试卷页与模板详情页保留「手动保存记录」。
-    页面 setup 仍通过 `useCurrentPageSaver(recordCurrent)` 注册当前页存档函数，供面板「保存当前页为记录」调用。
+    （用户要求取消数学、语文的左侧栏手动保存记录按钮）；语文专项练习 `/chinese/hanzi` 左侧按钮文案为
+    「保存模板」，点击即 `recordCurrent('保存模板')` 记入历史记录（记录 `printScope` 显示「保存模板」）；
+    英语学科/试卷页与模板详情页保留「手动保存记录」。
+    历史记录面板**没有手动保存按钮与「关闭」按钮**（2027-01-02 用户要求移除，「保存当前页为记录」按钮和
+    `useCurrentPageSaver`/`registerCurrentSaver` 当前页存档注册机制随之整体删除）；面板关闭方式为
+    Esc 或点击遮罩空白处（`.pr-mask` 上 `@click.self="closePanel"`）。
     **打印即自动记入历史记录**（2027-01-01 用户反馈「打印后打印记录里没有记录」后改口径）：各页打印函数
     （`MathArithView.printWith`、`ChineseHanziView.printPaper`、`SubjectPaperView.printPaper`、`TemplateDetailView.printPaper`）
     在 `window.print()` 之前先 `recordCurrent(scope)`；「换一套」与打开面板仍不自动存档；

@@ -181,10 +181,12 @@ for (const file of [
   'src/views/SubjectPaperView.vue',
   'src/views/SubjectView.vue',
   'src/views/TemplateDetailView.vue',
+  'src/components/PrintRecordsPanel.vue',
 ]) {
   const text = read(file)
-  check(text.includes('useCurrentPageSaver(recordCurrent)'), `${file} 注册当前页手动存档函数`)
+  check(!text.includes('useCurrentPageSaver') && !text.includes('currentSaver'), `${file} 不再引用已移除的当前页存档注册机制`)
 }
+check(!read('src/composables/usePrintRecords.js').includes('registerCurrentSaver'), 'usePrintRecords 已移除当前页存档注册机制')
 for (const file of ['src/views/ChineseHanziView.vue', 'src/views/SubjectPaperView.vue', 'src/views/TemplateDetailView.vue']) {
   check(funcsOf(file).printPaper.includes('recordCurrent'), `${file} 打印自动记入历史记录`)
 }
@@ -198,7 +200,9 @@ for (const [file, fn] of [
   check(fn && fn.indexOf('recordCurrent') > -1 && fn.indexOf('recordCurrent') < fn.indexOf('window.print'), `${file} 打印时先记入历史记录再调起打印`)
 }
 const panelSrc = read('src/components/PrintRecordsPanel.vue')
-check(panelSrc.includes('保存当前页为记录') && panelSrc.includes('saveCurrent'), '历史记录面板提供手动保存当前页按钮')
+check(!panelSrc.includes('保存当前页为记录') && !panelSrc.includes('saveCurrent'), '历史记录面板已移除手动保存按钮（打印自动记入）')
+check(!panelSrc.includes('>关闭</button>'), '面板头部不再有「关闭」按钮')
+check(panelSrc.includes('@click.self="closePanel"'), '点击面板外遮罩空白处关闭历史记录窗口')
 check(panelSrc.includes('历史记录') && !panelSrc.includes('打印记录'), '面板文案统一为历史记录')
 check(!read('src/components/SiteHeader.vue').includes('打印记录'), '页头按钮文案已改为历史记录')
 

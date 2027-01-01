@@ -12,7 +12,7 @@ import {
   restoreAnswers,
 } from '../composables/usePinyinAnswers.js'
 import { vDragScroll } from '../composables/dragScroll.js'
-import { usePrintRecords, useCurrentPageSaver } from '../composables/usePrintRecords.js'
+import { usePrintRecords } from '../composables/usePrintRecords.js'
 import { HANZI_PINYIN } from '../data/hanzi-pinyin.js'
 import {
   hanziTypes,
@@ -379,8 +379,6 @@ watch(pendingRestore, (val) => {
   restoreAnswers(val.customData.pinyinAnswers)
   pendingRestore.value = null
 }, { immediate: true })
-
-useCurrentPageSaver(recordCurrent)
 
 function saveCurrentRecord() {
   flushContent()

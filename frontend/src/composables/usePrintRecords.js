@@ -1,4 +1,4 @@
-import { ref, computed, shallowRef, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed } from 'vue'
 import { scopedKey } from './session.js'
 
 // 历史记录（内部沿用 print-records 键与接口名）：本地存储打底；登录账号后由 useCloudSync 与后端数据库双向同步。
@@ -180,22 +180,6 @@ const pendingRestore = ref(null)
 const savedNotice = ref('')
 let noticeTimer = null
 const subjectFilter = ref('all')
-// 当前页注册的手动存档函数：由「打印记录」面板里的「保存当前页为记录」调用
-const currentSaver = shallowRef(null)
-
-export function registerCurrentSaver(fn) {
-  currentSaver.value = fn
-  return () => {
-    if (currentSaver.value === fn) currentSaver.value = null
-  }
-}
-
-// 页面在 setup 中调用一次，让「打印记录」面板能手动保存当前页的题目与答案
-export function useCurrentPageSaver(fn) {
-  let off = null
-  onMounted(() => { off = registerCurrentSaver(fn) })
-  onBeforeUnmount(() => { if (off) off() })
-}
 
 export function usePrintRecords() {
   const count = computed(() => records.value.length)
@@ -289,7 +273,6 @@ export function usePrintRecords() {
     subjectFilter,
     printingId,
     pendingRestore,
-    currentSaver,
     savedNotice,
     addRecord,
     removeRecord,

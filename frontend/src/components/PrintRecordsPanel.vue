@@ -22,7 +22,6 @@ const {
   subjectFilter,
   printingId,
   pendingRestore,
-  currentSaver,
   removeRecord,
   clearRecords,
 } = usePrintRecords()
@@ -45,12 +44,6 @@ function toggleGroups(id) {
 function closePanel() {
   notice.value = ''
   closePrintRecords()
-}
-
-function saveCurrent() {
-  if (!currentSaver.value) return
-  currentSaver.value()
-  notice.value = '已保存当前页的题目与答案；重新生成或改动内容后仍可在下方找到这条记录。'
 }
 
 function doPrint() {
@@ -125,27 +118,16 @@ watch(open, (v) => {
 </script>
 
 <template>
-  <div v-if="open" class="pr-mask no-print" role="dialog" aria-modal="true" aria-label="历史记录">
+  <div v-if="open" class="pr-mask no-print" role="dialog" aria-modal="true" aria-label="历史记录" @click.self="closePanel">
     <div class="pr-dialog">
       <div class="pr-dialog__head">
         <div>
           <h2 class="pr-dialog__title">历史记录</h2>
           <p class="small muted">
-            打印后会自动记入历史记录；也可点「保存当前页为记录」手动存档当前这套的题目与答案。重新生成（换一套）后仍可在此找回旧套答案、恢复预览或重新打印。
+            打印后会自动记入历史记录；重新生成（换一套）后仍可在此找回旧套答案、恢复预览或重新打印。
             <template v-if="user">记录绑定当前账号并自动同步（{{ syncHint }}）。</template>
             <template v-else>记录保存在本机浏览器，<RouterLink to="/login" @click="closePanel">登录</RouterLink> 后可跨设备同步。</template>
           </p>
-        </div>
-        <div class="btn-row">
-          <button
-            v-if="currentSaver"
-            type="button"
-            class="btn btn--solid"
-            @click="saveCurrent"
-          >
-            保存当前页为记录
-          </button>
-          <button type="button" class="btn btn--quiet" @click="closePanel">关闭</button>
         </div>
       </div>
 
@@ -173,7 +155,7 @@ watch(open, (v) => {
 
       <div class="pr-dialog__body">
         <div v-if="!visibleRecords.length" class="empty">
-          {{ count ? '当前科目还没有历史记录，可切换「全部」查看其他科目。' : '还没有历史记录。打印后会自动记入，也可点上方「保存当前页为记录」存档当前这套题目与答案。' }}
+          {{ count ? '当前科目还没有历史记录，可切换「全部」查看其他科目。' : '还没有历史记录。打印后会自动记入这里。' }}
         </div>
 
         <article v-for="rec in visibleRecords" :key="rec.id" class="pr-item">

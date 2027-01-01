@@ -24,7 +24,7 @@ import {
 } from '../data/fun-math.js'
 import { generateFunMathPages } from '../data/fun-math-generate.js'
 import { vDragScroll } from '../composables/dragScroll.js'
-import { usePrintRecords, useCurrentPageSaver } from '../composables/usePrintRecords.js'
+import { usePrintRecords } from '../composables/usePrintRecords.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -148,8 +148,6 @@ function recordCurrent(printScope = '') {
     answerGroups: currentAnswerGroups(),
   })
 }
-
-useCurrentPageSaver(recordCurrent)
 
 // 换一套：取新的随机种子，不设上限，可无限重新生成
 function reseed() {

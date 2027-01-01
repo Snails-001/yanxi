@@ -6,7 +6,7 @@ import PickerBar from '../components/PickerBar.vue'
 import { getSubject, questionTypesOf } from '../data/index.js'
 import { useWrongBook } from '../composables/useWrongBook.js'
 import { useQuestionPractice } from '../composables/useQuestionPractice.js'
-import { usePrintRecords, useCurrentPageSaver } from '../composables/usePrintRecords.js'
+import { usePrintRecords } from '../composables/usePrintRecords.js'
 
 const props = defineProps({
   subjectKey: { type: String, required: true },
@@ -271,8 +271,6 @@ watch(pendingRestore, (val) => {
     pendingRestore.value = null
   })
 }, { immediate: true })
-
-useCurrentPageSaver(recordCurrent)
 </script>
 
 <template>
