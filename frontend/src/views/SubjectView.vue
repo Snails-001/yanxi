@@ -160,18 +160,45 @@ const difficultyOptions = [
 
 const gradeQuestions = computed(() => currentGrade.value.questions)
 
+// 每次进入页面（含刷新、路由重进）抽一次洗牌种子：本次浏览内题目顺序保持稳定，
+// 重新打开或刷新页面后顺序重新洗牌。按「题目 id + 种子」派生的伪随机键排序，
+// 因此筛出任意子集（题型/难度/关键词/只看错题）时剩余题目相对顺序仍稳定，翻页不乱跳。
+const shuffleSeed = Math.floor(Math.random() * 0x7fffffff)
+
+function shuffleKey(id, seed) {
+  let h = (2166136261 ^ seed) >>> 0
+  const s = String(id)
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i)
+    h = Math.imul(h, 16777619) >>> 0
+  }
+  let t = (h + 0x6d2b79f5) >>> 0
+  t = Math.imul(t ^ (t >>> 15), t | 1)
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
+const shuffleKeys = computed(() => {
+  const map = new Map()
+  gradeQuestions.value.forEach((q) => map.set(q.id, shuffleKey(q.id, shuffleSeed)))
+  return map
+})
+
 const filteredQuestions = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return gradeQuestions.value.filter((q) => {
-    if (selectedType.value !== 'all' && q.type !== selectedType.value) return false
-    if (selectedDifficulty.value !== 'all' && q.difficulty !== selectedDifficulty.value) return false
-    if (onlyWrong.value && !wrongIds.value.includes(q.id)) return false
-    if (kw) {
-      const haystack = `${q.stem} ${q.knowledge} ${q.analysis}`.toLowerCase()
-      if (!haystack.includes(kw)) return false
-    }
-    return true
-  })
+  const keys = shuffleKeys.value
+  return gradeQuestions.value
+    .filter((q) => {
+      if (selectedType.value !== 'all' && q.type !== selectedType.value) return false
+      if (selectedDifficulty.value !== 'all' && q.difficulty !== selectedDifficulty.value) return false
+      if (onlyWrong.value && !wrongIds.value.includes(q.id)) return false
+      if (kw) {
+        const haystack = `${q.stem} ${q.knowledge} ${q.analysis}`.toLowerCase()
+        if (!haystack.includes(kw)) return false
+      }
+      return true
+    })
+    .sort((a, b) => keys.get(a.id) - keys.get(b.id))
 })
 
 // 题目列表分页：每页题数可选 10 / 20 / 50，默认 10
@@ -437,7 +464,7 @@ watch(pendingRestore, (val) => {
                     </div>
                   </div>
                   <p class="small muted practice-side__tip">
-                    可直接在页面上作答：选择、判断点选，填空、计算落笔于括号或横线，应用题写下算式与答句。提交即判分并展开解析，答错自动编入错题本；「全部重新作答」仅清空作答，错题本保留。
+                    可直接在页面上作答：选择、判断点选，填空、计算落笔于括号或横线，应用题写下算式与答句。提交即判分并展开解析，答错自动编入错题本；「全部重新作答」仅清空作答，错题本保留。每次打开或刷新页面，题目顺序都会重新洗牌。
                   </p>
                 </div>
 
