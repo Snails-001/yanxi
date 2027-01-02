@@ -119,11 +119,14 @@ export function bookletLayout(template) {
     case 'horizontal':
     case 'oral':
     case 'clock': {
-      let perRow = Math.max(1, Math.floor(W / L.blockW))
+      const bookletCols = Math.floor(L.bookletCols || 0)
+      let perRow = bookletCols > 0 ? bookletCols : Math.max(1, Math.floor(W / L.blockW))
       let blockW = L.blockW
-      // 栏宽不是格距：压缩不超过 15% 换取第二栏，比右侧空一半更实用。
-      // 竖式格已能放 2 栏，不触发此规则，格宽保持原值。
-      if (perRow < 2 && W / 2 >= L.blockW * 0.85) {
+      // 模板指定 bookletCols 时按可用区宽均分栏宽（竖式格内 4 条数位栏是 fr 等分，可随栏宽收窄）；
+      // 未指定时沿用「压缩不超过 15% 换第二栏」的规则。
+      if (bookletCols > 0) {
+        blockW = Math.min(L.blockW, Math.floor(W / perRow))
+      } else if (perRow < 2 && W / 2 >= L.blockW * 0.85) {
         perRow = 2
         blockW = Math.floor(W / 2)
       }

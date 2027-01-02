@@ -195,7 +195,8 @@ export const templates = [
     includes: ['数位对齐虚线', '运算横线', '结果位留白'],
     notes: '数位线帮助对齐个十百千位；横线下方写结果，除法竖式可在下方继续写余数。',
     printTips: ['A4 纵向，缩放 100%', '格内空间较大，适合用铅笔打草稿再誊写'],
-    layout: { kind: 'vertical', perRow: 4, rows: 7, blockW: 42, blockH: 34, rowH: 34 },
+    // bookletCols：小册子单页排 3 列（可用区 104 mm 宽，栏宽自适应收窄到 34 mm，格内数位栏为 fr 等分）
+    layout: { kind: 'vertical', perRow: 4, rows: 7, blockW: 42, blockH: 34, rowH: 34, bookletCols: 3 },
   },
   {
     id: 'horizontal-calc',
