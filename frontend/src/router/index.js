@@ -9,7 +9,6 @@ const SubjectPaperView = () => import('../views/SubjectPaperView.vue')
 const MathArithView = () => import('../views/MathArithView.vue')
 const ChineseHanziView = () => import('../views/ChineseHanziView.vue')
 const TemplatesView = () => import('../views/TemplatesView.vue')
-const TemplateDetailView = () => import('../views/TemplateDetailView.vue')
 const ContactView = () => import('../views/ContactView.vue')
 const LoginView = () => import('../views/LoginView.vue')
 const RegisterView = () => import('../views/RegisterView.vue')
@@ -76,12 +75,6 @@ const routes = [
     meta: { title: '语文专项练习' },
   },
   { path: '/templates', name: 'templates', component: TemplatesView, meta: { title: '模板库' } },
-  {
-    path: '/templates/:id',
-    name: 'template-detail',
-    component: TemplateDetailView,
-    meta: { title: '模板样张' },
-  },
   { path: '/contact', name: 'contact', component: ContactView, meta: { title: '联系' } },
   {
     path: '/login',

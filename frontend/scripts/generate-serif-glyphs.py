@@ -40,7 +40,7 @@ SOURCE_FILES = [
     'frontend/src/views/MathArithView.vue',
     'frontend/src/views/ChineseHanziView.vue',
     'frontend/src/views/SubjectPaperView.vue',
-    'frontend/src/views/TemplateDetailView.vue',
+    'frontend/src/views/TemplatesView.vue',
     'frontend/src/components/ExamSheet.vue',
     'frontend/src/components/HanziPage.vue',
     'frontend/src/components/BookletCover.vue',

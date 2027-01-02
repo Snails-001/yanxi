@@ -33,7 +33,7 @@ const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 export function sanitizeRoute(route) {
   if (!route || typeof route !== 'object') return null
   const path = typeof route.path === 'string' ? route.path : ''
-  if (!ALLOWED_PATHS.has(path) && !/^\/templates\/[a-z0-9-]{1,40}$/.test(path)) return null
+  if (!ALLOWED_PATHS.has(path)) return null
   const raw = route.query && typeof route.query === 'object' && !Array.isArray(route.query)
     ? route.query
     : {}

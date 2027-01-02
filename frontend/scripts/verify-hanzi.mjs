@@ -943,13 +943,15 @@ for (const format of formatValues) {
   ok(/\.imposition__caption\s*\{[^}]*position:\s*sticky/s.test(css), '印张 caption 应 sticky 固定，不随横向拖动移动')
   ok(/margin-left:\s*max\(-340px/.test(css) && /margin-right:\s*max\(-340px/.test(css), '小册子预览栏应左右对称扩展以容纳整张印张')
 
-  // 预览图鼠标拖动平移：隐藏滚动条滑块，两处预览栏都挂 v-drag-scroll，容器仍是 scroll container
-  const tpl = fs.readFileSync(path.join(root, 'src/views/TemplateDetailView.vue'), 'utf8')
+  // 预览图鼠标拖动平移：语文专项预览栏挂 v-drag-scroll；模板库工作台改为等比缩放预览，纸面禁用指针事件
+  const tpl = fs.readFileSync(path.join(root, 'src/views/TemplatesView.vue'), 'utf8')
   const drag = fs.readFileSync(path.join(root, 'src/composables/dragScroll.js'), 'utf8')
   ok(/\.imposition-scroll[^{]*\{[^}]*overflow-x:\s*auto/s.test(css), '预览栏必须保留 overflow-x: auto（拖动改 scrollLeft）')
   ok(/\.imposition-scroll[^{]*\{[^}]*scrollbar-width:\s*none/s.test(css), '预览栏应隐藏横向滚动条滑块')
   ok(/\.imposition-scroll::-webkit-scrollbar[^{]*\{[^}]*display:\s*none/s.test(css), 'WebKit 横向滚动条滑块也应隐藏')
-  ok(/v-drag-scroll/.test(view) && /v-drag-scroll/.test(tpl), '语文专项与模板库两处小册子预览栏都应挂载拖拽指令')
+  ok(/v-drag-scroll/.test(view) && !/v-drag-scroll/.test(tpl)
+    && /\.tplw-sheet__inner\s*\{[^}]*pointer-events:\s*none/s.test(css),
+  '语文专项预览栏挂拖拽指令，模板库工作台改为等比缩放预览且纸面禁用指针事件')
   ok(/scrollLeft\s*=\s*startScroll\s*-\s*dx/.test(drag), '拖拽应改 scrollLeft 平移预览图')
   ok(/e\.pointerType === 'touch'/.test(drag), '触屏应保留浏览器原生横滑')
   ok(/closest\(INTERACTIVE\)/.test(drag), '表单元素 / 链接 / 按钮不应被拖拽劫持')

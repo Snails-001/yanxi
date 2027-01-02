@@ -239,13 +239,6 @@ watch(stateQuery, (q) => {
   router.replace({ path: '/templates', query: q })
 })
 
-const detailLink = computed(() => {
-  if (!selected.value) return '/templates'
-  const q = { ...stateQuery.value }
-  delete q.pick
-  return { path: `/templates/${selected.value.id}`, query: q }
-})
-
 // ---- 桌面端预览：按 A4 真实毫米渲染，再按预览台内容宽度等比缩放 ----
 // 浏览器 CSS 毫米定义：1 mm = 96 / 25.4 px；纵向 210 × 297，横向 297 × 210
 const MM_PX = 96 / 25.4
@@ -589,9 +582,6 @@ const tips = [
                     <dd>{{ selected.includes.join('、') }}</dd>
                   </div>
                 </dl>
-                <RouterLink class="tplw-card__more" :to="detailLink">
-                  详细规格与使用建议 →
-                </RouterLink>
               </section>
 
               <!-- 纸张配色 -->

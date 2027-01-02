@@ -115,7 +115,7 @@ const entries = [
   ['src/views/ChineseHanziView.vue', ['recordCurrent', 'printPaper', 'pinyinAnswers']],
   ['src/views/SubjectPaperView.vue', ['recordCurrent', 'printPaper', 'p.sections']],
   ['src/views/SubjectView.vue', ['recordCurrent', 'pagedQuestions', 'stateOf']],
-  ['src/views/TemplateDetailView.vue', ['recordCurrent', 'printPaper']],
+  ['src/views/TemplatesView.vue', ['recordCurrent', 'printPaper']],
 ]
 for (const [file, needles] of entries) {
   const text = read(file)
@@ -126,7 +126,7 @@ const pageFiles = [
   'src/views/ChineseHanziView.vue',
   'src/views/SubjectPaperView.vue',
   'src/views/SubjectView.vue',
-  'src/views/TemplateDetailView.vue',
+  'src/views/TemplatesView.vue',
 ]
 for (const file of pageFiles) {
   const text = read(file)
@@ -147,7 +147,7 @@ check(read('src/views/ChineseHanziView.vue').includes('保存模板'), 'ChineseH
   check(!!m && m[1].indexOf('flushContent') > -1 && m[1].indexOf('flushContent') < m[1].indexOf('recordCurrent'), '保存模板先同步输入内容再存档')
 }
 check(!read('src/views/ChineseHanziView.vue').includes('手动保存记录'), 'ChineseHanziView 不再提供手动保存记录按钮')
-check(read('src/views/TemplateDetailView.vue').includes('手动保存记录'), 'TemplateDetailView 页头提供手动保存记录按钮')
+check(read('src/views/TemplatesView.vue').includes('保存模板'), 'TemplatesView 右侧面板提供保存模板按钮')
 
 // 2a. 自定义内容 / 自定义版式页的手动存档与恢复
 const hanziSrc = read('src/views/ChineseHanziView.vue')
@@ -158,7 +158,7 @@ const subjectSrc = read('src/views/SubjectView.vue')
 for (const token of ['pendingRestore', 'customData', 'filters', 'onlyWrong']) {
   check(subjectSrc.includes(token), `SubjectView 支持自定义筛选存档与恢复：${token}`)
 }
-const detailSrc = read('src/views/TemplateDetailView.vue')
+const detailSrc = read('src/views/TemplatesView.vue')
 check(detailSrc.includes('练习 ${practicePages.value} 页'), '模板页记录摘要包含自定义练习页数')
 check(read('src/components/PrintRecordsPanel.vue').includes('pendingRestore'), '记录面板传递自定义内容恢复载荷')
 
@@ -180,14 +180,14 @@ for (const file of [
   'src/views/ChineseHanziView.vue',
   'src/views/SubjectPaperView.vue',
   'src/views/SubjectView.vue',
-  'src/views/TemplateDetailView.vue',
+  'src/views/TemplatesView.vue',
   'src/components/PrintRecordsPanel.vue',
 ]) {
   const text = read(file)
   check(!text.includes('useCurrentPageSaver') && !text.includes('currentSaver'), `${file} 不再引用已移除的当前页存档注册机制`)
 }
 check(!read('src/composables/usePrintRecords.js').includes('registerCurrentSaver'), 'usePrintRecords 已移除当前页存档注册机制')
-for (const file of ['src/views/ChineseHanziView.vue', 'src/views/SubjectPaperView.vue', 'src/views/TemplateDetailView.vue']) {
+for (const file of ['src/views/ChineseHanziView.vue', 'src/views/SubjectPaperView.vue', 'src/views/TemplatesView.vue']) {
   check(funcsOf(file).printPaper.includes('recordCurrent'), `${file} 打印自动记入历史记录`)
 }
 // 打印函数必须先存档再调起打印（window.print 之后记录来不及写入的情况避免）
@@ -195,7 +195,7 @@ for (const [file, fn] of [
   ['src/views/MathArithView.vue', mathFuncs.printWith],
   ['src/views/ChineseHanziView.vue', funcsOf('src/views/ChineseHanziView.vue').printPaper],
   ['src/views/SubjectPaperView.vue', funcsOf('src/views/SubjectPaperView.vue').printPaper],
-  ['src/views/TemplateDetailView.vue', funcsOf('src/views/TemplateDetailView.vue').printPaper],
+  ['src/views/TemplatesView.vue', funcsOf('src/views/TemplatesView.vue').printPaper],
 ]) {
   check(fn && fn.indexOf('recordCurrent') > -1 && fn.indexOf('recordCurrent') < fn.indexOf('window.print'), `${file} 打印时先记入历史记录再调起打印`)
 }
@@ -290,7 +290,8 @@ check(sanitizeRoute({ path: 'https://evil.example' }) === null, '拒绝外部协
 check(sanitizeRoute({ path: '//evil.example' }) === null, '拒绝协议相对路径')
 check(sanitizeRoute({ path: '/unknown' }) === null, '拒绝未知站内路径')
 check(sanitizeRoute({ path: '/templates/../admin' }) === null, '拒绝模板路径穿越')
-check(sanitizeRoute({ path: '/templates/tianzi-book' }) !== null, '允许合法模板详情路径')
+check(sanitizeRoute({ path: '/templates/tianzi-book' }) === null, '拒绝已移除的模板详情路径')
+check(sanitizeRoute({ path: '/templates', query: { pick: 'tianzi-book' } }) !== null, '允许模板库工作台路径与 pick 参数')
 const dirty = sanitizeRoute({
   path: '/math/arith',
   query: { seed: '7', __proto__: 'bad', ['x!']: 'bad', big: 'a'.repeat(300) },

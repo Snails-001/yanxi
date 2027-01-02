@@ -53,7 +53,7 @@
     ├── src/
     │   ├── main.js        挂载路由与全局样式
     │   ├── App.vue        页头 + RouterView + 页脚
-    │   ├── router/index.js        6 个根页面 + 模板样张 + 登录/注册/我的账号 + 验证邮箱/忘记密码/重置密码 + 404（除首页外按需懒加载；beforeEach 登录守卫）
+    │   ├── router/index.js        6 个根页面 + 登录/注册/我的账号 + 验证邮箱/忘记密码/重置密码 + 404（除首页外按需懒加载；beforeEach 登录守卫）
     │   ├── styles/main.css        全站样式（全局禁用 animation/transition；含认证与账号页样式）
     │   ├── composables/session.js        登录用户 id 与按账号分桶的存储键 scopedKey
     │   ├── composables/useAuth.js        登录态单例、apiFetch（同源 Cookie + 自动 X-CSRFToken）、ensureCsrf、safeRedirect，以及 sendVerifyEmail/verifyEmail/forgotPassword/resetPassword/sendPhoneCode/bindPhone/forgotPasswordByPhone/resetPasswordByPhone
@@ -72,7 +72,7 @@
     │   │                 PrintTitle（打印标题：屏幕显示文字，打印改画 SVG 字形路径，脱离系统字体）/ PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印；Esc 或点击遮罩空白处关闭）
     │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ serif-glyphs.js（自动生成的打印标题矢量字形表）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
-    │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / TemplateDetailView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
+    │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
     ├── public/hanzi-data/ 9529 个汉字的笔顺笔画轮廓 JSON（{p 拼音, s 按笔顺的 SVG path 数组}）+ ARPHICPL.TXT 授权文本
     ├── public/fun-math/   4 张「数字开花」底图（flower-1..4-clean.webp 由全图连通域分类只擦文字笔画，轮廓与层级零改动、零残点；flower-1..4.webp 为去水印原图；flower-4-base.webp 为顶部空心字标题原图版；flower-4.webp 为去水印实心字备份）
     ├── scripts/           题库生成与校验脚本（generate-question-bank.mjs / generate-site-meta.mjs / verify-question-bank.mjs / verify-arith.mjs / verify-math-practice.mjs / verify-hanzi.mjs / verify-print-records.mjs / verify-hardening.mjs / verify-auth.mjs / generate-hanzi-data.mjs / generate-serif-glyphs.py（打印标题矢量字形表，需 fonttools）/ generators/ / data/hanzi-level1.txt 3500 常用字核对基准）
@@ -103,9 +103,8 @@
 | `/math` `/chinese` `/english` | 学科页 | 年级切换（1–6）、页签「学什么 / 题目练习 / 试卷与练习」（数学与语文另有「专项练习」，分别跳 `/math/arith` 与 `/chinese/hanzi`）；学什么含能力目标、知识模块与课时、练习建议；题目练习含筛选（题型/难度/关键词/只看错题）与分页（每页 10/20/50 题可选，默认 10），**题目卡可直接在电脑上作答**（选择题点选项、判断题点对/错、填空题/计算题在括号或横线或结果处输入、应用题在下方写算式答句，点「提交答案」自动判分，答错自动入错题本，提交后答案填回原作答位并展开解析）；宽屏（≥1220px）与专项练习同一套侧栏布局：左侧 320px 筛选卡（题型、难度、关键词、每页题数，底部操作条常驻「只看错题 / 重置筛选 / 全部重新作答」与错题本计数、清空提示），右侧题目列表与分页 |
 | `/math/paper` `/chinese/paper` `/english/paper` | 试卷页 | 学科页「试卷与练习」页签的独立页面：年级切换、卷型/抽题范围/套号（100 套）、答案预览、打印（试卷+答案 / 只打印试卷 / 只打印参考答案）、卷面预览；**答案直接标在对应题目上**（选择题/填空题填在括号或横线上，计算题填在等号后的作答横线上（不显示问号），判断题填在题下括号内，应用题排在题目下方）并附解析，不再有底部「参考答案」列表；**题目后不显示年级标签**（卷头已有年级，跨年级卷也不逐题标）；宽屏同样是左侧 320px 组卷设置卡（卷型、抽题范围、套号、答案开关、卷型说明，底部操作条常驻三个打印按钮）+ 右侧 A4 试卷；顶部导航仍高亮对应学科 |
 | `/math/arith` | 数学专项练习 | 页内 `.type-bar` 七题型：加减练习 / 连加连减 / 乘除练习 / 时间换算 / 认识钟表 / 应用题 / 趣味数学（`?type=arith|chain|muldiv|time|clock|word|fun`）。加减/连加连减/乘除可设类型、横式或竖式、数值范围、进位（退位）规则、题量、行列（行数最多 25 行）；时间换算可选基础/进阶难度（复合单位）；认识钟表可选刻度（整时与半时 / 5 分钟间隔 / 任意）；应用题可按一至六年级适配出题（`grade=1..6`，按年级限可出题型与数字上限）或「不限年级」出 18 类，可选单一类型或「混合生成」，固定每题一行、只调每页行数。屏幕按 A4 纸（210×297mm）排版，答案直接显示在题目中（等号后、竖式横线下方或商的位置、时间括号内、钟面下方、应用题「答：」后），应用题显示答案时在每题下方直接展开示意图与解题思路（图在上、思路在下单列，按年级调整讲解深度），打印「练习 + 答案」时解析同样印在每题下方，无限「换一套」与打印；**趣味数学**（`type=fun`，`card=all|flower-1..4`）为 4 张「数字开花」涂色题卡：底图保留原图线稿轮廓与上下层关系，按正方形原始比例等比缩放为 200×200 mm 居中排入 **A4 横向 297×210 mm** 页面；花心得数按 seed 随机生成且同一张卡内互不重复（题目，始终显示），花瓣算式跟随花心自动生成（答案，可「关闭答案 / 显示答案」），字号与位置由 `fun-math-layout.js` 按原图文字连通域真实包围盒逐个实测标定，可无限「换一套」；底图用全图连通域分类仅清除文字笔画，轮廓与元素上下层关系零改动、零残点，不使用任何遮盖矩形；仅清除四角英文字母水印，第 4 张顶部「数字开花」四个字留外轮廓、去黑色填充（空心字）；预览栏 A4 横向显示、可左键拖动平移，打印跟随答案开关、每页一张 A4 横向；顶部导航高亮数学 |
-| `/templates` | 模板库 | **17 份可打印书写用纸**（不是试卷），按学科与用途筛选，附版式规格与打印注意事项 |
+| `/templates` | 模板库 | **24 份可打印书写用纸**（不是试卷）的字帖式工作台：顶部分类下拉 + 搜索、中央 A4/小册子真实尺寸等比预览、右侧用纸信息、主题色/线条/背景三组色卡、打印版式与小册子参数及打印按钮；附版式规格与打印注意事项 |
 | `/chinese/hanzi` | 语文专项练习（汉字书写 / 看拼音写词） | 页内 `.type-bar` 六题型：汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词（`?type=zitie|bishun|miaohong-bishun|miaohong-pinyin|pinyin-write|pinyin-word`，默认 `zitie`）。汉字类题型支持自定义练习内容（`content`，输入即预览、按输入顺序保留重复汉字、内容超过一页自动分页、**空行或单独一行 `---` 强制另起一页**、忽略标点字母数字空格，默认 22 字）；**看拼音写词**（`pinyin-word`）一个词一组括号（括号里可以有 1 / 2 / 3 / 4 个位，按空格分词决定，组内拼音与拼音之间不隔开）：上方直接印带声调拼音（不用四线格）、每个拼音正下方一个书写位，每个位可单独打字（一位一个字、取最后输入的一个字），打出的字居中显示在该拼音正下方并随纸张打印（作答存内存，侧栏可「清空所填」）；空格分词决定每组几位与组间距（下一组另起一个括号、组间距更大）与整词去重，整词不跨行拆开（超长词按每行最大位数分段、每段各自成组），每行最多 12 位（A4）/ 7 位（小册子）整页印满括号格（空白行按空白括号组填满：A4 4+4+4、小册子 4+3）；输入拼音时音节后数字 1–4 自动标声调、不写数字不标声调，`v` 代 `ü`，也可直接输入汉字自动注音。**所有题型每页都印满整页格子**：自定义内容不够整页时，行式题型余下补空白格（字帖为田字格、看拼音写字 / 带拼音描红为拼音田字格），字块题型（按笔顺 / 带笔顺描红）的笔顺行（按笔顺描红为 15 / 8 格田字格行、带笔顺描红为 15 / 8 格示范田字格行）在行尾补空白格铺满整行，字块下方再按剩余高度补空白田字格行。打印版式 A4 / 32 开小册子（`format=a4|booklet`，`cover=0` 关闭小册子封面，`sides=single` 单面自然页序，`rotate=1` 背面旋转 180°），**无实际内容的补齐页留白、不显示**，整张都无内容的印张也会略去（骑马钉页数仍补齐到 4 的倍数）；宽屏与数学专项练习同一套侧栏布局（左侧 320px 设置卡：练习内容、打印版式、小册子封面开关 / 打印面 / 背面方向、说明卡，底部操作条为打印按钮），右侧按真实尺寸渲染 A4 练习纸或 A4 横向印张；顶部导航高亮语文 |
-| `/templates/:id` | 用纸预览 | **打印版式二选一**：A4 标准练习纸（210×297mm 单页）/ 32 开练习本小册子（122×175mm 单页，自动封面、补齐 4 的倍数、A4 横向双页拼版） |
 | `/contact` | 联系 | 联系方式表、在线留言（提交到后端 `/api/contact/messages/` 写入 ContactMessage 表，本机另存一份历史列表）、常见问题 |
 
 题库数据在 `frontend/src/data/`，共 6708 题：手写题 108 题（3 科 × 6 年级 × 6 题，编号 01–06，保留在各组最前）＋
@@ -818,12 +817,12 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
     `/math/arith`）与语文页面（`/chinese` 题目练习、`/chinese/paper` 试卷与练习）左侧栏不显示该按钮**
     （用户要求取消数学、语文的左侧栏手动保存记录按钮）；语文专项练习 `/chinese/hanzi` 左侧按钮文案为
     「保存模板」，点击即 `recordCurrent('保存模板')` 记入历史记录（记录 `printScope` 显示「保存模板」）；
-    英语学科/试卷页与模板详情页保留「手动保存记录」。
+    英语学科/试卷页保留「手动保存记录」，模板库工作台提供「保存模板」。
     历史记录面板**没有手动保存按钮与「关闭」按钮**（2027-01-02 用户要求移除，「保存当前页为记录」按钮和
     `useCurrentPageSaver`/`registerCurrentSaver` 当前页存档注册机制随之整体删除）；面板关闭方式为
     Esc 或点击遮罩空白处（`.pr-mask` 上 `@click.self="closePanel"`）。
     **打印即自动记入历史记录**（2027-01-01 用户反馈「打印后打印记录里没有记录」后改口径）：各页打印函数
-    （`MathArithView.printWith`、`ChineseHanziView.printPaper`、`SubjectPaperView.printPaper`、`TemplateDetailView.printPaper`）
+    （`MathArithView.printWith`、`ChineseHanziView.printPaper`、`SubjectPaperView.printPaper`、`TemplatesView.printPaper`）
     在 `window.print()` 之前先 `recordCurrent(scope)`；「换一套」与打开面板仍不自动存档；
     面板内「重新打印」直接按记录 `route` 还原并打印，不新增记录。侧栏提示 `savedNotice` 为「已记入历史记录」/「当前页已在历史记录中」。
     用户可见文案统一叫「历史记录」（页头按钮、面板标题与提示、账号页、登录/注册页、FAQ、页脚说明）；

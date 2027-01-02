@@ -168,7 +168,7 @@ check(mainCss.includes('html.print-imposition-doc') && mainCss.includes('html.pr
   '小册子打印时根元素锁定 imposition 命名页（防止末尾多一张纵向空白页）')
 check(read('src/views/ChineseHanziView.vue').includes("classList.toggle('print-imposition-doc'"),
   '汉字书写小册子切换 print-imposition-doc 根类')
-check(read('src/views/TemplateDetailView.vue').includes("classList.toggle('print-imposition-doc'"),
+check(read('src/views/TemplatesView.vue').includes("classList.toggle('print-imposition-doc'"),
   '模板库小册子切换 print-imposition-doc 根类')
 check(mainCss.includes('.app-shell { min-height: 0; }'),
   '打印态取消 .app-shell 的 100vh 最小高度（避免超出页高的舍入余量）')
