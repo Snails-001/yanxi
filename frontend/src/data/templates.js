@@ -20,6 +20,8 @@ export const templates = [
     notes: '低年级建议每页只练 8–10 个生字，每个字写 3 遍；高年级可用于词语与成语抄写。',
     printTips: ['A4 纵向，缩放 100%', '关闭浏览器页眉页脚', '建议 80 g 以上纸张，钢笔不洇'],
     layout: { kind: 'grid', variant: 'tianzi', cols: 12, rows: 17, cell: 14, rowH: 14 },
+    // 小册子 8 列 × 11 行 = 112 × 154 mm，与拼音田字格本同用收窄页边距留出 1 mm 边框余量
+    bookletMargin: { x: 4.5, top: 6.5, bottom: 7.5 },
   },
   {
     id: 'pinyin-book',
@@ -47,7 +49,7 @@ export const templates = [
       bookletRows: 7,
     },
     // 小册子固定 8 列 × 7 行（8 × 14 = 112 mm、7 × 22 = 154 mm），
-    // 仅此模板收窄页边距留出 1 mm 边框余量；其余用纸仍用默认 BOOKLET_MARGIN。
+    // 与田字格本同用收窄页边距留出 1 mm 边框余量；其余用纸仍用默认 BOOKLET_MARGIN。
     bookletMargin: { x: 4.5, top: 6.5, bottom: 7.5 },
   },
   {
