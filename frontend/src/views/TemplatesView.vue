@@ -34,10 +34,10 @@ const paperSpecs = [
 ]
 
 const usageSteps = [
-  { title: '选纸', body: '按学科或用途筛选，找到需要的版式，例如田字格、竖式计算本、课程表。' },
-  { title: '看规格', body: '详情页列出格距、行列数与容量，确认符合年级与用途。' },
-  { title: '打印', body: '点「打印」由浏览器输出 A4，缩放保持 100%，关闭页眉页脚。' },
-  { title: '装订', body: '按需打孔装订或夹入活页夹；需要多页时在打印设置里增加份数。' },
+  { title: '选纸', body: '按学科或用途筛选，找到需要的版式。' },
+  { title: '看规格', body: '详情页列出格距、行列数与容量。' },
+  { title: '打印', body: '浏览器输出 A4，缩放 100%，关闭页眉页脚。' },
+  { title: '装订', body: '左侧留边 16 mm，可打孔装订或夹入活页夹；多页在打印设置里加份数。' },
 ]
 
 const tips = [
@@ -56,31 +56,13 @@ const tips = [
         <span class="eyebrow">Printable Paper</span>
         <h1>模板库</h1>
         <p class="lead">
-          各类可直接打印的书写用纸：田字格、拼音本、作文稿纸、竖式计算本、四线三格、课程表等。
-          每份模板按 A4 真实尺寸排版，浏览器直接打印即可使用。
+          田字格、拼音本、作文稿纸、竖式计算本、四线三格、课程表等，按 A4 真实尺寸排版，浏览器直接打印即可使用。
         </p>
-        <div class="tag-row" style="margin-top: 20px">
+        <div class="tag-row" style="margin-top: 14px">
           <span class="tag">共 {{ templates.length }} 份用纸</span>
           <span class="tag">A4 真实尺寸</span>
           <span class="tag">无需注册</span>
         </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>怎么用</h2>
-          <span class="more muted small">四步，一张纸就到手</span>
-        </div>
-        <ol class="steps">
-          <li v-for="step in usageSteps" :key="step.title">
-            <div>
-              <h4>{{ step.title }}</h4>
-              <p>{{ step.body }}</p>
-            </div>
-          </li>
-        </ol>
       </div>
     </section>
 
@@ -102,7 +84,7 @@ const tips = [
           </div>
         </div>
 
-        <div class="grid grid-2" style="margin-top: 20px">
+        <div class="grid grid-3" style="margin-top: 20px">
           <RouterLink
             v-for="t in filtered"
             :key="t.id"
@@ -115,19 +97,36 @@ const tips = [
             <h3 class="card__title">{{ t.name }}</h3>
             <p class="card__body">{{ t.summary }}</p>
 
-            <div class="tag-row" style="margin-top: 14px">
+            <div class="tag-row" style="margin-top: 10px">
               <span class="tag tag--accent">{{ t.scene }}</span>
               <span class="tag">{{ t.cellSpec }}</span>
             </div>
 
-            <p class="small muted" style="margin-top: 14px">{{ t.capacity }}</p>
-            <p class="small" style="margin-top: 10px; color: var(--accent-ink)">查看纸张并打印 →</p>
+            <p class="small muted" style="margin-top: 10px">{{ t.capacity }}</p>
+            <p class="small" style="margin-top: 8px; color: var(--accent-ink)">查看纸张并打印 →</p>
           </RouterLink>
         </div>
 
         <div v-if="!filtered.length" class="empty" style="margin-top: 20px">
           当前筛选条件下没有用纸。可以切换学科或用途后重试。
         </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>怎么用</h2>
+          <span class="more muted small">四步，一张纸就到手</span>
+        </div>
+        <ol class="steps">
+          <li v-for="step in usageSteps" :key="step.title">
+            <div>
+              <h4>{{ step.title }}</h4>
+              <p>{{ step.body }}</p>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
