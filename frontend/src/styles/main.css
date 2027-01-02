@@ -1701,6 +1701,232 @@ details.fold > .fold__body {
   .format-bar { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---------- 模板库工作台（TemplatesView）：左侧筛选与用纸列表 + 右侧实时预览 ---------- */
+.tpl-page .wrap { max-width: 1240px; }
+.tpl-page .page-head { padding: 44px 0 32px; }
+.tpl-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+/* 侧边栏：整张卡，选项区内部滚动，底部「配置并打印」常驻 */
+.tpl-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.tpl-side__scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.tpl-side .filter-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  gap: 14px;
+}
+.tpl-side .filter-bar__group > .label {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.tpl-search {
+  width: 100%;
+  padding: 7px 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+}
+.tpl-search::placeholder { color: var(--ink-3); }
+.tpl-search:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+.tpl-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.tpl-list-head .label { font-size: 12px; color: var(--ink-3); }
+.tpl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tpl-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.tpl-item:hover { background: var(--wash); border-color: var(--line-strong); }
+.tpl-item.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.tpl-item__name { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.tpl-item__meta { font-size: 12px; color: var(--ink-3); line-height: 1.45; }
+.tpl-item.is-active .tpl-item__meta { color: var(--paper); opacity: 0.78; }
+.tpl-side__foot {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.tpl-side__foot .btn {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 14px;
+  text-align: center;
+  white-space: normal;
+}
+
+/* 预览栏：信息卡 + 灰底预览台 */
+.tpl-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.tpl-info {
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.tpl-info__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.tpl-info__meta { font-size: 12px; color: var(--ink-3); }
+.tpl-info__title { margin-top: 2px; font-size: 22px; }
+.tpl-info__open { flex: none; padding: 7px 14px; font-size: 13px; }
+.tpl-info__summary {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.tpl-info__specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.tpl-spec span { display: block; font-size: 12px; color: var(--ink-3); }
+.tpl-spec strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.tpl-stage {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.tpl-stage__box {
+  flex: none;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(27, 26, 23, 0.06), 0 10px 28px rgba(27, 26, 23, 0.1);
+}
+/* 预览仅用于看版式：不响应纸面内的指针事件（不选中、不误触） */
+.tpl-stage__inner { pointer-events: none; }
+.tpl-stage__hint { margin: 0; }
+
+@media (min-width: 1220px) {
+  .tpl-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 28px;
+  }
+  /* 侧栏吸在页头（69px）下方：整卡在视口内，选项与列表区内部滚动 */
+  .tpl-side {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 108px);
+    overflow: hidden;
+  }
+  .tpl-side__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* 选项与专项练习侧栏同一套方块按钮语言：按组 2 / 3 列等宽网格（4 项组用 2×2） */
+  .tpl-side .picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    border: 0;
+    background: transparent;
+  }
+  .tpl-side .picker:has(.picker__item:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tpl-side .picker:has(.picker__item:nth-child(4)):not(:has(.picker__item:nth-child(5))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tpl-side .picker .picker__item {
+    min-width: 0;
+    padding: 5px 6px;
+    font-size: 13px;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+  }
+  .tpl-side .picker .picker__item:hover { background: var(--wash); color: var(--ink); }
+  .tpl-side .picker .picker__item.is-active,
+  .tpl-side .picker .picker__item.is-active:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+}
+@media (max-width: 1219px) {
+  /* 窄屏侧栏与预览上下排：列表限高内部滚动，避免 24 份用纸把预览推到很远 */
+  .tpl-list {
+    max-height: 300px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 760px) {
+  .tpl-info__specs { grid-template-columns: minmax(0, 1fr); }
+  .tpl-stage { padding: 12px; }
+}
+
 /* ---------- 空状态与提示 ---------- */
 
 .empty {
