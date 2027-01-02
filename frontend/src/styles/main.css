@@ -985,7 +985,7 @@ details.fold > .fold__body {
 .paper-scroll { overflow-x: auto; padding-bottom: 8px; }
 
 .paper {
-  /* 配色变量：由模板详情页的色卡写入内联样式（见 data/paperColors.js），缺省为墨黑 / 标准灰 / 纯白 */
+  /* 配色变量：由模板库工作台的色卡写入内联样式（见 data/paperColors.js），缺省为墨黑 / 标准灰 / 纯白 */
   --paper-theme: #1b1a17;
   --paper-line: #8f8f8f;
   --paper-line-soft: #b9b9b9;
@@ -1033,7 +1033,7 @@ details.fold > .fold__body {
 
 .paper__foot {
   display: grid;
-  /* 左栏按内容取宽（不折行撑高页脚），中栏品牌标居中，右栏页码靠右；
+  /* 左栏按内容取宽（不折行撑高页脚），中栏品牌标居中，右栏占位（模板用纸不显示页码）；
      规格文案较长时左栏才折行，给正文留出稳定的高度预算 */
   grid-template-columns: minmax(0, max-content) auto 1fr;
   align-items: end;
@@ -2066,7 +2066,7 @@ details.fold > .fold__body {
 .tplw-chip__dot--line,
 .tplw-chip__dot--square { border-radius: 5px; }
 
-/* 版式分段按钮与页数格 */
+/* 版式分段按钮 */
 .tplw-seg {
   display: flex;
   margin-top: 8px;

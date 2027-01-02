@@ -4,7 +4,7 @@
 //   --paper-line       线条颜色：所有格线、横线、表格边框、钟面刻度
 //   --paper-line-soft  同色系浅一档：虚线定位线、点状辅助线
 //   --paper-bg         纸张背景色：与主题色单独控制，由色卡选择（粉彩纸色）
-// 模板详情页读取 URL 参数 theme / line / bg（色卡 id）直达指定配色。
+// 模板库工作台读取 URL 参数 theme / line / bg（色卡 id）直达指定配色。
 
 export const paperThemes = [
   { id: 'ink', name: '墨黑', value: '#1b1a17' },
