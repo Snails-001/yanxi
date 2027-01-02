@@ -1086,12 +1086,61 @@ details.fold > .fold__body {
 .p-diag--a { transform: translate(-50%, -50%) rotate(45deg); }
 .p-diag--b { transform: translate(-50%, -50%) rotate(-45deg); }
 
-/* 拼音田字格：上方四线格两端封口，与下方田字格外框左右对齐 */
-.p-pinyin__row { width: max-content; }
-.p-pinyin__row .p-fourline {
-  width: 100%;
+/* 拼音田字格：每格上四线三格 + 下田字格，左右竖线一整根贯通、中间无空隙 */
+.p-pinyin {
+  display: grid;
+  border-top: 0.3mm solid var(--paper-line);
   border-left: 0.3mm solid var(--paper-line);
+}
+.p-pinyin__cell {
+  display: flex;
+  flex-direction: column;
   border-right: 0.3mm solid var(--paper-line);
+  border-bottom: 0.3mm solid var(--paper-line);
+}
+.p-pinyin__top {
+  position: relative;
+  flex: none;
+}
+/* 上四线格中间两条为浅色虚线；顶边由外框 / 上一行底边提供，底边为实线分隔 */
+.p-pinyin__top > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 0.2mm dashed var(--paper-line-soft);
+}
+.p-pinyin__top > i:nth-child(1) { top: 33.33%; }
+.p-pinyin__top > i:nth-child(2) { top: 66.66%; }
+.p-pinyin__top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 0.3mm solid var(--paper-line);
+}
+/* 下田字格十字虚线 */
+.p-pinyin__hanzi {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.p-pinyin__hanzi::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 0.2mm dashed var(--paper-line-soft);
+}
+.p-pinyin__hanzi::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 0.2mm dashed var(--paper-line-soft);
 }
 
 /* 四线三格 */
@@ -1424,8 +1473,8 @@ details.fold > .fold__body {
 .p-pinyin {
   margin-left: auto;
   margin-right: auto;
+  width: max-content;
 }
-.p-pinyin { width: max-content; }
 /* 窄列下 9pt 表头会折行（序号、订正），小册子模式降一档字号 */
 .paper--booklet .p-table th { font-size: 7.5pt; }
 .paper--booklet .p-table th,

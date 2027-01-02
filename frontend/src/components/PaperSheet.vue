@@ -8,7 +8,6 @@ import {
   BOOKLET_MARGIN,
   BOOKLET_USABLE,
   BOOKLET_FOOT,
-  PINYIN_GAP,
   FOURLINE_GAP,
 } from '../data/booklet.js'
 
@@ -60,9 +59,6 @@ const range = (n) => Array.from({ length: Math.max(0, Number(n) || 0) }, (_, i) 
 // 网格类：田字格 / 米字格 / 方格
 const gridCells = computed(() => range(L.value.cols * L.value.rows))
 
-// 拼音田字格：每行 = 拼音四线格 + 田字格
-const pinyinRows = computed(() => range(L.value.rows))
-
 // 横线 / 四线三格
 const lineRows = computed(() => range(L.value.rows))
 
@@ -98,7 +94,7 @@ const gridStyle = computed(() => ({
 
 const pinyinStyle = computed(() => ({
   gridTemplateColumns: `repeat(${L.value.cols}, ${L.value.cell}mm)`,
-  gridAutoRows: `${L.value.cell}mm`,
+  gridAutoRows: `${L.value.pinyinH + L.value.cell}mm`,
 }))
 
 const blockGridStyle = computed(() => ({
@@ -109,11 +105,12 @@ const blockGridStyle = computed(() => ({
 const rowHeightStyle = computed(() => ({ height: `${L.value.lineH}mm` }))
 const tableRowStyle = computed(() => ({ height: `${L.value.rowH}mm` }))
 
-// 四线格高度扣掉与下方田字格 / 下一组四线格的间隙，避免线条重合。
-// 间隙用 margin 补回，行高与容量计算不受影响。
-const pinyinLineStyle = computed(() => ({
-  height: `${Math.max(1, L.value.pinyinH - PINYIN_GAP)}mm`,
-  marginBottom: `${PINYIN_GAP}mm`,
+// 拼音田字格：每格上半为四线格、下半为田字格，左右竖线一整根贯通，中间无空隙
+const pinyinCellStyle = computed(() => ({
+  height: `${L.value.pinyinH + L.value.cell}mm`,
+}))
+const pinyinTopStyle = computed(() => ({
+  height: `${L.value.pinyinH}mm`,
 }))
 
 const fourlineRowStyle = computed(() => ({
@@ -172,19 +169,18 @@ const clockNums = Array.from({ length: 12 }, (_, i) => {
         </span>
       </div>
 
-      <!-- 拼音田字格 -->
-      <div v-else-if="L.kind === 'pinyin'" class="p-pinyin">
-        <div v-for="r in pinyinRows" :key="r" class="p-pinyin__row">
-          <div class="p-fourline" :style="pinyinLineStyle">
-            <i></i><i></i><i></i><i></i>
+      <!-- 拼音田字格：每个字格上四线三格 + 下田字格，左右竖线整根贯通 -->
+      <div v-else-if="L.kind === 'pinyin'" class="p-pinyin" :style="pinyinStyle">
+        <div
+          v-for="n in gridCells"
+          :key="n"
+          class="p-pinyin__cell"
+          :style="pinyinCellStyle"
+        >
+          <div class="p-pinyin__top" :style="pinyinTopStyle">
+            <i></i><i></i><i></i>
           </div>
-          <div class="p-grid" :style="pinyinStyle">
-            <span
-              v-for="c in L.cols"
-              :key="`${r}-${c}`"
-              class="p-cell p-cell--tianzi"
-            ></span>
-          </div>
+          <div class="p-pinyin__hanzi"></div>
         </div>
       </div>
 

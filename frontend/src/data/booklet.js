@@ -18,11 +18,6 @@ export const BOOKLET_USABLE = {
   h: BOOKLET_PAGE.h - BOOKLET_MARGIN.top - BOOKLET_MARGIN.bottom - BOOKLET_FOOT,
 }
 
-// 拼音田字格：四线格底边与田字格顶边之间的间隙（毫米）。
-// 四线格第 4 条线正好落在容器底边，若与田字格顶边框紧贴，两条线会合并成一条，
-// 视觉上四线格只剩 3 条。间隙从 pinyinH 内部划出，行高与容量计算不变。
-export const PINYIN_GAP = 1.5
-
 // 四线三格：相邻两组四线格之间的间隙（毫米）。
 // 同理，上一组第 4 条线与下一组第 1 条线重合会让每组看起来只有 3 条线。
 // 间隙取 5 mm：组内 3 段各约 3 mm，组间 5 mm，分组一眼可辨。
@@ -69,7 +64,7 @@ export function bookletLayout(template) {
     }
 
     case 'pinyin': {
-      // 间隙从 pinyinH 内部划出（PaperSheet 渲染时扣减并补 margin），行高与容量不变
+      // 每格上 pinyinH 四线格 + 下 cell 田字格，竖线一整根贯通
       const rowH = L.pinyinH + L.cell
       const cols = Math.max(1, Math.floor(W / L.cell))
       const rows = Math.max(1, Math.floor(H / rowH))
