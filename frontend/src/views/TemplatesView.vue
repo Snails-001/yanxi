@@ -296,8 +296,20 @@ onBeforeUnmount(() => {
 // ---- 打印与打印记录 ----
 // 打印批次：all 一次印完正反面；front / back 用于单面打印分两批印
 const printBatch = ref('all')
-// 单面打印时同一张 A4 的正反两面分两批印，预览按「一张纸一张 A4」显示并可切换查看正/反面
+// 单面打印时同一张 A4 的正反两面分两批印；预览无论有无封面都只显示当前一张，可翻页与切正/反面
 const previewSide = ref('front')
+const previewSheet = ref(1)
+const activeSheet = computed(
+  () => booklet.value.sheets[Math.min(Math.max(1, previewSheet.value), booklet.value.sheetCount) - 1] || null
+)
+// 单面预览始终只给一张；双面预览展开全部印张
+const previewSheets = computed(() =>
+  sides.value === 'single' ? (activeSheet.value ? [activeSheet.value] : []) : booklet.value.sheets
+)
+watch(
+  () => booklet.value.sheetCount,
+  () => { previewSheet.value = 1 }
+)
 const batchText = { all: '一次印完', front: '第 1 步 · 打印正面', back: '第 2 步 · 打印反面' }
 
 function recordCurrent(batch = printBatch.value) {
@@ -461,13 +473,31 @@ const tips = [
       <div class="tplw-body">
         <!-- 中间预览台 -->
         <main ref="stageRef" class="tplw-stage no-print" aria-label="用纸预览">
-          <!-- 单面打印：一张 A4 纸的正反两面分两批印，预览按张显示并可切换正/反面 -->
+          <!-- 单面打印：预览始终只显示一张 A4 印张，可翻页与切换正/反面 -->
           <div
             v-if="selected && mode === 'booklet' && sides === 'single'"
             class="tplw-preview-side"
             role="group"
-            aria-label="预览印张面"
+            aria-label="预览印张"
           >
+            <button
+              type="button"
+              class="tplw-preview-nav"
+              :disabled="previewSheet <= 1"
+              @click="previewSheet = Math.max(1, previewSheet - 1)"
+            >
+              ‹ 上一张
+            </button>
+            <span class="tplw-preview-page">第 {{ previewSheet }} / {{ booklet.sheetCount }} 张</span>
+            <button
+              type="button"
+              class="tplw-preview-nav"
+              :disabled="previewSheet >= booklet.sheetCount"
+              @click="previewSheet = Math.min(booklet.sheetCount, previewSheet + 1)"
+            >
+              下一张 ›
+            </button>
+            <span class="tplw-preview-sep"></span>
             <button
               type="button"
               :class="{ 'is-active': previewSide === 'front' }"
@@ -495,9 +525,9 @@ const tips = [
               </div>
             </template>
 
-            <!-- 小册子印张：双面展开正反面；单面按张只显示当前面 -->
+            <!-- 小册子印张：单面只显示当前一张，双面展开全部正反面 -->
             <template v-else>
-              <template v-for="sheet in booklet.sheets" :key="`s${sheet.index}`">
+              <template v-for="sheet in previewSheets" :key="`s${sheet.index}`">
                 <div
                   v-if="sides === 'double' || previewSide === 'front'"
                   class="tplw-sheet"
@@ -540,7 +570,7 @@ const tips = [
               {{
                 mode === 'booklet'
                   ? sides === 'single'
-                    ? `按 A4 横向印张真实尺寸预览，共 ${booklet.sheetCount} 张纸（当前显示${previewSide === 'front' ? '正面' : '反面'}）；实际打印缩放 100%`
+                    ? `按 A4 横向印张真实尺寸预览，共 ${booklet.sheetCount} 张纸（当前第 ${previewSheet} 张 · ${previewSide === 'front' ? '正面' : '反面'}）；实际打印缩放 100%`
                     : `按 A4 横向印张真实尺寸预览，共 ${booklet.sheetCount} 张；实际打印缩放 100%`
                   : `按 A4 真实尺寸 210 × 297 mm 预览，实际打印缩放 100%`
               }}
