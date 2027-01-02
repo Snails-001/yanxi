@@ -178,7 +178,7 @@ const clockNums = Array.from({ length: 12 }, (_, i) => {
           :style="pinyinCellStyle"
         >
           <div class="p-pinyin__top" :style="pinyinTopStyle">
-            <i></i><i></i><i></i>
+            <i></i><i></i>
           </div>
           <div class="p-pinyin__hanzi"></div>
         </div>
