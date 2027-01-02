@@ -3011,6 +3011,8 @@ details.fold > .fold__body {
   --hz-trace-soft: #e4e4e4;
   --hz-guide-prev: #b3aea5;
   --hz-kai: "KaiTi", "STKaiti", "Kaiti SC", "楷体", "Noto Serif CJK SC", var(--serif);
+  /* 拼音显示字体：含单层 ɑ / ɡ（同 data/hanzi-practice.js 的 PINYIN_FONT，canvas 量宽与渲染必须一致） */
+  --hz-py-font: "Segoe UI", Calibri, Arial, "Microsoft YaHei", "Times New Roman", serif;
   color: #000;
 }
 
@@ -3100,37 +3102,62 @@ details.fold > .fold__body {
   border-top: 0.3mm solid var(--hz-line);
   pointer-events: none;
 }
-.hz-unit { flex: none; width: var(--cell, 14mm); display: flex; flex-direction: column; }
+/* 相邻行共用一条上边线：上一行田字格的底边已画 0.3 mm 实线，后续行不再叠画顶线（避免 0.6 mm 双线变粗，与模板库单线一致） */
+.hz-row + .hz-row::before { display: none; }
+.hz-unit {
+  flex: none;
+  width: var(--cell, 14mm);
+  display: flex;
+  flex-direction: column;
+  /* 列分隔竖线贯穿拼音四线格与田字格一整根（同模板库拼音田字格本的整列竖线） */
+  border-right: 0.3mm solid var(--hz-line);
+}
 /* 笔顺示范格与田字格同宽（14 mm，--cell 由 HanziPage 写入），示范行与描红行严格对齐 */
 .hz-unit--small { width: var(--cell, 14mm); }
 
-/* 拼音四线格（8 mm 高，同模板库拼音田字格本；四条线在 0 / 33% / 66% / 100%） */
+/* 拼音四线格（8 mm 高，同模板库拼音田字格本）：顶 / 底 0.3 mm 实线，中间两条 0.2 mm 浅色虚线。
+   顶线由 .hz-row::before（首行）或上一行田字格底边提供；底线 .hz-py::after 兼作与田字格的分界。 */
 .hz-py { position: relative; width: 100%; height: var(--hz-py-h, 8mm); }
-.hz-py > i { position: absolute; left: 0; right: 0; border-top: 0.2mm solid var(--hz-line); }
-.hz-py > i:nth-child(1) { top: 0; }
-.hz-py > i:nth-child(2) { top: 33.33%; }
-.hz-py > i:nth-child(3) { top: 66.66%; }
-.hz-py > i:nth-child(4) { bottom: 0; }
+.hz-py > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 0.2mm dashed var(--hz-line-soft);
+}
+.hz-py > i:nth-child(1) { top: 33.33%; }
+.hz-py > i:nth-child(2) { top: 66.66%; }
+.hz-py::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 0.3mm solid var(--hz-line);
+}
+/* 拼音按四线三格书写规范排：字号随四线格高（x-height 占满中格），基线压第三线（bottom 扣掉行盒底到基线的 0.1em），
+   上伸字母（b d f h k l t、i 的点）与声调进上格，下伸字母（g p q y）进下格 */
 .hz-py__text {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Times New Roman", Georgia, "Songti SC", serif;
-  font-size: 7.5pt;
+  left: 0;
+  right: 0;
+  bottom: calc(33.333% - 0.1em);
+  font-family: var(--hz-py-font);
+  font-size: calc(var(--hz-py-h, 8mm) * 0.66);
   line-height: 1;
-  color: var(--hz-ink);
+  text-align: center;
   white-space: nowrap;
+  color: var(--hz-ink);
 }
+.hz-py__glyph { display: inline-block; }
 
-/* 田字格：边框实线 + 十字虚线（::before 竖中线、::after 横中线），字形压在虚线上方 */
+/* 田字格：边框实线 + 十字虚线（::before 竖中线、::after 横中线），字形压在虚线上方；
+   右边线由 .hz-unit 的整根竖线提供，这里只留底边 */
 .hz-cell {
   position: relative;
-  width: var(--cell, 14mm);
+  width: 100%;
   height: var(--cell, 14mm);
   font-size: var(--cell, 14mm);
-  border-right: 0.3mm solid var(--hz-line);
   border-bottom: 0.3mm solid var(--hz-line);
 }
 .hz-cell::before {
@@ -3209,7 +3236,7 @@ details.fold > .fold__body {
 }
 .hz-block__no { font-family: var(--mono); font-size: 8pt; color: #555; }
 .hz-block__ch { font-family: var(--hz-kai); font-size: 11pt; font-weight: 600; }
-.hz-block__py { font-family: "Times New Roman", Georgia, serif; }
+.hz-block__py { font-family: var(--hz-py-font); }
 .hz-block__meta { color: #555; font-size: 8pt; }
 
 /* 看拼音写词：一个词一组括号（括号里 1–4 个位，按空格决定，组内拼音与拼音之间不隔开）——
@@ -3268,7 +3295,7 @@ details.fold > .fold__body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: "Segoe UI", "Calibri", "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+  font-family: var(--hz-py-font);
   font-size: var(--pw-py-size, 10pt);
   line-height: 1;
   color: var(--hz-ink);

@@ -11,6 +11,7 @@ import {
   HANZI_BOOKLET_MARGIN,
   HANZI_BOOKLET_USABLE,
   hanziPinyinOf,
+  pinyinDisplay,
   stepLinesOf,
   padStepLine,
   blockFillerRowCount,
@@ -178,7 +179,7 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
             <template v-if="!row.blank">
               <div v-for="(word, wi) in row.words" :key="wi" class="pw-word">
                 <div v-for="(syl, si) in word" :key="si" class="pw-slot">
-                  <div class="pw-pinyin">{{ syl }}</div>
+                  <div class="pw-pinyin">{{ pinyinDisplay(syl) }}</div>
                   <div class="pw-write">
                     <input
                       class="pw-input"
@@ -249,7 +250,7 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
           <div class="hz-block__label">
             <span class="hz-block__no">{{ b.no }}.</span>
             <span class="hz-block__ch">{{ b.ch }}</span>
-            <span v-if="pinyinOf(b.ch)" class="hz-block__py">{{ pinyinOf(b.ch) }}</span>
+            <span v-if="pinyinOf(b.ch)" class="hz-block__py">{{ pinyinDisplay(pinyinOf(b.ch)) }}</span>
             <span class="hz-block__meta">{{ b.steps ? `共 ${b.steps} 画` : '未收录笔顺，按整字描红' }}</span>
           </div>
 

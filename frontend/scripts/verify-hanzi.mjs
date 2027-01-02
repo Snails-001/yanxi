@@ -13,6 +13,9 @@ import {
   HANZI_BLOCK_GAP,
   HANZI_DEFAULT_CONTENT,
   PINYIN_WORD_DEFAULT_CONTENT,
+  PINYIN_FONT,
+  PINYIN_SIZE_RATIO,
+  pinyinDisplay,
   hanziTypes,
   hanziFormats,
   parseHanziContent,
@@ -147,6 +150,17 @@ ok(
   `拼音四线格高度应引用模板库拼音田字格本（8 mm + 14 mm 田字格），实际 ${HANZI_PINYIN_H}`
 )
 ok(HANZI_GUIDE_CELL === HANZI_CELL, `示范格应与田字格同为 ${HANZI_CELL} mm`)
+
+// 拼音书写规范：单层 ɑ / ɡ（带调 a 用组合调号）、字号随四线格高（x-height 占满中格）
+ok(pinyinDisplay('tiān') === 'ti\u0251\u0304n', `带声调的 a 应显示为 ɑ + 组合调号，实际 ${JSON.stringify(pinyinDisplay('tiān'))}`)
+ok(pinyinDisplay('guǒ') === '\u0261uǒ', `g 应显示为单层 ɡ，实际 ${JSON.stringify(pinyinDisplay('guǒ'))}`)
+ok(pinyinDisplay('zhuāng') === 'zhu\u0251\u0304ng'.replace('g', '\u0261'), 'zhuāng 应转为单层 ɑ / ɡ')
+ok(pinyinDisplay('lǜ') === 'lǜ' && pinyinDisplay('nǐ') === 'nǐ', '不含 a / g 的拼音不应被改动')
+ok(pinyinDisplay(pinyinDisplay('tiān')) === pinyinDisplay('tiān'), 'pinyinDisplay 应幂等')
+ok(pinyinDisplay('') === '' && pinyinDisplay(null) === '', '空输入应返回空串')
+ok(!/[ag]/.test(pinyinDisplay('tiān dì rén gāo kāi')), '显示用拼音不应残留双层印刷体 a / g')
+ok(PINYIN_SIZE_RATIO === 0.66 && PINYIN_SIZE_RATIO > 0.6 && PINYIN_SIZE_RATIO < 0.72, `拼音字号比例应为四线格高的 0.66，实际 ${PINYIN_SIZE_RATIO}`)
+ok(/Segoe UI/.test(PINYIN_FONT) && /Arial/.test(PINYIN_FONT), '拼音字体栈应首选含单层 ɑ / ɡ 的 Segoe UI / Arial')
 ok(
   HANZI_BOOKLET_USABLE.w === bookletUsableOf(tianziTpl).w &&
     HANZI_BOOKLET_USABLE.h === bookletUsableOf(tianziTpl).h &&
@@ -990,6 +1004,21 @@ for (const format of formatValues) {
   ok(/scrollLeft\s*=\s*startScroll\s*-\s*dx/.test(drag), '拖拽应改 scrollLeft 平移预览图')
   ok(/e\.pointerType === 'touch'/.test(drag), '触屏应保留浏览器原生横滑')
   ok(/closest\(INTERACTIVE\)/.test(drag), '表单元素 / 链接 / 按钮不应被拖拽劫持')
+
+  // 拼音四线格与书写格式：格线同模板库拼音田字格本（顶 / 底 0.3 mm 实线、中间两条浅色虚线、整列竖线贯通），
+  // 拼音按四线三格规范排（字号随四线格高、基线压第三线、单层 ɑ / ɡ、长音节横向压进格内）
+  const cellSrc = fs.readFileSync(path.join(root, 'src/components/HanziCell.vue'), 'utf8')
+  ok(/<div v-if="showPinyin" class="hz-py">\s*<i><\/i><i><\/i>/.test(cellSrc), '拼音四线格只画中间两条虚线（顶线用行边界、底线用 ::after 实线）')
+  ok(cellSrc.includes('pinyinDisplay') && cellSrc.includes('PINYIN_FONT') && /scaleX/.test(cellSrc), 'HanziCell 应单层 ɑ / ɡ 显示并按格宽压缩过长音节')
+  ok(/\.hz-py > i\s*\{[^}]*dashed var\(--hz-line-soft\)/s.test(css), '四线格中间两条应为浅色虚线')
+  ok(/\.hz-py::after\s*\{[^}]*border-top:\s*0\.3mm solid var\(--hz-line\)/s.test(css), '四线格底线应为 0.3 mm 实线（兼作田字格上分界）')
+  ok(/\.hz-unit\s*\{[^}]*border-right:\s*0\.3mm solid var\(--hz-line\)/s.test(css), '列竖线应贯穿拼音四线格与田字格（.hz-unit 整根右边线）')
+  ok(!/\.hz-cell\s*\{[^}]*border-right/s.test(css), '田字格不再自画右边线（避免与 .hz-unit 竖线叠成双线）')
+  ok(/\.hz-row \+ \.hz-row::before\s*\{\s*display:\s*none;\s*\}/.test(css), '相邻行共用一条上边线，不叠画成 0.6 mm 双线')
+  ok(/\.hz-py__text\s*\{[^}]*bottom:\s*calc\(33\.333% - 0\.1em\)/s.test(css), '拼音基线应压在第三线（bottom 扣掉行盒底到基线的 0.1em）')
+  ok(/\.hz-py__text\s*\{[^}]*font-size:\s*calc\(var\(--hz-py-h, 8mm\) \* 0\.66\)/s.test(css), '拼音字号应随四线格高度（x-height 占满中格）')
+  ok(/\.hz-block__py\s*\{[^}]*var\(--hz-py-font\)/.test(css) && /\.pw-pinyin\s*\{[^}]*var\(--hz-py-font\)/s.test(css), '字块题头与看拼音写词的拼音也应使用拼音字体栈')
+  ok(/pinyinDisplay\(syl\)/.test(page) && /pinyinDisplay\(pinyinOf\(b\.ch\)\)/.test(page), '字块题头与看拼音写词拼音应走单层 ɑ / ɡ 显示')
 }
 
 // ---------- 10. 保留重复汉字：内容量决定页数，超过一页自动分页 ----------

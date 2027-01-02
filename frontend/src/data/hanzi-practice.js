@@ -27,6 +27,19 @@ export const HANZI_GUIDE_CELL = HANZI_CELL // mm「汉字描红（带笔顺）�
 export const HANZI_LABEL_H = 5 // mm 字块题头行（序号 · 字 · 拼音 · 画数）
 export const HANZI_BLOCK_GAP = 3 // mm 字块之间的间距
 
+// 拼音四线三格书写规范：字体用带单层 ɑ / ɡ 的无衬线字族（小学拼音不用印刷体双层 a / g），
+// 字号取四线格高的 0.66（x-height ≈ 0.5em 正好占满中格），基线压第三线，上伸字母与声调进上格。
+export const PINYIN_FONT = '"Segoe UI", Calibri, Arial, "Microsoft YaHei", "Times New Roman", serif'
+export const PINYIN_SIZE_RATIO = 0.66
+
+// 纸面显示用拼音：a → ɑ（U+0251）、g → ɡ（U+0261）；带声调的 a 保留组合调号（ɑ̄ ɑ́ ɑ̌ ɑ̀）。
+// 仅用于显示，数据层 / URL / 打印记录仍存标准拼音串（pinyinDisplay 幂等）。
+export function pinyinDisplay(text) {
+  const s = String(text ?? '')
+  if (!s) return ''
+  return s.normalize('NFD').replace(/a/g, '\u0251').replace(/g/g, '\u0261').normalize('NFC')
+}
+
 // 小册子页边距沿用模板库「田字格本 / 拼音田字格本」的小册子专属页边距：
 // 可用区 113 × 155 mm 正好放下 8 × 11 个 14 mm 田字格 / 8 × 7 个 22 mm 拼音田字格（与模板库小册子格阵一致）
 export const HANZI_BOOKLET_MARGIN = HANZI_TEMPLATE.bookletMargin
