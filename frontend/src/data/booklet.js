@@ -43,9 +43,9 @@ export const IMPOSITION = {
   padY: (210 - BOOKLET_PAGE.h) / 2,
 }
 
-// 练习页数可选项。最少 2 页：单张印张正反共 4 面，
-// 2 页（含封面共 3 页）仍能补齐到 4 页并对折成册。
-export const PRACTICE_OPTIONS = [2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 60]
+// 全站模板小册子统一固定 32 页练习页，取消练习页数选择。
+// 32 页练习页 + 封面 1 页 = 33 页，补齐到 4 的倍数 = 36 页 = 9 张 A4 印张；无封面时 32 页 = 8 张 A4。
+export const PRACTICE_PAGES = 32
 
 // 横向用纸（周计划表、课程表）无法放进纵向 32 开单页，不提供小册子版式
 export function bookletSupported(template) {
@@ -201,7 +201,7 @@ export function bookletCapacity(layout) {
 // 对折后第 1 页在封面位置，末页在封底位置。
 //
 // 关闭封面时首张正面右侧直接是第 1 页练习页，页序与补齐规则不变。
-export function buildBooklet({ practicePages = 16, withCover = true } = {}) {
+export function buildBooklet({ practicePages = PRACTICE_PAGES, withCover = true } = {}) {
   const practice = Math.max(1, Math.floor(Number(practicePages) || 0))
   const cover = withCover ? 1 : 0
   const rawTotal = practice + cover

@@ -15,7 +15,7 @@ import {
   isPlainPalette,
 } from '../data/paperColors.js'
 import {
-  PRACTICE_OPTIONS,
+  PRACTICE_PAGES,
   bookletSupported,
   bookletLayout,
   bookletCapacity,
@@ -81,12 +81,10 @@ function readQuery() {
   const q = route.query
   const pick = templates.some((t) => t.id === q.pick) ? String(q.pick) : ''
   const subject = templateSubjects.some((s) => s.value === q.subject) ? String(q.subject) : ''
-  const n = Number(q.pages)
   return {
     pick,
     subject,
     f: q.format === 'booklet' ? 'booklet' : 'a4',
-    p: PRACTICE_OPTIONS.includes(n) ? n : 16,
     r: q.rotate === '1',
     c: q.cover !== '0',
     s: q.sides === 'single' ? 'single' : 'double',
@@ -101,7 +99,6 @@ function firstForSubject(subject) {
 const initial = readQuery()
 const selectedId = ref(initial.pick || firstForSubject(initial.subject) || templates[0]?.id || '')
 const format = ref(initial.f) // 'a4' | 'booklet'
-const practicePages = ref(initial.p)
 const rotateBack = ref(initial.r)
 const withCover = ref(initial.c)
 // 打印面：double 一次印完正反面；single 只印正面，反面翻面后另印一批
@@ -121,7 +118,6 @@ watch(
     const q = readQuery()
     selectedId.value = q.pick || firstForSubject(q.subject) || templates[0]?.id || ''
     format.value = q.f
-    practicePages.value = q.p
     rotateBack.value = q.r
     withCover.value = q.c
     sides.value = q.s
@@ -180,7 +176,7 @@ const capacityText = computed(() =>
   bookletLayoutOf.value ? bookletCapacity(bookletLayoutOf.value) : ''
 )
 const booklet = computed(() =>
-  buildBooklet({ practicePages: practicePages.value, withCover: withCover.value })
+  buildBooklet({ practicePages: PRACTICE_PAGES, withCover: withCover.value })
 )
 const practiceLabel = computed(() => {
   const b = booklet.value
@@ -225,7 +221,6 @@ const stateQuery = computed(() => {
     if (!withCover.value) q.cover = '0'
     if (sides.value === 'single') q.sides = 'single'
     if (rotateBack.value) q.rotate = '1'
-    if (practicePages.value !== 16) q.pages = String(practicePages.value)
   }
   if (!plainPalette.value) {
     q.theme = themeId.value
@@ -316,7 +311,7 @@ function recordCurrent(batch = printBatch.value) {
     title: `模板库 · ${t.name}`,
     summary: `${t.subjectName} · A4 ${t.orientation} · ${
       isBooklet
-        ? `32 开小册子：练习 ${practicePages.value} 页、${withCover.value ? '含封面' : '无封面'}、${
+        ? `32 开小册子：练习 ${PRACTICE_PAGES} 页、${withCover.value ? '含封面' : '无封面'}、${
             sides.value === 'single' ? '单面' : '双面'
           }${rotateBack.value ? '、背面旋转 180°' : ''}（${booklet.value.sheetCount} 张 A4）`
         : '标准练习纸'
@@ -761,22 +756,6 @@ const tips = [
                         @click="withCover = false"
                       >
                         无封面
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="tplw-field">
-                    <span class="tplw-field__label">练习页数</span>
-                    <div class="tplw-pages" role="group" aria-label="练习页数">
-                      <button
-                        v-for="n in PRACTICE_OPTIONS"
-                        :key="n"
-                        type="button"
-                        :class="{ 'is-active': practicePages === n }"
-                        :aria-pressed="practicePages === n"
-                        @click="practicePages = n"
-                      >
-                        {{ n }}
                       </button>
                     </div>
                   </div>

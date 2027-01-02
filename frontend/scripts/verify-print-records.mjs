@@ -159,7 +159,10 @@ for (const token of ['pendingRestore', 'customData', 'filters', 'onlyWrong']) {
   check(subjectSrc.includes(token), `SubjectView 支持自定义筛选存档与恢复：${token}`)
 }
 const detailSrc = read('src/views/TemplatesView.vue')
-check(detailSrc.includes('练习 ${practicePages.value} 页'), '模板页记录摘要包含自定义练习页数')
+check(detailSrc.includes('练习 ${PRACTICE_PAGES} 页'), '模板页记录摘要包含固定练习页数')
+check(!detailSrc.includes('练习页数'), '模板页已取消练习页数选择')
+check(!detailSrc.includes('q.pages'), '模板页链接与记录不再带 pages 参数')
+check(read('src/data/booklet.js').includes('export const PRACTICE_PAGES = 32'), '小册子练习页数统一固定为 32 页')
 check(read('src/components/PrintRecordsPanel.vue').includes('pendingRestore'), '记录面板传递自定义内容恢复载荷')
 
 // 2b. 口径锁定：打印自动记入历史记录（换一套不自动存档）；仍保留面板内手动保存当前页入口

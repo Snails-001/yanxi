@@ -583,7 +583,8 @@
 
 纸张模板页脚仅显示纸名 / 格距与品牌标，**不显示「第几页 / 共几页」**（2027-01-02 用户要求）。
 
-工作台支持链接直达：`/templates?pick=tianzi-book&format=booklet&pages=20&cover=0&rotate=1&sides=single`；
+全站模板小册子统一固定 **32 页练习页**（`PRACTICE_PAGES = 32`），取消练习页数选择，URL / 打印记录也不再带 `pages` 参数。
+工作台支持链接直达：`/templates?pick=tianzi-book&format=booklet&cover=0&rotate=1&sides=single`；
 单面打印时预览按「每张 A4 纸一张预览」显示，可切换正面 / 反面（默认正面）。
 
 **打印相关的硬性约束**（都踩过）：
