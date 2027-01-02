@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
 import PrintTitle from './PrintTitle.vue'
 import { paletteVars } from '../data/paperColors.js'
-import { BOOKLET_PAGE, BOOKLET_MARGIN } from '../data/booklet.js'
+import { BOOKLET_PAGE, bookletMarginOf } from '../data/booklet.js'
 
 // 小册子封面：122 × 175 mm。封面是唯一带标题与信息栏的一页，
 // 练习页不设页眉，版面全部留给书写。
@@ -16,12 +16,15 @@ const props = defineProps({
   palette: { type: Object, default: null },
 })
 
-const pageStyle = computed(() => ({
-  ...(props.palette ? paletteVars(props.palette) : {}),
-  width: `${BOOKLET_PAGE.w}mm`,
-  height: `${BOOKLET_PAGE.h}mm`,
-  padding: `${BOOKLET_MARGIN.top}mm ${BOOKLET_MARGIN.x}mm ${BOOKLET_MARGIN.bottom}mm`,
-}))
+const pageStyle = computed(() => {
+  const m = bookletMarginOf(props.template)
+  return {
+    ...(props.palette ? paletteVars(props.palette) : {}),
+    width: `${BOOKLET_PAGE.w}mm`,
+    height: `${BOOKLET_PAGE.h}mm`,
+    padding: `${m.top}mm ${m.x}mm ${m.bottom}mm`,
+  }
+})
 </script>
 
 <template>

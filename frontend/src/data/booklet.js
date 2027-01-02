@@ -18,6 +18,19 @@ export const BOOKLET_USABLE = {
   h: BOOKLET_PAGE.h - BOOKLET_MARGIN.top - BOOKLET_MARGIN.bottom - BOOKLET_FOOT,
 }
 
+// 个别用纸可在 template.bookletMargin 指定专属页边距（如大格距字格本）。
+export function bookletMarginOf(template) {
+  return template?.bookletMargin || BOOKLET_MARGIN
+}
+
+export function bookletUsableOf(template) {
+  const m = bookletMarginOf(template)
+  return {
+    w: BOOKLET_PAGE.w - m.x * 2,
+    h: BOOKLET_PAGE.h - m.top - m.bottom - BOOKLET_FOOT,
+  }
+}
+
 // 四线三格：相邻两组四线格之间的间隙（毫米）。
 // 同理，上一组第 4 条线与下一组第 1 条线重合会让每组看起来只有 3 条线。
 // 间隙取 5 mm：组内 3 段各约 3 mm，组间 5 mm，分组一眼可辨。
@@ -52,8 +65,9 @@ function scaleWidths(widths, target) {
 // 由 A4 版式推导小册子版式。返回的 layout 结构与 A4 版式相同，可直接交给 PaperSheet 渲染。
 export function bookletLayout(template) {
   const L = template.layout
-  const W = BOOKLET_USABLE.w
-  const H = BOOKLET_USABLE.h
+  const usable = bookletUsableOf(template)
+  const W = usable.w
+  const H = usable.h
   const base = { ...L }
 
   switch (L.kind) {
@@ -64,10 +78,10 @@ export function bookletLayout(template) {
     }
 
     case 'pinyin': {
-      // 每格上 pinyinH 四线格 + 下 cell 田字格，竖线一整根贯通
-      const rowH = L.pinyinH + L.cell
-      const cols = Math.max(1, Math.floor(W / L.cell))
-      const rows = Math.max(1, Math.floor(H / rowH))
+      // 每格上 pinyinH 四线格 + 下 hanziH 田字格（未指定时同格宽），竖线一整根贯通
+      const rowH = L.pinyinH + (L.hanziH ?? L.cell)
+      const cols = L.bookletCols ?? Math.max(1, Math.floor(W / L.cell))
+      const rows = L.bookletRows ?? Math.max(1, Math.floor(H / rowH))
       return { ...base, cols, rows, rowH }
     }
 

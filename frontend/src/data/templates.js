@@ -35,7 +35,20 @@ export const templates = [
     includes: ['拼音四线格', '田字格', '姓名 / 班级 / 日期栏'],
     notes: '适合一年级识字初期：先在四线格里写音节，再在田字格里写对应汉字。',
     printTips: ['A4 纵向，缩放 100%', '四线格中间两线间距较小，建议用铅笔书写'],
-    layout: { kind: 'pinyin', cols: 12, rows: 11, cell: 14, pinyinH: 8, rowH: 22 },
+    layout: {
+      kind: 'pinyin',
+      cols: 12,
+      rows: 11,
+      cell: 14,
+      pinyinH: 8,
+      hanziH: 14,
+      rowH: 22,
+      bookletCols: 8,
+      bookletRows: 7,
+    },
+    // 小册子固定 8 列 × 7 行（8 × 14 = 112 mm、7 × 22 = 154 mm），
+    // 仅此模板收窄页边距留出 1 mm 边框余量；其余用纸仍用默认 BOOKLET_MARGIN。
+    bookletMargin: { x: 4.5, top: 6.5, bottom: 7.5 },
   },
   {
     id: 'mizi-sheet',

@@ -5,10 +5,10 @@ import PrintTitle from './PrintTitle.vue'
 import { paletteVars } from '../data/paperColors.js'
 import {
   BOOKLET_PAGE,
-  BOOKLET_MARGIN,
-  BOOKLET_USABLE,
   BOOKLET_FOOT,
   FOURLINE_GAP,
+  bookletMarginOf,
+  bookletUsableOf,
 } from '../data/booklet.js'
 
 // 按 layout 参数以毫米真实尺寸渲染一张打印纸。
@@ -34,11 +34,12 @@ const isLandscape = computed(() => !isBooklet.value && props.template.orientatio
 const paperStyle = computed(() => {
   const vars = props.palette ? paletteVars(props.palette) : {}
   if (isBooklet.value) {
+    const m = bookletMarginOf(props.template)
     return {
       ...vars,
       width: `${BOOKLET_PAGE.w}mm`,
       height: `${BOOKLET_PAGE.h}mm`,
-      padding: `${BOOKLET_MARGIN.top}mm ${BOOKLET_MARGIN.x}mm ${BOOKLET_MARGIN.bottom}mm`,
+      padding: `${m.top}mm ${m.x}mm ${m.bottom}mm`,
     }
   }
   return {
@@ -49,7 +50,12 @@ const paperStyle = computed(() => {
 })
 
 const bodyStyle = computed(() =>
-  isBooklet.value ? { height: `${BOOKLET_USABLE.h}mm`, width: `${BOOKLET_USABLE.w}mm` } : {}
+  isBooklet.value
+    ? (() => {
+        const u = bookletUsableOf(props.template)
+        return { height: `${u.h}mm`, width: `${u.w}mm` }
+      })()
+    : {}
 )
 
 const footStyle = computed(() => (isBooklet.value ? { height: `${BOOKLET_FOOT}mm` } : {}))
@@ -92,9 +98,12 @@ const gridStyle = computed(() => ({
   gridAutoRows: `${L.value.cell}mm`,
 }))
 
+// 字格宽 = cell，高 = pinyinH + hanziH（田字格高度可独立指定）
+const pinyinCellH = computed(() => L.value.pinyinH + (L.value.hanziH ?? L.value.cell))
+
 const pinyinStyle = computed(() => ({
   gridTemplateColumns: `repeat(${L.value.cols}, ${L.value.cell}mm)`,
-  gridAutoRows: `${L.value.pinyinH + L.value.cell}mm`,
+  gridAutoRows: `${pinyinCellH.value}mm`,
 }))
 
 const blockGridStyle = computed(() => ({
@@ -107,7 +116,7 @@ const tableRowStyle = computed(() => ({ height: `${L.value.rowH}mm` }))
 
 // 拼音田字格：每格上半为四线格、下半为田字格，左右竖线一整根贯通，中间无空隙
 const pinyinCellStyle = computed(() => ({
-  height: `${L.value.pinyinH + L.value.cell}mm`,
+  height: `${pinyinCellH.value}mm`,
 }))
 const pinyinTopStyle = computed(() => ({
   height: `${L.value.pinyinH}mm`,
