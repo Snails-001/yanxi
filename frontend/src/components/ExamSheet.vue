@@ -75,39 +75,45 @@ const sections = computed(() =>
         </span>
       </h3>
 
-      <div v-for="q in sec.questions" :key="q.id" class="exam__q">
-        <span class="no">{{ q.no }}.</span>
-        <template v-for="(seg, si) in q.layout.segments" :key="si">
-          <template v-if="seg.text !== undefined">{{ seg.text }}</template>
-          <template v-else-if="seg.kind === 'bracket'">
-            <span class="exam__slot exam__slot--bracket">（<span class="exam__slot-blank">　　</span><span
+      <div v-for="q in sec.questions" :key="q.id" class="exam__q" :class="{ 'exam__q--judge': q.type === '判断题' }">
+        <div class="exam__stemline">
+          <span class="no">{{ q.no }}.</span>
+          <span class="exam__stemline-main">
+            <template v-for="(seg, si) in q.layout.segments" :key="si">
+              <template v-if="seg.text !== undefined">{{ seg.text }}</template>
+              <template v-else-if="seg.kind === 'bracket'">
+                <span class="exam__slot exam__slot--bracket">（<span class="exam__slot-blank">　　</span><span
+                  class="exam__ans exam__ans--fill"
+                >{{ q.parts[seg.blank] }}</span>）</span>
+              </template>
+              <template v-else-if="seg.kind === 'line'">
+                <span class="exam__slot exam__slot--line"><span class="exam__slot-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
+                  class="exam__ans exam__ans--fill"
+                >{{ q.parts[seg.blank] }}</span></span>
+              </template>
+              <template v-else>
+                <!-- 计算题结果处：不显示问号，留一条作答横线；显示答案时横线换成答案 -->
+                <span class="exam__slot exam__slot--q"><span class="exam__slot-blank"></span><span
+                  class="exam__ans exam__ans--fill"
+                >{{ q.parts[seg.blank] }}</span></span>
+              </template>
+            </template>
+            <span v-if="q.appendAnswer" class="exam__ans exam__ans--append">{{ q.appendAnswer }}</span>
+          </span>
+
+          <!-- 判断题：作答括号跟在题干行末（不在题下另起一行），随题就位填答案 -->
+          <span v-if="q.type === '判断题'" class="exam__judge">
+            （<span class="exam__slot"><span class="exam__slot-blank">　　</span><span
               class="exam__ans exam__ans--fill"
-            >{{ q.parts[seg.blank] }}</span>）</span>
-          </template>
-          <template v-else-if="seg.kind === 'line'">
-            <span class="exam__slot exam__slot--line"><span class="exam__slot-blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span
-              class="exam__ans exam__ans--fill"
-            >{{ q.parts[seg.blank] }}</span></span>
-          </template>
-          <template v-else>
-            <!-- 计算题结果处：不显示问号，留一条作答横线；显示答案时横线换成答案 -->
-            <span class="exam__slot exam__slot--q"><span class="exam__slot-blank"></span><span
-              class="exam__ans exam__ans--fill"
-            >{{ q.parts[seg.blank] }}</span></span>
-          </template>
-        </template>
-        <span v-if="q.appendAnswer" class="exam__ans exam__ans--append">{{ q.appendAnswer }}</span>
+            >{{ q.answer }}</span></span>）
+          </span>
+        </div>
 
         <div v-if="q.options && q.options.length" class="exam__options">
           <span v-for="opt in q.options" :key="opt">{{ opt }}</span>
         </div>
         <div v-if="q.type === '填空题' && q.layout.count === 0" class="exam__blank-wrap exam__writing">
           <span class="exam__blank"></span>
-        </div>
-        <div v-if="q.type === '判断题'" class="exam__judge">
-          （<span class="exam__slot"><span class="exam__slot-blank">　　</span><span
-            class="exam__ans exam__ans--fill"
-          >{{ q.answer }}</span></span>）
         </div>
         <div v-if="q.type === '计算题'" class="exam__lines exam__writing">
           <span></span><span></span>

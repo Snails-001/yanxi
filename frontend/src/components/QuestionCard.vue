@@ -202,6 +202,11 @@ function optionBody(opt) {
       <template v-if="isChoice && layout.count === 0">
         （<span class="q__pick-text" :class="{ 'q__fill-ans': showFilled }">{{ showFilled ? correctParts[0] : st.choice || '　' }}</span>）
       </template>
+
+      <!-- 判断题：句末括号显示所选 / 正确的对错，与试卷「判断入括号」一致 -->
+      <template v-if="isJudge">
+        （<span class="q__pick-text" :class="{ 'q__fill-ans': showFilled }">{{ showFilled ? question.answer : (st.judge || '　　') }}</span>）
+      </template>
     </p>
 
     <!-- 选择题：点选作答 -->

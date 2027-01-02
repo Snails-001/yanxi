@@ -29,9 +29,21 @@ export function factToQuestion(fact, type, rand) {
     const ok = rand() > 0.5
     const shown = ok ? String(a) : String(distractors[Math.floor(rand() * distractors.length)])
     if (shown === String(a)) return null
+    // 判断题题干不留空括号：所有「（　　）」都填入展示值。
+    // 多空关联词题按「……」拆开依次填入各空（如「虽然 / 但是」），避免第二空残留「（　　）」。
+    const blankCount = q.split('（　　）').length - 1
+    const pairParts = shown.split('……').filter(Boolean)
+    let stem = q
+    if (blankCount > 1 && pairParts.length === blankCount) {
+      for (const part of pairParts) stem = stem.replace('（　　）', part)
+    } else {
+      stem = stem.replaceAll('（　　）', shown)
+    }
+    // 关联词事实以「应填」收尾，判断题是完整陈述句，去掉该后缀
+    stem = stem.replace(/」应填$/, '」')
     return {
       type, difficulty: lv, knowledge: k,
-      stem: q.replace('（　　）', shown),
+      stem,
       answer: ok ? '对' : '错',
       analysis: ok ? `${e}题中表述正确。` : `${e}题中填「${shown}」不对，正确答案是「${a}」。`,
     }

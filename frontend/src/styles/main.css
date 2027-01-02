@@ -836,7 +836,16 @@ details.fold > .fold__body {
   min-width: 120px;
   border-bottom: 1px solid var(--ink-3);
 }
-.exam__judge { margin-top: 6px; }
+/* 判断题：作答括号统一放在题干行末（不另起一行）。
+   题干行用 flex：题干占满剩余宽度，括号 flex:none 顶到行末右缘，
+   使同一张卷所有判断题的「（　　）」在同一列对齐。 */
+.exam__q--judge .exam__stemline {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.exam__q--judge .exam__stemline-main { flex: 1 1 auto; min-width: 0; }
+.exam__judge { flex: none; white-space: nowrap; padding-left: 8px; }
 .exam__lines { margin-top: 8px; }
 .exam__lines span {
   display: block;
