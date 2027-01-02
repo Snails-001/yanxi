@@ -85,9 +85,7 @@ function readQuery() {
     pick,
     subject,
     f: q.format === 'booklet' ? 'booklet' : 'a4',
-    r: q.rotate === '1',
     c: q.cover !== '0',
-    s: q.sides === 'single' ? 'single' : 'double',
     palette: readPalette(q),
   }
 }
@@ -99,10 +97,7 @@ function firstForSubject(subject) {
 const initial = readQuery()
 const selectedId = ref(initial.pick || firstForSubject(initial.subject) || templates[0]?.id || '')
 const format = ref(initial.f) // 'a4' | 'booklet'
-const rotateBack = ref(initial.r)
 const withCover = ref(initial.c)
-// 打印面：double 一次印完正反面；single 只印正面，反面翻面后另印一批
-const sides = ref(initial.s)
 
 // 纸张配色：主题色 / 线条颜色 / 背景色三组色卡，各自独立选择
 const themeId = ref(initial.palette.theme)
@@ -118,9 +113,7 @@ watch(
     const q = readQuery()
     selectedId.value = q.pick || firstForSubject(q.subject) || templates[0]?.id || ''
     format.value = q.f
-    rotateBack.value = q.r
     withCover.value = q.c
-    sides.value = q.s
     themeId.value = q.palette.theme
     lineId.value = q.palette.line
     bgId.value = q.palette.bg
@@ -178,12 +171,7 @@ const capacityText = computed(() =>
 const booklet = computed(() =>
   buildBooklet({ practicePages: PRACTICE_PAGES, withCover: withCover.value })
 )
-const practiceLabel = computed(() => {
-  const b = booklet.value
-  return `${b.cover ? '封面 1 页 + ' : ''}练习 ${b.practice} 页${
-    b.pad ? ` + 补齐 ${b.pad} 页` : ''
-  } = 共 ${b.total} 页，${b.sheetCount} 张 A4 印张`
-})
+const practiceLabel = '仅预览与打印第 1 张 A4 横向印张（正面）'
 
 const printTips = computed(() => {
   const paletteExtra = paletteTip.value ? [paletteTip.value] : []
@@ -192,21 +180,9 @@ const printTips = computed(() => {
     if (selected.value?.orientation === '横向') tips.push('纸张方向选择「横向」')
     return [...tips, ...paletteExtra]
   }
-  if (sides.value === 'single') {
-    return [
-      '纸张方向选「横向」，缩放 100%，关闭浏览器页眉页脚',
-      '单面打印：先印全部正面，把纸翻面放回纸盒，再印全部反面',
-      `共 ${booklet.value.sheetCount} 张 A4，正面 ${booklet.value.sheetCount} 面、反面 ${booklet.value.sheetCount} 面，分两批印`,
-      '翻面后若背面上下颠倒，勾选「背面旋转 180°」重印反面',
-      '印完按顺序叠放，整体沿中线对折，中缝用订书机或针线固定',
-      ...paletteExtra,
-    ]
-  }
   return [
     '纸张方向选「横向」，缩放 100%，关闭浏览器页眉页脚',
-    '双面打印选「短边翻转」（沿竖直边翻面），对折后页序才正确；若背面上下颠倒，勾选「背面旋转 180°」',
-    `共 ${booklet.value.sheetCount} 张 A4，正反面各印 ${booklet.value.sheetCount} 面`,
-    '印完按顺序叠放，整体沿中线对折，中缝用订书机或针线固定',
+    '本次只打印预览中的第 1 张 A4 横向印张（正面），不包含其余印张',
     ...paletteExtra,
   ]
 })
@@ -219,8 +195,6 @@ const stateQuery = computed(() => {
   if (mode.value === 'booklet') {
     q.format = 'booklet'
     if (!withCover.value) q.cover = '0'
-    if (sides.value === 'single') q.sides = 'single'
-    if (rotateBack.value) q.rotate = '1'
   }
   if (!plainPalette.value) {
     q.theme = themeId.value
@@ -294,13 +268,10 @@ onBeforeUnmount(() => {
 })
 
 // ---- 打印与打印记录 ----
-// 打印批次：all 一次印完正反面；front / back 用于单面打印分两批印
-const printBatch = ref('all')
-// 预览始终只显示第 1 张 A4 印张正面（无论单双面、有无封面）；打印输出不受影响
+// 预览与打印始终只输出第 1 张 A4 印张正面（无论单双面、有无封面）
 const previewSheet = computed(() => booklet.value.sheets[0] || null)
-const batchText = { all: '一次印完', front: '第 1 步 · 打印正面', back: '第 2 步 · 打印反面' }
 
-function recordCurrent(batch = printBatch.value) {
+function recordCurrent(scope = '打印这张纸') {
   const t = selected.value
   if (!t) return null
   const isBooklet = mode.value === 'booklet'
@@ -311,16 +282,14 @@ function recordCurrent(batch = printBatch.value) {
     title: `模板库 · ${t.name}`,
     summary: `${t.subjectName} · A4 ${t.orientation} · ${
       isBooklet
-        ? `32 开小册子：练习 ${PRACTICE_PAGES} 页、${withCover.value ? '含封面' : '无封面'}、${
-            sides.value === 'single' ? '单面' : '双面'
-          }${rotateBack.value ? '、背面旋转 180°' : ''}（${booklet.value.sheetCount} 张 A4）`
+        ? `32 开小册子：练习 ${PRACTICE_PAGES} 页、${withCover.value ? '含封面' : '无封面'}（仅打印第 1 张）`
         : '标准练习纸'
     }${plain ? '' : ` · 配色：${paletteText.value}`}`,
     route: {
       path: '/templates',
       query: { ...stateQuery.value },
     },
-    printScope: isBooklet ? batchText[batch] || '' : '打印这张纸',
+    printScope: scope,
     answerGroups: [
       {
         label: '用纸规格（书写用纸，无题目答案）',
@@ -337,9 +306,8 @@ function recordCurrent(batch = printBatch.value) {
 }
 
 // 打印即自动记入历史记录（同一版式重复打印不新增），方便日后找回并复打这张纸
-function printPaper(batch = 'all') {
-  printBatch.value = batch
-  recordCurrent(batch)
+function printPaper() {
+  recordCurrent()
   nextTick(() => {
     window.print()
   })
@@ -350,7 +318,7 @@ const usageSteps = [
   { title: '选用纸', body: '在顶部展开学科菜单点选用纸，中间即时按 A4 真实尺寸预览；也可在搜索框按名称或规格检索。' },
   { title: '调配色与版式', body: '右侧面板选主题色、线条颜色、纸张背景色，或切成 32 开小册子并设封面、单双面与背面方向。' },
   { title: '打印', body: '点「打印」，浏览器输出 A4，缩放 100%，关闭页眉页脚；需要回查时点「保存模板」记入历史记录。' },
-  { title: '装订', body: '左侧留边 16 mm，可打孔装订或夹入活页夹；小册子印完对折后用订书机或针线固定中缝。' },
+  { title: '装订', body: '左侧留边 16 mm，可打孔装订或夹入活页夹。' },
 ]
 
 const paperSpecs = [
@@ -491,7 +459,7 @@ const tips = [
             <p class="tplw-stage__hint">
               {{
                 mode === 'booklet'
-                  ? `按 A4 横向印张真实尺寸预览（仅显示第 1 张，实际打印共 ${booklet.sheetCount} 张）；实际打印缩放 100%`
+                  ? '按 A4 横向印张真实尺寸预览与打印（仅第 1 张正面）；实际打印缩放 100%'
                   : `按 A4 真实尺寸 210 × 297 mm 预览，实际打印缩放 100%`
               }}
             </p>
@@ -504,36 +472,22 @@ const tips = [
         <aside class="tplw-side no-print" aria-label="用纸信息与打印设置">
           <template v-if="selected">
             <div class="tplw-actions">
-              <!-- 一次印完（A4 或双面小册子） -->
-              <template v-if="mode !== 'booklet' || sides === 'double'">
-                <button type="button" class="tplw-btn tplw-btn--primary" @click="printPaper('all')">
-                  <svg
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 7V3.5h8V7" />
-                    <path d="M6 14.5H4.5A1.5 1.5 0 0 1 3 13V8.5A1.5 1.5 0 0 1 4.5 7h11A1.5 1.5 0 0 1 17 8.5V13a1.5 1.5 0 0 1-1.5 1.5H14" />
-                    <rect x="6" y="11" width="8" height="5.5" />
-                  </svg>
-                  {{ mode === 'booklet' ? `打印（${booklet.sheetCount} 张）` : '打印这张纸' }}
-                </button>
-              </template>
-              <!-- 单面小册子：分两批，先正面后反面 -->
-              <template v-else>
-                <button
-                  type="button"
-                  class="tplw-btn tplw-btn--primary"
-                  @click="printPaper('front')"
+              <button type="button" class="tplw-btn tplw-btn--primary" @click="printPaper">
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  打印正面
-                </button>
-                <button type="button" class="tplw-btn" @click="printPaper('back')">打印反面</button>
-              </template>
+                  <path d="M6 7V3.5h8V7" />
+                  <path d="M6 14.5H4.5A1.5 1.5 0 0 1 3 13V8.5A1.5 1.5 0 0 1 4.5 7h11A1.5 1.5 0 0 1 17 8.5V13a1.5 1.5 0 0 1-1.5 1.5H14" />
+                  <rect x="6" y="11" width="8" height="5.5" />
+                </svg>
+                打印这张纸
+              </button>
               <button type="button" class="tplw-btn" @click="recordCurrent('保存模板')">
                 保存模板
               </button>
@@ -680,7 +634,7 @@ const tips = [
                 <p class="tplw-hint">
                   {{
                     mode === 'booklet'
-                      ? `单页 122 × 175 mm，拼成 A4 横向印张，双面打印后对折装订。${practiceLabel}`
+                      ? `单页 122 × 175 mm，拼成 A4 横向印张。${practiceLabel}`
                       : canBooklet
                         ? '210 × 297 mm，单页直印；需要装订成册时可切换为 32 开小册子拼版。'
                         : 'A4 横向版式，单页直印；横向用纸不提供小册子版式。'
@@ -710,37 +664,6 @@ const tips = [
                     </div>
                   </div>
 
-                  <div class="tplw-field">
-                    <span class="tplw-field__label">打印面</span>
-                    <div class="tplw-seg" role="group" aria-label="打印面">
-                      <button
-                        type="button"
-                        :class="{ 'is-active': sides === 'double' }"
-                        :aria-pressed="sides === 'double'"
-                        @click="sides = 'double'"
-                      >
-                        双面打印
-                      </button>
-                      <button
-                        type="button"
-                        :class="{ 'is-active': sides === 'single' }"
-                        :aria-pressed="sides === 'single'"
-                        @click="sides = 'single'"
-                      >
-                        单面打印
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="tplw-field">
-                    <label class="check">
-                      <input v-model="rotateBack" type="checkbox" />
-                      <span>背面旋转 180°</span>
-                    </label>
-                    <p class="tplw-hint">
-                      先按默认设置打一张试样；若对折后背面内容上下颠倒，再勾选此项重打。
-                    </p>
-                  </div>
                 </template>
               </section>
 
@@ -757,40 +680,21 @@ const tips = [
         </aside>
       </div>
 
-      <!-- 打印输出：屏幕上隐藏，打印时按真实毫米尺寸输出（A4 单张或小册子印张） -->
-      <div
-        v-if="selected"
-        class="tplw-print imposition-scroll"
-        :class="`imposition-scroll--${printBatch}`"
-      >
+      <!-- 打印输出：屏幕上隐藏，打印时只输出与预览一致的这一张（A4 单张或小册子第 1 张正面） -->
+      <div v-if="selected" class="tplw-print imposition-scroll">
         <template v-if="mode === 'a4'">
           <PaperSheet :template="selected" :page="1" :palette="paperPalette" />
         </template>
-        <template v-else>
-          <BookletSheet
-            v-for="sheet in booklet.sheets"
-            :key="`p${sheet.index}-front`"
-            :template="selected"
-            :layout="bookletLayoutOf"
-            :booklet="booklet"
-            :sheet="sheet"
-            side="front"
-            :capacity="capacityText"
-            :palette="paperPalette"
-          />
-          <BookletSheet
-            v-for="sheet in booklet.sheets"
-            :key="`p${sheet.index}-back`"
-            :template="selected"
-            :layout="bookletLayoutOf"
-            :booklet="booklet"
-            :sheet="sheet"
-            side="back"
-            :capacity="capacityText"
-            :rotate="rotateBack"
-            :palette="paperPalette"
-          />
-        </template>
+        <BookletSheet
+          v-else-if="previewSheet"
+          :template="selected"
+          :layout="bookletLayoutOf"
+          :booklet="booklet"
+          :sheet="previewSheet"
+          side="front"
+          :capacity="capacityText"
+          :palette="paperPalette"
+        />
       </div>
     </div>
 
