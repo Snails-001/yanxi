@@ -1086,9 +1086,13 @@ details.fold > .fold__body {
 .p-diag--a { transform: translate(-50%, -50%) rotate(45deg); }
 .p-diag--b { transform: translate(-50%, -50%) rotate(-45deg); }
 
-/* 拼音田字格 */
+/* 拼音田字格：上方四线格两端封口，与下方田字格外框左右对齐 */
 .p-pinyin__row { width: max-content; }
-.p-pinyin__row .p-fourline { width: 100%; }
+.p-pinyin__row .p-fourline {
+  width: 100%;
+  border-left: 0.3mm solid var(--paper-line);
+  border-right: 0.3mm solid var(--paper-line);
+}
 
 /* 四线三格 */
 .p-fourline { position: relative; }
