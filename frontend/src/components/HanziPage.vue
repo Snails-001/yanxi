@@ -3,10 +3,13 @@ import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
 import PrintTitle from './PrintTitle.vue'
 import HanziCell from './HanziCell.vue'
-import { BOOKLET_PAGE, BOOKLET_MARGIN, BOOKLET_USABLE } from '../data/booklet.js'
+import { BOOKLET_PAGE } from '../data/booklet.js'
 import {
   HANZI_CELL,
   HANZI_GUIDE_CELL,
+  HANZI_PINYIN_H,
+  HANZI_BOOKLET_MARGIN,
+  HANZI_BOOKLET_USABLE,
   hanziPinyinOf,
   stepLinesOf,
   padStepLine,
@@ -16,7 +19,7 @@ import { usePinyinAnswers, pinyinAnswerKey } from '../composables/usePinyinAnswe
 
 // 一页汉字书写练习纸：
 //   variant = 'a4'      210 × 297 mm，带页眉（标题 / 姓名班级日期栏）与正文 250 mm
-//   variant = 'booklet' 32 开小册子单页 122 × 175 mm，不设页眉，页脚为页码（沿用 .paper--booklet 样式）
+//   variant = 'booklet' 32 开小册子单页 122 × 175 mm，不设页眉，页脚为标题与品牌标（沿用 .paper--booklet 样式）
 const props = defineProps({
   variant: { type: String, default: 'a4' },
   type: { type: String, required: true },
@@ -52,13 +55,15 @@ const pageStyle = computed(() =>
     ? {
         width: `${BOOKLET_PAGE.w}mm`,
         height: `${BOOKLET_PAGE.h}mm`,
-        padding: `${BOOKLET_MARGIN.top}mm ${BOOKLET_MARGIN.x}mm ${BOOKLET_MARGIN.bottom}mm`,
+        padding: `${HANZI_BOOKLET_MARGIN.top}mm ${HANZI_BOOKLET_MARGIN.x}mm ${HANZI_BOOKLET_MARGIN.bottom}mm`,
       }
     : null
 )
 
 const bodyStyle = computed(() =>
-  isBooklet.value ? { width: `${BOOKLET_USABLE.w}mm`, height: `${BOOKLET_USABLE.h}mm` } : null
+  isBooklet.value
+    ? { width: `${HANZI_BOOKLET_USABLE.w}mm`, height: `${HANZI_BOOKLET_USABLE.h}mm` }
+    : null
 )
 
 const blocks = computed(() => (props.page && props.page.blocks ? props.page.blocks : []))
@@ -133,11 +138,12 @@ function stepLines(b) {
 }
 
 function guideLines(b) {
-  // 笔顺示范行与下方整字描红行同宽同列（12 mm 田字格 × layout.cols），行尾补空白格铺满整行
+  // 笔顺示范行与下方整字描红行同宽同列（14 mm 田字格 × layout.cols），行尾补空白格铺满整行
   return stepLinesOf(b.steps, props.layout.cols).map((line) => padStepLine(line, props.layout.cols))
 }
 
-const cellStyle = computed(() => ({ '--cell': `${HANZI_CELL}mm` }))
+// 格子边长与拼音四线格高度由模板库参数（HANZI_CELL / HANZI_PINYIN_H）写入 CSS 变量
+const cellStyle = computed(() => ({ '--cell': `${HANZI_CELL}mm`, '--hz-py-h': `${HANZI_PINYIN_H}mm` }))
 const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
 </script>
 
@@ -247,7 +253,7 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
             <span class="hz-block__meta">{{ b.steps ? `共 ${b.steps} 画` : '未收录笔顺，按整字描红' }}</span>
           </div>
 
-          <!-- 按笔顺描红：第 k 格画前 k 笔，淡色供逐笔描红；每行按 15 格（A4）/ 8 格（小册子）补空白田字格铺满整行 -->
+          <!-- 按笔顺描红：第 k 格画前 k 笔，淡色供逐笔描红；每行按 13 格（A4）/ 8 格（小册子）补空白田字格铺满整行 -->
           <template v-if="b.steps && type === 'bishun'">
             <div v-for="(line, li) in stepLines(b)" :key="li" class="hz-row" :style="cellStyle">
               <template v-for="(k, ki) in line" :key="ki">

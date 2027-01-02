@@ -1,7 +1,7 @@
 <script setup>
 import HanziGlyph from './HanziGlyph.vue'
 
-// 一个书写单位：可选上方拼音四线格 + 下方 12 mm 田字格（small 时为 10 mm 笔顺示范小格）。
+// 一个书写单位：可选上方拼音四线格 + 下方田字格（格子尺寸由 HanziPage 按模板库参数经 --cell / --hz-py-h 传入）。
 // mode：blank 空格 / model 范字 / trace 描红 / step 按笔顺描红 / guide 笔顺示范（配合 count 显示前几笔）。
 defineProps({
   ch: { type: String, default: '' },

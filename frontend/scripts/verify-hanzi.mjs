@@ -8,6 +8,7 @@ import {
   HANZI_LINE,
   HANZI_PINYIN_H,
   HANZI_GUIDE_CELL,
+  HANZI_BOOKLET_USABLE,
   HANZI_LABEL_H,
   HANZI_BLOCK_GAP,
   HANZI_DEFAULT_CONTENT,
@@ -41,11 +42,12 @@ import {
 } from '../src/data/hanzi-practice.js'
 import { applyToneDigit, addToneMark, stripToneMarks, toneNumberOf } from '../src/data/pinyin-input.js'
 import {
-  BOOKLET_USABLE,
   buildBooklet,
+  bookletUsableOf,
   bookletPageHasContent,
   bookletSheetHasContent,
 } from '../src/data/booklet.js'
+import { templates } from '../src/data/templates.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
@@ -136,10 +138,27 @@ ok(hanziTypes[hanziTypes.length - 1].value === 'pinyin-word' && hanziTypes[hanzi
 ok(hanziTypes[hanziTypes.length - 1].desc.includes('空格'), '看拼音写词说明应写明按空格分词')
 ok(isPinyinWordType('pinyin-word') && !isPinyinWordType('zitie') && !isBlockType('pinyin-word'), '看拼音写词类型判断错误')
 
-// 期望容量：田字格恒 12 mm（汉字类题型）
+// 格子参数同模板库「田字格本 / 拼音田字格本」：田字格 14 mm、拼音四线格 8 mm、小册子用同一套 bookletMargin
+const tianziTpl = templates.find((t) => t.id === 'tianzi-book')
+const pinyinTpl = templates.find((t) => t.id === 'pinyin-book')
+ok(HANZI_CELL === 14 && HANZI_CELL === tianziTpl.layout.cell, `田字格边长应引用模板库田字格本（14 mm），实际 ${HANZI_CELL}`)
+ok(
+  HANZI_PINYIN_H === 8 && HANZI_PINYIN_H === pinyinTpl.layout.pinyinH && pinyinTpl.layout.hanziH === HANZI_CELL,
+  `拼音四线格高度应引用模板库拼音田字格本（8 mm + 14 mm 田字格），实际 ${HANZI_PINYIN_H}`
+)
+ok(HANZI_GUIDE_CELL === HANZI_CELL, `示范格应与田字格同为 ${HANZI_CELL} mm`)
+ok(
+  HANZI_BOOKLET_USABLE.w === bookletUsableOf(tianziTpl).w &&
+    HANZI_BOOKLET_USABLE.h === bookletUsableOf(tianziTpl).h &&
+    HANZI_BOOKLET_USABLE.w === bookletUsableOf(pinyinTpl).w &&
+    HANZI_BOOKLET_USABLE.h === bookletUsableOf(pinyinTpl).h,
+  `小册子可用区应与模板库田字格本 / 拼音田字格本一致：${HANZI_BOOKLET_USABLE.w}×${HANZI_BOOKLET_USABLE.h}`
+)
+ok(HANZI_BOOKLET_USABLE.w === 113 && HANZI_BOOKLET_USABLE.h === 155, `小册子可用区应为 113 × 155 mm，实际 ${HANZI_BOOKLET_USABLE.w}×${HANZI_BOOKLET_USABLE.h}`)
+// 期望容量：14 mm 田字格（汉字类题型），拼音田字格 = 8 mm 四线格 + 14 mm 田字格
 const expect = {
-  a4: { contentW: 186, bodyH: 250, cols: 15, guideCols: 15, rows: 20, pyRows: 13 },
-  booklet: { contentW: BOOKLET_USABLE.w, bodyH: BOOKLET_USABLE.h, cols: 8, guideCols: 8, rows: 12, pyRows: 8 },
+  a4: { contentW: 186, bodyH: 250, cols: 13, guideCols: 13, rows: 17, pyRows: 11 },
+  booklet: { contentW: HANZI_BOOKLET_USABLE.w, bodyH: HANZI_BOOKLET_USABLE.h, cols: 8, guideCols: 8, rows: 11, pyRows: 7 },
 }
 const baseTypeValues = typeValues.filter((t) => t !== 'pinyin-word')
 for (const format of formatValues) {
@@ -155,10 +174,9 @@ for (const format of formatValues) {
     ok(L.rows === (pinyin ? E.pyRows : E.rows), `${tag} 行数 ${L.rows} 应为 ${pinyin ? E.pyRows : E.rows}`)
     ok(L.gridW <= E.contentW && L.gridW === L.cols * HANZI_CELL, `${tag} 田字格总宽越界`)
     ok(L.guideW <= E.contentW && L.guideW === L.guideCols * HANZI_GUIDE_CELL, `${tag} 示范格总宽越界`)
-    // 笔顺示范行与整字描红行同宽同列（12 mm × cols）：不能再出现 10 mm 小格行与 12 mm 田字格行
+    // 笔顺示范行与整字描红行同宽同列（14 mm × cols）：不能再出现 10 mm 小格行与田字格行
     // 宽度不等、行内居中导致左右错位的现象
     ok(L.guideCols === L.cols && L.guideW === L.gridW, `${tag} 示范行与描红行应同宽同列`)
-    ok(HANZI_GUIDE_CELL === HANZI_CELL, '示范格应与田字格同为 12 mm')
     // 字块宽度 = 格子行宽 + 0.3 mm 左边框（行在块内左对齐贴合）
     const expectBlockW = L.gridW + HANZI_LINE
     ok(L.blockW === expectBlockW, `${tag} 字块宽度 ${L.blockW} 应为 ${expectBlockW}`)
@@ -169,6 +187,14 @@ for (const format of formatValues) {
     ok(L.cols * HANZI_CELL > E.contentW - HANZI_CELL, `${tag} 列数未用足版心`)
     ok(E.bodyH - L.rows * L.rowH < L.rowH, `${tag} 行数未用足版心`)
   }
+}
+
+// 说明卡写明格子尺寸（与模板库一致）
+{
+  const cardZ = hanziCardBody(buildHanziDoc({ type: 'zitie', content: '天', format: 'a4' }))
+  const cardP = hanziCardBody(buildHanziDoc({ type: 'pinyin-write', content: '天', format: 'a4' }))
+  ok(cardZ.includes('14 mm 田字格'), `说明卡应写明 14 mm 田字格：${cardZ}`)
+  ok(cardP.includes('8 mm 拼音格 + 14 mm 田字格'), `说明卡应写明 8 mm 拼音格 + 14 mm 田字格：${cardP}`)
 }
 
 // ---------- 4. 笔顺分行与字块高度 ----------
@@ -368,9 +394,9 @@ for (const format of formatValues) {
   ok(d.practice === 2, `A4 字帖默认 ${n} 字应 2 页，实际 ${d.practice}`)
   const empty = buildHanziDoc({ type: 'zitie', content: '', format: 'a4' })
   ok(empty.practice === 0 && empty.pages.length === 0 && empty.booklet === null, '空内容应 0 页')
-  // 字帖每页最多 20 行 = 20 字，第 2 页余 2 行
-  ok(d.pages[0].rows.length === 20 && d.pages[1].rows.length === n - 20, 'A4 字帖分页行数错误')
-  // 小册子字帖 21 字：每页 12 行 → 2 页，含封面共 3 页 → 补到 4 页
+  // 字帖每页最多 17 行 = 17 字，第 2 页余 5 行
+  ok(d.pages[0].rows.length === 17 && d.pages[1].rows.length === n - 17, 'A4 字帖分页行数错误')
+  // 小册子字帖 22 字：每页 11 行 → 2 页，含封面共 3 页 → 补到 4 页
   const db = buildHanziDoc({ type: 'zitie', content: HANZI_DEFAULT_CONTENT, format: 'booklet', withCover: true })
   ok(db.practice === 2 && db.booklet.total === 4 && db.booklet.pad === 1, `小册子字帖默认内容页数错误：${db.practice}/${db.booklet?.total}/${db.booklet?.pad}`)
   const db0 = buildHanziDoc({ type: 'zitie', content: HANZI_DEFAULT_CONTENT, format: 'booklet', withCover: false })
@@ -533,7 +559,7 @@ for (const format of formatValues) {
       'A4 括号格几何或字号错误'
     )
     ok(
-      lb.slotW === 12.5 && lb.slotGap === 1 && lb.padX === 1.6 && lb.wordGap === 3.2 && lb.pinyinSize === 9 && lb.charSize === 13 && lb.maxSlotsPerRow === 7,
+      lb.slotW === 12.5 && lb.slotGap === 1 && lb.padX === 1.6 && lb.wordGap === 3.2 && lb.pinyinSize === 9 && lb.charSize === 13 && lb.maxSlotsPerRow === 8,
       '小册子括号格几何或字号错误'
     )
     // 一个括号包住整组：组宽 = n·位宽 + (n-1)·位距 + 2·括号内边距
@@ -575,7 +601,7 @@ for (const format of formatValues) {
     dB.booklet.pages.every((p) => p.type === 'practice' && (p.no === 1 ? !p.padded : p.padded)),
     '关闭封面后补齐页描述错误'
   )
-  ok(dB.layout.rows === 6 && dB.layout.maxSlotsPerRow === 7 && dB.layout.slotW === 12.5, '关闭封面后补齐页应按括号格布局填满')
+  ok(dB.layout.rows === 6 && dB.layout.maxSlotsPerRow === 8 && dB.layout.slotW === 12.5, '关闭封面后补齐页应按括号格布局填满')
 }
 
 // ---------- 7. 看拼音写词：括号格布局与分页（一个词一组括号 × 空格分词 × 两种版式） ----------
@@ -603,7 +629,7 @@ const PW_EXPECT = {
     slotGap: 1,
     padX: 1.6,
     wordGap: 3.2,
-    maxSlotsPerRow: 7,
+    maxSlotsPerRow: 8,
     rows: 6,
     rowH: 25,
     pinyinH: 7,
@@ -634,11 +660,14 @@ for (const format of formatValues) {
   ok(fullW <= L.contentW + 1e-9, `${tag} 每行 ${L.maxSlotsPerRow} 位组宽 ${fullW} 超过版心 ${L.contentW}`)
   ok(nextW > L.contentW, `${tag} 每行还可多放一位（${nextW} ≤ ${L.contentW}）`)
   ok(L.wordGap > L.slotGap, `${tag} 组间距应大于组内位距`)
-  // 空白行 / 补齐页的空白括号组：每组 1–4 位（对应「一个括号 1–4 个位」），位数之和等于每行最大位数，组宽之和不超过版心
+  // 空白行 / 补齐页的空白括号组：每组 1–4 位（对应「一个括号 1–4 个位」），位数之和不超过每行最大位数
+  // （A4 12 位 = 4+4+4；小册子每行 8 位时 4+4 含组距 113.4 mm 超过 113 mm 版心，退为 4+3），组宽之和不超过版心
   const bg = L.blankGroups
+  const bgSlots = bg.reduce((a, c) => a + c, 0)
   ok(Array.isArray(bg) && JSON.stringify(bg) === JSON.stringify(E.blankGroups), `${tag} 空白括号组分配错误：${JSON.stringify(bg)}`)
   ok(bg.every((c) => c >= 1 && c <= 4), `${tag} 空白括号组应每组 1–4 位`)
-  ok(bg.reduce((a, c) => a + c, 0) === L.maxSlotsPerRow, `${tag} 空白括号组位数之和应等于每行最大位数`)
+  ok(bgSlots > 0 && bgSlots <= L.maxSlotsPerRow, `${tag} 空白括号组位数之和 ${bgSlots} 应不超过每行最大位数 ${L.maxSlotsPerRow}`)
+  if (format === 'a4') ok(bgSlots === L.maxSlotsPerRow, `${tag} A4 空白括号组位数之和应等于每行最大位数`)
   const bgW = bg.reduce((a, c) => a + c * L.slotW + (c - 1) * L.slotGap + 2 * L.padX, 0)
   ok(bgW <= L.contentW + 1e-9, `${tag} 空白括号组总宽 ${bgW} 超过版心 ${L.contentW}`)
   // 空白行组间距用 slotGap（.pw-row--blank 的 gap），总宽必须留在版心内、不撑满整行
@@ -668,7 +697,7 @@ for (const format of formatValues) {
   ok(packPinyinRows([], la).length === 0 && packPinyinRows(null, la).length === 0, '空词表不应有行')
   const longWord = [Array.from({ length: 9 }, (_, i) => `s${i + 1}`)]
   const bl = packPinyinRows(longWord, lb)
-  ok(bl.length === 2 && bl[0].words[0].length === 7 && bl[1].words[0].length === 2, '小册子超长词应按每行 7 格分段')
+  ok(bl.length === 2 && bl[0].words[0].length === 8 && bl[1].words[0].length === 1, '小册子超长词应按每行 8 格分段')
   const al = packPinyinRows(longWord, la)
   ok(al.length === 1 && al[0].words[0].length === 9, 'A4 9 音节词应排在同一行')
   // 行宽：词间 wordGap（同行相邻词元）、词内 slotGap，均不超版心
@@ -994,12 +1023,12 @@ for (const format of formatValues) {
       }
     }
   }
-  // 典型值：A4 字帖 122 字 / 20 行 = 7 页；小册子字帖 122 字 / 12 行 = 11 页（含封面 12 页、3 张印张）
+  // 典型值：A4 字帖 122 字 / 17 行 = 8 页；小册子字帖 122 字 / 11 行 = 12 页（含封面 13 页、补到 16 页 = 4 张印张）
   const a4 = buildHanziDoc({ type: 'zitie', content: repeated, format: 'a4' })
   const bk = buildHanziDoc({ type: 'zitie', content: repeated, format: 'booklet', withCover: true })
-  ok(a4.practice === 7, `A4 字帖 122 字应 7 页，实际 ${a4.practice}`)
+  ok(a4.practice === 8, `A4 字帖 122 字应 8 页，实际 ${a4.practice}`)
   ok(
-    bk.practice === 11 && bk.booklet.total === 12 && bk.booklet.sheets.length === 3,
+    bk.practice === 12 && bk.booklet.total === 16 && bk.booklet.sheets.length === 4,
     `小册子字帖 122 字页数/印张数错误：${bk.practice}/${bk.booklet.total}/${bk.booklet.sheets.length}`
   )
   const viewSrc = fs.readFileSync(path.join(root, 'src/views/ChineseHanziView.vue'), 'utf8')

@@ -4,22 +4,36 @@
 //   空格分词：空格后代表一个词结束，下一组另起一格括号，一个词可含 2 / 3 / 4 个甚至更多拼音），
 //   两种打印版式（A4 标准练习纸 210 × 297 mm / 32 开小册子 122 × 175 mm，小册子可开关封面）。
 //
-// 版式原则与模板库一致：田字格始终保持 12 mm（写字大小不随版式变化），
+// 版式原则与模板库一致：格子大小直接参考模板库「田字格本 / 拼音田字格本」的纸张格子参数
+// （田字格 14 × 14 mm；拼音田字格 上方 8 mm 四线格 + 下方 14 mm 田字格），写字大小不随版式变化，
 // 换版式只改变每行格数与每页行数；A4 与小册子的每页行数、字块高度都在此按毫米算好，
 // 页面组件只按算出的行列渲染，分页结果与屏幕 / 打印一致；每页都印满整页格子（内容不够时余下用空白格填满）。
 // 看拼音写词排成「括号格」：一个词（空格分词的一组）共用一对括号 ——
 // 括号里可以有 1 个位、2 个位、3 个位或 4 个位（一个拼音一个位），组内拼音与拼音之间不隔开；
 // 每个位上方直接印带声调的拼音（不用四线格），正下方可单独打字、字自动对齐在拼音正下方；每页印满整页括号格。
-import { BOOKLET_PAGE, BOOKLET_USABLE, buildBooklet } from './booklet.js'
+import { BOOKLET_PAGE, BOOKLET_FOOT, buildBooklet } from './booklet.js'
+import { templates } from './templates.js'
 import { HANZI_PINYIN, HANZI_STROKE_COUNT } from './hanzi-pinyin.js'
 import { parsePinyinContent, groupPinyinWords } from './pinyin-input.js'
 
-export const HANZI_CELL = 12 // mm 田字格边长
+// 格子参数直接取模板库「田字格本 / 拼音田字格本」：模板库改格子尺寸时这里自动跟随
+const HANZI_TEMPLATE = templates.find((t) => t.id === 'tianzi-book')
+const HANZI_PINYIN_TEMPLATE = templates.find((t) => t.id === 'pinyin-book')
+
+export const HANZI_CELL = HANZI_TEMPLATE.layout.cell // mm 田字格边长（同模板库田字格本 14 mm）
 export const HANZI_LINE = 0.3 // mm 格子边线线宽（CSS 与布局核算共用；顶线用伪元素叠画，不占行高）
-export const HANZI_PINYIN_H = 6 // mm 拼音四线格高度
-export const HANZI_GUIDE_CELL = 12 // mm「汉字描红（带笔顺）」笔顺示范格：与田字格同宽同列，保证示范行与描红行严格对齐
+export const HANZI_PINYIN_H = HANZI_PINYIN_TEMPLATE.layout.pinyinH // mm 拼音四线格高度（同模板库拼音田字格本 8 mm）
+export const HANZI_GUIDE_CELL = HANZI_CELL // mm「汉字描红（带笔顺）」笔顺示范格：与田字格同宽同列，保证示范行与描红行严格对齐
 export const HANZI_LABEL_H = 5 // mm 字块题头行（序号 · 字 · 拼音 · 画数）
 export const HANZI_BLOCK_GAP = 3 // mm 字块之间的间距
+
+// 小册子页边距沿用模板库「田字格本 / 拼音田字格本」的小册子专属页边距：
+// 可用区 113 × 155 mm 正好放下 8 × 11 个 14 mm 田字格 / 8 × 7 个 22 mm 拼音田字格（与模板库小册子格阵一致）
+export const HANZI_BOOKLET_MARGIN = HANZI_TEMPLATE.bookletMargin
+export const HANZI_BOOKLET_USABLE = {
+  w: BOOKLET_PAGE.w - HANZI_BOOKLET_MARGIN.x * 2,
+  h: BOOKLET_PAGE.h - HANZI_BOOKLET_MARGIN.top - HANZI_BOOKLET_MARGIN.bottom - BOOKLET_FOOT,
+}
 
 export const HANZI_DEFAULT_CONTENT = '天地人你我他一二三四五上下口耳目手足日月水火'
 
@@ -83,15 +97,16 @@ export const hanziFormatValues = hanziFormats.map((f) => f.value)
 // 两种版式的可用区（毫米）：
 //   A4：210 × 297 mm，页边距 12 mm（与 @page 一致），内容 186 × 273；
 //       页眉（标题 + 说明 + 姓名/班级/日期栏）固定 20 mm，正文区 250 mm。
-//   32 开小册子：122 × 175 mm，页边距 9 / 9 / 8 mm，页脚 6 mm（同 booklet.js），正文区 104 × 150 mm，不设页眉。
+//   32 开小册子：122 × 175 mm，页边距沿用模板库田字格本的 bookletMargin（左右 4.5 / 上 6.5 / 下 7.5 mm），
+//       页脚 6 mm，正文区 113 × 155 mm，不设页眉。
 const FORMAT_GEOM = {
   a4: { width: 210, height: 297, pad: 12, contentW: 186, headH: 20, bodyH: 250 },
   booklet: {
     width: BOOKLET_PAGE.w,
     height: BOOKLET_PAGE.h,
-    contentW: BOOKLET_USABLE.w,
+    contentW: HANZI_BOOKLET_USABLE.w,
     headH: 0,
-    bodyH: BOOKLET_USABLE.h,
+    bodyH: HANZI_BOOKLET_USABLE.h,
   },
 }
 
@@ -122,7 +137,7 @@ export function hanziStrokeCount(ch) {
 //   A4：位宽 13 mm、位距 1.2 mm、括号内边距 2 mm、组距 4.5 mm，拼音区 8 mm + 书写区 10 mm + 行距 13 mm = 行高 31 mm
 //       （版心排 8 行，每行最多 12 位；空白行按 4 + 4 + 4 位三组铺满）；
 //   32 开：位宽 12.5 mm、位距 1 mm、括号内边距 1.6 mm、组距 3.2 mm，拼音区 7 mm + 书写区 9 mm + 行距 9 mm = 行高 25 mm
-//       （版心排 6 行，每行最多 7 位；空白行按 4 + 3 位两组铺满）。
+//       （版心排 6 行，每行最多 8 位；空白行按 4 + 4 位两组铺满）。
 const PINYIN_WORD_GEOM = {
   a4: { slotW: 13, slotGap: 1.2, padX: 2, wordGap: 4.5, pinyinH: 8, bracketH: 10, rowGap: 13, pinyinSize: 10, charSize: 15 },
   booklet: { slotW: 12.5, slotGap: 1, padX: 1.6, wordGap: 3.2, pinyinH: 7, bracketH: 9, rowGap: 9, pinyinSize: 9, charSize: 13 },
@@ -139,7 +154,7 @@ export function hanziLayout(format, type) {
   const pinyin = type === 'miaohong-pinyin' || type === 'pinyin-write'
   const rowH = pinyin ? HANZI_PINYIN_H + HANZI_CELL : HANZI_CELL
   const rows = Math.max(1, Math.floor(g.bodyH / rowH))
-  // 笔顺示范格与田字格同宽（12 mm）、同列数：示范行与下方整字描红行左右严格对齐，不再出现大小不一 / 错位
+  // 笔顺示范格与田字格同宽（14 mm）、同列数：示范行与下方整字描红行左右严格对齐，不再出现大小不一 / 错位
   const guideCols = cols
   const common = {
     format,
@@ -152,7 +167,7 @@ export function hanziLayout(format, type) {
     gridW: cols * HANZI_CELL,
     guideW: guideCols * HANZI_GUIDE_CELL,
     // 字块宽度 = 格子行宽 + 0.3 mm 左边框，行在块内左对齐贴合、不出现亚像素抖动。
-    // 示范行与描红行同宽（均 cols × 12 mm），故不再需要取两种行宽的最大值。
+    // 示范行与描红行同宽（均 cols × HANZI_CELL），故不再需要取两种行宽的最大值。
     blockW: cols * HANZI_CELL + HANZI_LINE,
   }
   if (type === 'pinyin-word') {
@@ -197,19 +212,27 @@ export function pinyinWordWidth(syllables, layout) {
 }
 
 // 空白行的空白括号分配：每行最大位数尽量均分成若干组（每组最多 4 位，对应「一个括号 1–4 个位」），
-// 组内位数相同或相差 1，组宽之和不得超过版心；放不下就减少组数，最后兜底为一组。
+// 组内位数相同或相差 1，组宽之和（含组间 slotGap，与 .pw-row--blank 的 gap 一致）不得超过版心；
+// 放不下就减少组数；整行仍放不下时再从少一位起试（小册子 8 位 → 4+4 含组距 113.4 mm 超出 113 mm 版心，退为 4+3）。
 export function blankGroupPlan(layout) {
   if (!layout || !layout.maxSlotsPerRow || !layout.slotW || !layout.contentW) return []
   const n = Math.max(1, Math.floor(layout.maxSlotsPerRow))
-  const maxGroups = Math.max(1, Math.ceil(n / 4))
-  const per = (c) => c * layout.slotW + Math.max(0, c - 1) * (layout.slotGap || 0) + 2 * (layout.padX || 0)
-  for (let g = maxGroups; g >= 1; g -= 1) {
-    const base = Math.floor(n / g)
-    const rem = n % g
-    const groups = Array.from({ length: g }, (_, i) => base + (i < rem ? 1 : 0))
-    if (groups.reduce((a, c) => a + per(c), 0) <= layout.contentW + 1e-9) return groups
+  const gap = Math.max(0, layout.slotGap || 0)
+  const per = (c) => c * layout.slotW + Math.max(0, c - 1) * gap + 2 * (layout.padX || 0)
+  const width = (groups) => groups.reduce((a, c) => a + per(c), 0) + Math.max(0, groups.length - 1) * gap
+  const plan = (total, g) => {
+    const base = Math.floor(total / g)
+    const rem = total % g
+    return Array.from({ length: g }, (_, i) => base + (i < rem ? 1 : 0))
   }
-  return [n]
+  for (let total = n; total >= 1; total -= 1) {
+    const maxGroups = Math.max(1, Math.ceil(total / 4))
+    for (let g = maxGroups; g >= 1; g -= 1) {
+      const groups = plan(total, g)
+      if (groups[0] <= 4 && width(groups) <= layout.contentW + 1e-9) return groups
+    }
+  }
+  return [1]
 }
 
 // 按词流式排行：相邻括号组之间留 wordGap；放不下就换行，整词换行不拆开；
@@ -253,7 +276,7 @@ export function isBlockType(type) {
   return type === 'bishun' || type === 'miaohong-bishun'
 }
 
-// 字块的笔顺分解占几行（bishun 按 12 mm 格、miaohong-bishun 按 10 mm 示范格）
+// 字块的笔顺分解占几行（bishun 按 14 mm 田字格、miaohong-bishun 按 14 mm 示范格）
 export function blockLines(type, steps, layout) {
   const per = type === 'bishun' ? layout.cols : layout.guideCols
   return Math.max(1, Math.ceil(steps / per))
@@ -279,7 +302,7 @@ export function stepLinesOf(steps, per) {
 }
 
 // 把一行笔顺格按每行格数补足到整行：补入 0 表示空白格（不印笔画、不带序号），
-// 让按笔顺描红（12 mm 田字格行）与描红带笔顺的示范行（10 mm 小格行）都铺满版心，右侧不留空白
+// 让按笔顺描红（14 mm 田字格行）与描红带笔顺的示范行（14 mm 格行）都铺满版心，右侧不留空白
 export function padStepLine(line, per) {
   const out = Array.isArray(line) ? line.slice() : []
   const n = Math.max(0, Math.floor(Number(per) || 0))
@@ -488,7 +511,7 @@ export function hanziCardBody(doc) {
         : `32 开小册子每行至多 ${L.maxSlotsPerRow} 位、每页 ${L.rows} 行（${unit}），共 ${doc.wordCount} 个词（${doc.syllableCount} 个拼音）、练习 ${doc.practice} 页；不足整页以空白括号补齐。`
     return `${meta.desc}${capacity}`
   }
-  const unit = L.pinyin ? `6 mm 拼音格 + 12 mm 田字格` : '12 mm 田字格'
+  const unit = L.pinyin ? `${HANZI_PINYIN_H} mm 拼音格 + ${HANZI_CELL} mm 田字格` : `${HANZI_CELL} mm 田字格`
   const capacity =
     doc.format === 'a4'
       ? `A4 每行 ${L.cols} 格、每页 ${L.rows} 行（${unit}），共 ${doc.chars.length} 字、${doc.practice} 页；不足整页以空白格补齐。`

@@ -3078,10 +3078,10 @@ details.fold > .fold__body {
 .hz-sheet__foot > .foot-center { grid-column: 2; }
 .hz-sheet__foot > .foot-end { grid-column: 3; }
 
-/* 行式版面（字帖 / 拼音田字格）：整行居中，行内每格 12 mm */
+/* 行式版面（字帖 / 拼音田字格）：整行居中，行内每格 14 mm（同模板库田字格本） */
 .hz-rows { width: max-content; margin: 0 auto; }
-/* 顶线用伪元素叠画而不占高度：行高始终是整格高（12 mm / 10 mm / 18 mm），与数据层 rowH 一致。
-   若用 border-top，每行实际多 0.3 mm，一页十几二十行累计多出 3–6 mm 会把最后几行挤出正文区，
+/* 顶线用伪元素叠画而不占高度：行高始终是整格高（14 mm 田字格 / 22 mm 拼音田字格），与数据层 rowH 一致。
+   若用 border-top，每行实际多 0.3 mm，一页十几行累计多出数毫米会把最后几行挤出正文区，
    被 .hz-body 的 overflow: hidden 裁掉底边线。 */
 .hz-row {
   position: relative;
@@ -3100,12 +3100,12 @@ details.fold > .fold__body {
   border-top: 0.3mm solid var(--hz-line);
   pointer-events: none;
 }
-.hz-unit { flex: none; width: 12mm; display: flex; flex-direction: column; }
-/* 笔顺示范格与田字格同宽（12 mm），示范行与描红行严格对齐 */
-.hz-unit--small { width: 12mm; }
+.hz-unit { flex: none; width: var(--cell, 14mm); display: flex; flex-direction: column; }
+/* 笔顺示范格与田字格同宽（14 mm，--cell 由 HanziPage 写入），示范行与描红行严格对齐 */
+.hz-unit--small { width: var(--cell, 14mm); }
 
-/* 拼音四线格（6 mm 高，四条线在 0 / 33% / 66% / 100%） */
-.hz-py { position: relative; width: 100%; height: 6mm; }
+/* 拼音四线格（8 mm 高，同模板库拼音田字格本；四条线在 0 / 33% / 66% / 100%） */
+.hz-py { position: relative; width: 100%; height: var(--hz-py-h, 8mm); }
 .hz-py > i { position: absolute; left: 0; right: 0; border-top: 0.2mm solid var(--hz-line); }
 .hz-py > i:nth-child(1) { top: 0; }
 .hz-py > i:nth-child(2) { top: 33.33%; }
@@ -3127,9 +3127,9 @@ details.fold > .fold__body {
 /* 田字格：边框实线 + 十字虚线（::before 竖中线、::after 横中线），字形压在虚线上方 */
 .hz-cell {
   position: relative;
-  width: var(--cell, 12mm);
-  height: var(--cell, 12mm);
-  font-size: var(--cell, 12mm);
+  width: var(--cell, 14mm);
+  height: var(--cell, 14mm);
+  font-size: var(--cell, 14mm);
   border-right: 0.3mm solid var(--hz-line);
   border-bottom: 0.3mm solid var(--hz-line);
 }

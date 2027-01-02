@@ -15,6 +15,7 @@ import { vDragScroll } from '../composables/dragScroll.js'
 import { usePrintRecords } from '../composables/usePrintRecords.js'
 import { HANZI_PINYIN } from '../data/hanzi-pinyin.js'
 import {
+  HANZI_CELL,
   hanziTypes,
   hanziTypeValues,
   getHanziType,
@@ -367,7 +368,7 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
         <span class="eyebrow">CHINESE · 汉字书写</span>
         <h1>语文专项练习</h1>
         <p class="lead">
-          汉字书写专项练习：汉字字帖、按笔顺描红、汉字描红（带笔顺 / 带拼音）、看拼音写字与看拼音写词六种题型，支持自定义练习内容，按 12 mm 田字格排版。可打印为 A4 练习纸，或自动拼版的 32 开小册子；各题型的书写规则与示例见设置卡内说明。
+          汉字书写专项练习：汉字字帖、按笔顺描红、汉字描红（带笔顺 / 带拼音）、看拼音写字与看拼音写词六种题型，支持自定义练习内容，按模板库田字格参数（{{ HANZI_CELL }} mm 田字格）排版。可打印为 A4 练习纸，或自动拼版的 32 开小册子；各题型的书写规则与示例见设置卡内说明。
         </p>
       </div>
     </section>

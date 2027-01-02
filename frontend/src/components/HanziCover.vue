@@ -2,10 +2,11 @@
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
 import PrintTitle from './PrintTitle.vue'
-import { BOOKLET_PAGE, BOOKLET_MARGIN } from '../data/booklet.js'
+import { BOOKLET_PAGE } from '../data/booklet.js'
+import { HANZI_BOOKLET_MARGIN } from '../data/hanzi-practice.js'
 
-// 小册子封面：122 × 175 mm。沿用模板库封面的版式（.booklet-cover），
-// 内容换成汉字书写练习的标题、练习内容摘要与说明。
+// 小册子封面：122 × 175 mm，页边距与小册子练习页相同（沿用模板库田字格本的小册子专属页边距）。
+// 沿用模板库封面的版式（.booklet-cover），内容换成汉字书写练习的标题、练习内容摘要与说明。
 const props = defineProps({
   eyebrow: { type: String, default: '' },
   title: { type: String, default: '' },
@@ -17,7 +18,7 @@ const props = defineProps({
 const pageStyle = computed(() => ({
   width: `${BOOKLET_PAGE.w}mm`,
   height: `${BOOKLET_PAGE.h}mm`,
-  padding: `${BOOKLET_MARGIN.top}mm ${BOOKLET_MARGIN.x}mm ${BOOKLET_MARGIN.bottom}mm`,
+  padding: `${HANZI_BOOKLET_MARGIN.top}mm ${HANZI_BOOKLET_MARGIN.x}mm ${HANZI_BOOKLET_MARGIN.bottom}mm`,
 }))
 </script>
 
