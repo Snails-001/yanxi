@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
 import PrintTitle from './PrintTitle.vue'
+import { paletteVars } from '../data/paperColors.js'
 import { BOOKLET_PAGE, BOOKLET_MARGIN } from '../data/booklet.js'
 
 // 小册子封面：122 × 175 mm。封面是唯一带标题与信息栏的一页，
@@ -12,9 +13,11 @@ const props = defineProps({
   capacity: { type: String, default: '' },
   total: { type: Number, default: 0 },
   practice: { type: Number, default: 0 },
+  palette: { type: Object, default: null },
 })
 
 const pageStyle = computed(() => ({
+  ...(props.palette ? paletteVars(props.palette) : {}),
   width: `${BOOKLET_PAGE.w}mm`,
   height: `${BOOKLET_PAGE.h}mm`,
   padding: `${BOOKLET_MARGIN.top}mm ${BOOKLET_MARGIN.x}mm ${BOOKLET_MARGIN.bottom}mm`,

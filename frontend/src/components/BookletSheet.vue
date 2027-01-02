@@ -15,6 +15,7 @@ const props = defineProps({
   side: { type: String, required: true },
   capacity: { type: String, default: '' },
   rotate: { type: Boolean, default: false },
+  palette: { type: Object, default: null },
 })
 
 const slots = computed(() => (props.side === 'front' ? props.sheet.front : props.sheet.back))
@@ -58,6 +59,7 @@ const sideLabel = computed(() => (props.side === 'front' ? '正面' : '反面'))
             :capacity="capacity"
             :total="booklet.total"
             :practice="booklet.practice"
+            :palette="palette"
           />
           <PaperSheet
             v-else
@@ -66,6 +68,7 @@ const sideLabel = computed(() => (props.side === 'front' ? '正面' : '反面'))
             variant="booklet"
             :layout="layout"
             :total="booklet.total"
+            :palette="palette"
           />
         </div>
       </div>

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import PrintFoot from './PrintFoot.vue'
 import PrintTitle from './PrintTitle.vue'
+import { paletteVars } from '../data/paperColors.js'
 import {
   BOOKLET_PAGE,
   BOOKLET_MARGIN,
@@ -20,6 +21,8 @@ const props = defineProps({
   variant: { type: String, default: 'a4' },
   layout: { type: Object, default: null },
   total: { type: Number, default: 0 },
+  // 配色：{ theme, line, bg } 色卡 id；不传则用默认配色（墨黑 / 标准灰 / 纯白）
+  palette: { type: Object, default: null },
 })
 
 const isBooklet = computed(() => props.variant === 'booklet')
@@ -30,14 +33,17 @@ const L = computed(() => props.layout || props.template.layout)
 const isLandscape = computed(() => !isBooklet.value && props.template.orientation === '横向')
 
 const paperStyle = computed(() => {
+  const vars = props.palette ? paletteVars(props.palette) : {}
   if (isBooklet.value) {
     return {
+      ...vars,
       width: `${BOOKLET_PAGE.w}mm`,
       height: `${BOOKLET_PAGE.h}mm`,
       padding: `${BOOKLET_MARGIN.top}mm ${BOOKLET_MARGIN.x}mm ${BOOKLET_MARGIN.bottom}mm`,
     }
   }
   return {
+    ...vars,
     width: isLandscape.value ? '297mm' : '210mm',
     minHeight: isLandscape.value ? '210mm' : '297mm',
   }
@@ -118,6 +124,26 @@ const fourlineRowStyle = computed(() => ({
 const pageText = computed(() =>
   props.total ? `第 ${props.page} 页 / 共 ${props.total} 页` : `第 ${props.page} 页`
 )
+
+// 口算练习纸：顶部自评栏的题号总数
+const oralTotal = computed(() => L.value.perRow * L.value.rows)
+
+// 空白钟面（kind: 'clock'）：与 ClockFace 同一套刻度几何，只是不画指针
+const clockPos = (deg, radius) => {
+  const rad = ((deg - 90) * Math.PI) / 180
+  return { x: 50 + radius * Math.cos(rad), y: 50 + radius * Math.sin(rad) }
+}
+const clockTicks = Array.from({ length: 60 }, (_, i) => {
+  const major = i % 5 === 0
+  const p1 = clockPos(i * 6, major ? 42 : 44.5)
+  const p2 = clockPos(i * 6, 47)
+  return { i, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, major }
+})
+const clockNums = Array.from({ length: 12 }, (_, i) => {
+  const n = i + 1
+  const p = clockPos(n * 30, 34.5)
+  return { n, x: p.x, y: p.y }
+})
 </script>
 
 <template>
@@ -126,8 +152,8 @@ const pageText = computed(() =>
     :class="{ 'paper--landscape': isLandscape, 'paper--booklet': isBooklet }"
     :style="paperStyle"
   >
-    <!-- A4 版式保留页眉信息栏；小册子练习页不设页眉 -->
-    <div v-if="!isBooklet" class="paper__head">
+    <!-- A4 版式保留页眉信息栏；小册子练习页与奖状不设页眉 -->
+    <div v-if="!isBooklet && L.kind !== 'cert'" class="paper__head">
       <span class="paper__title"><PrintTitle :text="template.name" /></span>
       <span class="paper__fields">
         <span>姓名<i></i></span>
@@ -166,6 +192,43 @@ const pageText = computed(() =>
         </div>
       </div>
 
+      <!-- 生字组词本：田字格 + 组词横线 -->
+      <div v-else-if="L.kind === 'zici'" class="p-zici">
+        <div v-for="r in L.rows" :key="r" class="p-zici__row" :style="{ height: `${L.rowH}mm` }">
+          <div
+            class="p-grid p-zici__cells"
+            :style="{ gridTemplateColumns: `repeat(${L.cells}, ${L.cell}mm)`, gridAutoRows: `${L.cell}mm` }"
+          >
+            <span v-for="c in L.cells" :key="c" class="p-cell p-cell--tianzi"></span>
+          </div>
+          <div class="p-zici__side">
+            <span v-for="ln in L.lines" :key="ln" class="p-zici__line"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 读书记录卡：信息栏 + 分段摘抄 -->
+      <div v-else-if="L.kind === 'reading'" class="p-reading">
+        <div class="p-reading__meta">
+          <span>书名<i></i></span>
+          <span>作者<i></i></span>
+          <span>日期<i></i></span>
+        </div>
+        <section v-for="b in L.blocks" :key="b.label" class="p-reading__block">
+          <h4 class="p-reading__label">{{ b.label }}</h4>
+          <div
+            v-for="r in b.rows"
+            :key="r"
+            class="p-reading__line"
+            :style="{ height: `${L.lineH}mm` }"
+          ></div>
+        </section>
+        <div class="p-reading__foot">
+          <span>推荐指数：☆☆☆☆☆</span>
+          <span>家长签字：<i></i></span>
+        </div>
+      </div>
+
       <!-- 横线本 -->
       <div v-else-if="L.kind === 'ruled'" class="p-ruled">
         <div
@@ -188,6 +251,16 @@ const pageText = computed(() =>
         </div>
       </div>
 
+      <!-- 单词抄写本：四线三格 + 右侧中文横线 -->
+      <div v-else-if="L.kind === 'wordcopy'" class="p-wordcopy">
+        <div v-for="r in lineRows" :key="r" class="p-wordcopy__row" :style="{ height: `${L.lineH}mm` }">
+          <div class="p-fourline p-wordcopy__fourline" :style="fourlineRowStyle">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <div class="p-wordcopy__cn" :style="{ width: `${L.sideW}mm` }"></div>
+        </div>
+      </div>
+
       <!-- 竖式计算格 -->
       <div v-else-if="L.kind === 'vertical'" class="p-blocks" :style="blockGridStyle">
         <div v-for="n in blockNumbers" :key="n" class="p-vblock">
@@ -207,13 +280,19 @@ const pageText = computed(() =>
         </div>
       </div>
 
-      <!-- 口算答题位 -->
-      <div v-else-if="L.kind === 'oral'" class="p-blocks" :style="blockGridStyle">
-        <div v-for="n in blockNumbers" :key="n" class="p-oral">
-          <span class="p-oral__no">{{ n }}.</span>
-          <span class="p-oral__line"></span>
+      <!-- 口算答题位（顶部带用时与正确率自评栏） -->
+      <template v-else-if="L.kind === 'oral'">
+        <div class="p-oral__meta">
+          <span>用时<i></i>分<i></i>秒</span>
+          <span>正确率<i></i>/ {{ oralTotal }}</span>
         </div>
-      </div>
+        <div class="p-blocks" :style="blockGridStyle">
+          <div v-for="n in blockNumbers" :key="n" class="p-oral">
+            <span class="p-oral__no">{{ n }}.</span>
+            <span class="p-oral__line"></span>
+          </div>
+        </div>
+      </template>
 
       <!-- 表格类 -->
       <table v-else-if="L.kind === 'table'" class="p-table">
@@ -231,6 +310,46 @@ const pageText = computed(() =>
           </tr>
         </tbody>
       </table>
+
+      <!-- 钟表认读练习纸：空白钟面 + 读时间填空 -->
+      <div v-else-if="L.kind === 'clock'" class="p-blocks" :style="blockGridStyle">
+        <div v-for="n in blockNumbers" :key="n" class="p-clock">
+          <svg
+            class="p-clock__face"
+            viewBox="0 0 100 100"
+            :style="{ width: `${L.dial}mm`, height: `${L.dial}mm` }"
+          >
+            <circle cx="50" cy="50" r="47" />
+            <line
+              v-for="t in clockTicks"
+              :key="t.i"
+              :x1="t.x1"
+              :y1="t.y1"
+              :x2="t.x2"
+              :y2="t.y2"
+              :class="t.major ? 'p-clock__tick p-clock__tick--major' : 'p-clock__tick'"
+            />
+            <text v-for="nn in clockNums" :key="nn.n" :x="nn.x" :y="nn.y">{{ nn.n }}</text>
+            <circle cx="50" cy="50" r="2" class="p-clock__pin" />
+          </svg>
+          <div class="p-clock__ans"><i></i>时<i></i>分</div>
+        </div>
+      </div>
+
+      <!-- 奖状：横向，标题 / 正文 / 落款 -->
+      <div v-else-if="L.kind === 'cert'" class="p-cert">
+        <div class="p-cert__frame">
+          <div class="p-cert__title">奖 状</div>
+          <div class="p-cert__name"><i></i>同学：</div>
+          <p class="p-cert__text">在本学期的学习与成长中表现优异，被评为</p>
+          <div class="p-cert__honor"><i></i></div>
+          <p class="p-cert__text">特发此状，以资鼓励。</p>
+          <div class="p-cert__sign">
+            <div class="p-cert__sign-line"><i></i></div>
+            <div class="p-cert__date"><i></i>年<i></i>月<i></i>日</div>
+          </div>
+        </div>
+      </div>
 
       <!-- 应用题解题纸 -->
       <div v-else-if="L.kind === 'problem'" class="p-problem">

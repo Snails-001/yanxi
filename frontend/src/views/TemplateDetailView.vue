@@ -7,6 +7,15 @@ import { vDragScroll } from '../composables/dragScroll.js'
 import { usePrintRecords } from '../composables/usePrintRecords.js'
 import { templates } from '../data/index.js'
 import {
+  paperThemes,
+  paperLines,
+  paperBackgrounds,
+  defaultPalette,
+  resolvePalette,
+  paletteSummary,
+  isPlainPalette,
+} from '../data/paperColors.js'
+import {
   PRACTICE_OPTIONS,
   bookletSupported,
   bookletLayout,
@@ -23,14 +32,20 @@ const { addRecord, savedNotice } = usePrintRecords()
 const template = computed(() => templates.find((t) => t.id === route.params.id) || null)
 
 // ---- 打印版式 ----
-// 支持链接直达：/templates/tianzi-book?format=booklet&pages=20
+// 支持链接直达：/templates/tianzi-book?format=booklet&pages=20&theme=cinnabar&line=green&bg=cream
+// 配色参数 theme / line / bg 为色卡 id（见 data/paperColors.js），非法值自动回退默认色卡
+function readPalette(q) {
+  const r = resolvePalette({ theme: q.theme, line: q.line, bg: q.bg })
+  return { theme: r.theme.id, line: r.line.id, bg: r.bg.id }
+}
+
 function readQuery() {
   const q = route.query
   const f = q.format === 'booklet' ? 'booklet' : 'a4'
   const n = Number(q.pages)
   const p = PRACTICE_OPTIONS.includes(n) ? n : 16
   const s = q.sides === 'single' ? 'single' : 'double'
-  return { f, p, r: q.rotate === '1', c: q.cover !== '0', s }
+  return { f, p, r: q.rotate === '1', c: q.cover !== '0', s, palette: readPalette(q) }
 }
 
 const initial = readQuery()
@@ -40,6 +55,27 @@ const rotateBack = ref(initial.r)
 const withCover = ref(initial.c)
 // 打印面：double 一次印完正反面（打印机自动双面）；single 只印正面，反面需手动翻面再印
 const sides = ref(initial.s)
+
+// 纸张配色：主题色 / 线条颜色 / 背景色三组色卡，各自独立选择
+const themeId = ref(initial.palette.theme)
+const lineId = ref(initial.palette.line)
+const bgId = ref(initial.palette.bg)
+const paperPalette = computed(() => ({ theme: themeId.value, line: lineId.value, bg: bgId.value }))
+const resolvedPalette = computed(() => resolvePalette(paperPalette.value))
+const plainPalette = computed(() => isPlainPalette(paperPalette.value))
+const paletteText = computed(() => paletteSummary(paperPalette.value))
+
+function resetPalette() {
+  themeId.value = defaultPalette.theme
+  lineId.value = defaultPalette.line
+  bgId.value = defaultPalette.bg
+}
+
+const paletteTip = computed(() =>
+  plainPalette.value
+    ? ''
+    : `当前配色：${paletteText.value}；打印时已强制保留底色与彩色线条，若结果没有底色请在打印设置中勾选「背景图形」`
+)
 
 const canBooklet = computed(() => bookletSupported(template.value))
 
@@ -55,9 +91,9 @@ watch(
 )
 onUnmounted(() => document.documentElement.classList.remove('print-imposition-doc'))
 
-// 换一份用纸时按新链接的参数重置，避免沿用上一份的选择
+// 换一份用纸、或从历史记录跳回同款不同参数时，按新链接的参数重置，避免沿用上一份的选择
 watch(
-  () => route.params.id,
+  () => route.fullPath,
   () => {
     const q = readQuery()
     format.value = q.f
@@ -65,6 +101,9 @@ watch(
     rotateBack.value = q.r
     withCover.value = q.c
     sides.value = q.s
+    themeId.value = q.palette.theme
+    lineId.value = q.palette.line
+    bgId.value = q.palette.bg
   }
 )
 
@@ -117,10 +156,11 @@ const related = computed(() => {
 })
 
 const printTips = computed(() => {
+  const paletteExtra = paletteTip.value ? [paletteTip.value] : []
   if (mode.value === 'a4') {
     const tips = [...(template.value?.printTips || [])]
     if (template.value?.orientation === '横向') tips.push('纸张方向选择「横向」')
-    return tips
+    return [...tips, ...paletteExtra]
   }
   if (sides.value === 'single') {
     return [
@@ -129,6 +169,7 @@ const printTips = computed(() => {
       `共 ${booklet.value.sheetCount} 张 A4，正面 ${booklet.value.sheetCount} 面、反面 ${booklet.value.sheetCount} 面，分两批印`,
       '翻面后若背面上下颠倒，勾选「背面旋转 180°」重印反面',
       '印完按顺序叠放，整体沿中线对折，中缝用订书机或针线固定',
+      ...paletteExtra,
     ]
   }
   return [
@@ -136,6 +177,7 @@ const printTips = computed(() => {
     '双面打印选「短边翻转」（沿竖直边翻面），对折后页序才正确；若背面上下颠倒，勾选下方「背面旋转 180°」',
     `共 ${booklet.value.sheetCount} 张 A4，正反面各印 ${booklet.value.sheetCount} 面`,
     '印完按顺序叠放，整体沿中线对折，中缝用订书机或针线固定',
+    ...paletteExtra,
   ]
 })
 
@@ -173,6 +215,20 @@ function recordCurrent(batch = printBatch.value) {
   const t = template.value
   if (!t) return null
   const isBooklet = mode.value === 'booklet'
+  const plain = plainPalette.value
+  const query = {
+    format: mode.value,
+    pages: String(practicePages.value),
+    cover: withCover.value ? '1' : '0',
+    sides: sides.value,
+    rotate: rotateBack.value ? '1' : '0',
+  }
+  // 默认配色不写参数，保持旧记录（无配色参数）仍能命中去重；非默认配色随记录保存，复打时还原
+  if (!plain) {
+    query.theme = themeId.value
+    query.line = lineId.value
+    query.bg = bgId.value
+  }
   return addRecord({
     subjectKey: t.subject === 'all' ? 'templates' : t.subject,
     source: 'template',
@@ -183,16 +239,10 @@ function recordCurrent(batch = printBatch.value) {
             sides.value === 'single' ? '单面' : '双面'
           }${rotateBack.value ? '、背面旋转 180°' : ''}（${booklet.value.sheetCount} 张 A4）`
         : '标准练习纸'
-    }`,
+    }${plain ? '' : ` · 配色：${paletteText.value}`}`,
     route: {
       path: `/templates/${t.id}`,
-      query: {
-        format: mode.value,
-        pages: String(practicePages.value),
-        cover: withCover.value ? '1' : '0',
-        sides: sides.value,
-        rotate: rotateBack.value ? '1' : '0',
-      },
+      query,
     },
     printScope: isBooklet ? batchText[batch] || '' : '打印这张纸',
     answerGroups: [
@@ -202,6 +252,7 @@ function recordCurrent(batch = printBatch.value) {
           `格距规格：${t.cellSpec}`,
           `容量：${t.capacity}`,
           `包含：${t.includes.join('、')}`,
+          ...(plain ? [] : [`配色：${paletteText.value}`]),
           `打印要点：${printTips.value.join('；')}`,
         ],
       },
@@ -401,6 +452,104 @@ function printPaper(batch = 'all') {
         </div>
       </section>
 
+      <!-- 纸张配色 -->
+      <section class="section no-print">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>纸张配色</h2>
+            <span class="more muted small">主题色、线条颜色、背景色互相独立</span>
+          </div>
+
+          <div class="palette-panel">
+            <div class="palette-row">
+              <span class="palette-row__label">主题色</span>
+              <div class="swatches" role="group" aria-label="主题色">
+                <button
+                  v-for="c in paperThemes"
+                  :key="c.id"
+                  type="button"
+                  class="swatch"
+                  :class="{ 'is-active': themeId === c.id }"
+                  :aria-pressed="themeId === c.id"
+                  @click="themeId = c.id"
+                >
+                  <span class="swatch__chip" :style="{ background: c.value }"></span>
+                  <span>{{ c.name }}</span>
+                </button>
+              </div>
+              <span class="field__hint">
+                用于标题、表头文字、读书记录卡与应用题标签、奖状与小册子封面的强调元素。
+              </span>
+            </div>
+
+            <div class="palette-row">
+              <span class="palette-row__label">线条颜色</span>
+              <div class="swatches" role="group" aria-label="线条颜色">
+                <button
+                  v-for="c in paperLines"
+                  :key="c.id"
+                  type="button"
+                  class="swatch"
+                  :class="{ 'is-active': lineId === c.id }"
+                  :aria-pressed="lineId === c.id"
+                  @click="lineId = c.id"
+                >
+                  <span
+                    class="swatch__chip swatch__chip--line"
+                    :style="{
+                      background: `repeating-linear-gradient(to bottom, #ffffff 0 3px, ${c.line} 3px 4px)`,
+                    }"
+                  ></span>
+                  <span>{{ c.name }}</span>
+                </button>
+              </div>
+              <span class="field__hint">
+                用于所有格线、横线、表格边框与钟面刻度；虚线定位线自动使用同色系浅一档。
+              </span>
+            </div>
+
+            <div class="palette-row">
+              <span class="palette-row__label">背景色</span>
+              <div class="swatches" role="group" aria-label="纸张背景色">
+                <button
+                  v-for="c in paperBackgrounds"
+                  :key="c.id"
+                  type="button"
+                  class="swatch"
+                  :class="{ 'is-active': bgId === c.id }"
+                  :aria-pressed="bgId === c.id"
+                  @click="bgId = c.id"
+                >
+                  <span
+                    class="swatch__chip swatch__chip--square"
+                    :style="{ background: c.value }"
+                  ></span>
+                  <span>{{ c.name }}</span>
+                </button>
+              </div>
+              <span class="field__hint">
+                与主题色单独选择，提供粉彩纸色；打印时保留底色，选浅色纸色还能少用墨。
+              </span>
+            </div>
+
+            <div class="palette-foot">
+              <button
+                type="button"
+                class="btn btn--quiet"
+                :disabled="plainPalette"
+                @click="resetPalette"
+              >
+                恢复默认配色
+              </button>
+              <span class="field__hint">
+                当前：{{ resolvedPalette.theme.name }} / {{ resolvedPalette.line.name }} /
+                {{ resolvedPalette.bg.name }}。配色会随历史记录保存，下次可从历史记录直接复打成同款。
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 纸张规格 -->
       <section class="section no-print">
         <div class="wrap">
@@ -465,7 +614,7 @@ function printPaper(batch = 'all') {
 
           <!-- A4 单页 -->
           <div v-if="mode === 'a4'" class="paper-scroll">
-            <PaperSheet :template="template" :page="1" />
+            <PaperSheet :template="template" :page="1" :palette="paperPalette" />
           </div>
 
           <!-- 小册子印张 -->
@@ -484,6 +633,7 @@ function printPaper(batch = 'all') {
               :sheet="sheet"
               side="front"
               :capacity="capacityText"
+              :palette="paperPalette"
             />
             <BookletSheet
               v-for="sheet in booklet.sheets"
@@ -495,6 +645,7 @@ function printPaper(batch = 'all') {
               side="back"
               :capacity="capacityText"
               :rotate="rotateBack"
+              :palette="paperPalette"
             />
           </div>
 

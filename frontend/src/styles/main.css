@@ -985,9 +985,12 @@ details.fold > .fold__body {
 .paper-scroll { overflow-x: auto; padding-bottom: 8px; }
 
 .paper {
+  /* 配色变量：由模板详情页的色卡写入内联样式（见 data/paperColors.js），缺省为墨黑 / 标准灰 / 纯白 */
+  --paper-theme: #1b1a17;
   --paper-line: #8f8f8f;
   --paper-line-soft: #b9b9b9;
-  background: #ffffff;
+  --paper-bg: #ffffff;
+  background: var(--paper-bg);
   border: 1px solid var(--line-strong);
   padding: 16mm;
   margin: 0 auto;
@@ -1010,6 +1013,7 @@ details.fold > .fold__body {
   font-family: var(--serif);
   font-size: 12pt;
   font-weight: 600;
+  color: var(--paper-theme);
 }
 .paper__fields {
   display: flex;
@@ -1029,7 +1033,9 @@ details.fold > .fold__body {
 
 .paper__foot {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* 左栏按内容取宽（不折行撑高页脚），中栏品牌标居中，右栏页码靠右；
+     规格文案较长时左栏才折行，给正文留出稳定的高度预算 */
+  grid-template-columns: minmax(0, max-content) auto 1fr;
   align-items: end;
   gap: 4mm;
   margin-top: 4mm;
@@ -1164,13 +1170,203 @@ details.fold > .fold__body {
   text-align: left;
   white-space: normal;
 }
-.p-table th { font-weight: 600; }
+.p-table th { font-weight: 600; color: var(--paper-theme); }
+
+/* 口算自评栏：用时 / 正确率 */
+.p-oral__meta {
+  display: flex;
+  gap: 12mm;
+  align-items: baseline;
+  font-size: 9pt;
+  margin-bottom: 2.5mm;
+}
+.p-oral__meta i {
+  display: inline-block;
+  width: 11mm;
+  border-bottom: 0.2mm solid var(--paper-line);
+  margin: 0 1.5mm;
+}
+
+/* 生字组词本：每行 田字格 ×2 + 组词横线 ×2 */
+.p-zici__row {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  margin-bottom: 2mm;
+}
+.p-zici__row:last-child { margin-bottom: 0; }
+.p-zici__cells { flex: none; }
+.p-zici__side {
+  flex: 1 1 auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 1mm 0;
+  box-sizing: border-box;
+}
+.p-zici__line { border-bottom: 0.2mm solid var(--paper-line); }
+
+/* 读书记录卡：信息栏 + 好词 / 好句 / 感受三段 */
+.p-reading__meta {
+  display: flex;
+  gap: 7mm;
+  font-size: 9pt;
+  margin-bottom: 4mm;
+}
+.p-reading__meta span {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2mm;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.p-reading__meta i {
+  flex: 1 1 auto;
+  min-width: 8mm;
+  border-bottom: 0.2mm solid var(--paper-line);
+}
+.p-reading__block { margin-bottom: 3mm; }
+.p-reading__block:last-of-type { margin-bottom: 2mm; }
+.p-reading__label {
+  margin: 0 0 1mm;
+  padding-left: 1.5mm;
+  border-left: 0.8mm solid var(--paper-theme);
+  color: var(--paper-theme);
+  font-size: 9pt;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.p-reading__line { border-bottom: 0.2mm solid var(--paper-line); }
+.p-reading__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 9pt;
+  margin-top: 2mm;
+}
+.p-reading__foot i {
+  display: inline-block;
+  width: 30mm;
+  border-bottom: 0.2mm solid var(--paper-line);
+  margin-left: 2mm;
+}
+
+/* 单词抄写本：四线三格 + 右侧中文横线 */
+.p-wordcopy__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4mm;
+}
+.p-wordcopy__fourline { flex: 1 1 auto; width: auto; }
+.p-wordcopy__cn {
+  flex: none;
+  align-self: flex-end;
+  height: 0;
+  border-bottom: 0.2mm solid var(--paper-line);
+}
+
+/* 钟表认读练习纸：空白钟面 + 读时间填空 */
+.p-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  border: 0.3mm solid var(--paper-line);
+  box-sizing: border-box;
+}
+.p-clock__face { display: block; }
+.p-clock__face circle:first-child {
+  fill: none;
+  stroke: var(--paper-line);
+  stroke-width: 1.2;
+}
+.p-clock__tick { stroke: var(--paper-line); stroke-width: 0.7; }
+.p-clock__tick--major { stroke-width: 1.4; }
+.p-clock__face text {
+  font-size: 8.5px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #000;
+  font-family: var(--sans);
+}
+.p-clock__pin { fill: var(--paper-line); }
+.p-clock__ans { font-size: 10pt; }
+.p-clock__ans i {
+  display: inline-block;
+  width: 11mm;
+  border-bottom: 0.2mm solid var(--paper-line);
+  margin: 0 1.5mm;
+}
+
+/* 奖状：横向，标题 / 正文 / 落款 */
+.p-cert { height: 166mm; }
+.p-cert__frame {
+  height: 100%;
+  box-sizing: border-box;
+  border: 0.6mm solid var(--paper-theme);
+  padding: 13mm 20mm 12mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.p-cert__title {
+  font-family: var(--serif);
+  font-size: 30pt;
+  font-weight: 700;
+  letter-spacing: 10mm;
+  padding-left: 10mm;
+  margin: 2mm 0 10mm;
+  color: var(--paper-theme);
+}
+.p-cert__name {
+  align-self: flex-start;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2mm;
+  font-size: 13pt;
+  margin-bottom: 6mm;
+}
+.p-cert__name i {
+  width: 62mm;
+  border-bottom: 0.3mm solid var(--paper-line);
+}
+.p-cert__text { font-size: 12.5pt; line-height: 2; margin: 0; }
+.p-cert__honor { width: 100%; margin: 5mm 0 7mm; }
+.p-cert__honor i {
+  display: block;
+  width: 70%;
+  margin: 0 auto;
+  border-bottom: 0.3mm solid var(--paper-line);
+}
+.p-cert__sign {
+  align-self: flex-end;
+  margin-top: auto;
+  font-size: 12pt;
+  text-align: right;
+}
+.p-cert__sign-line i {
+  display: block;
+  width: 46mm;
+  margin: 0 0 4mm auto;
+  border-bottom: 0.3mm solid var(--paper-line);
+}
+.p-cert__date { display: flex; align-items: flex-end; gap: 2mm; justify-content: flex-end; }
+.p-cert__date i {
+  display: inline-block;
+  width: 13mm;
+  border-bottom: 0.3mm solid var(--paper-line);
+}
 
 /* 应用题解题纸 */
 .p-problem__item { margin-bottom: 6mm; }
 .p-problem__label {
   font-size: 9pt;
   font-weight: 600;
+  color: var(--paper-theme);
   margin-bottom: 1mm;
 }
 .p-problem__work {
@@ -1216,16 +1412,16 @@ details.fold > .fold__body {
   gap: 2mm;
   font-size: 7pt;
 }
-/* 小册子版面常比可用区窄（格距不变、只减行列），居中比左对齐更平衡。
-   横线本、四线三格、解题纸本就占满宽度，不在此列。 */
-.paper--booklet .p-grid,
-.paper--booklet .p-blocks,
-.paper--booklet .p-table,
-.paper--booklet .p-pinyin {
+/* 网格 / 栏位 / 表格常比可用区窄（格距不变、只减行列）：水平居中比左对齐更平衡。
+   横线本、四线三格、解题纸本就占满宽度，不在此列。A4 与小册子统一。 */
+.p-grid,
+.p-blocks,
+.p-table,
+.p-pinyin {
   margin-left: auto;
   margin-right: auto;
 }
-.paper--booklet .p-pinyin { width: max-content; }
+.p-pinyin { width: max-content; }
 /* 窄列下 9pt 表头会折行（序号、订正），小册子模式降一档字号 */
 .paper--booklet .p-table th { font-size: 7.5pt; }
 .paper--booklet .p-table th,
@@ -1240,7 +1436,7 @@ details.fold > .fold__body {
 .booklet-cover__eyebrow {
   font-size: 8pt;
   letter-spacing: 0.08em;
-  color: #6f6f6f;
+  color: var(--paper-theme);
   margin-bottom: 5mm;
 }
 .booklet-cover__title {
@@ -1248,11 +1444,12 @@ details.fold > .fold__body {
   font-size: 22pt;
   font-weight: 600;
   line-height: 1.25;
+  color: var(--paper-theme);
 }
 .booklet-cover__rule {
   width: 18mm;
   margin: 5mm 0 4mm;
-  border-top: 0.6mm solid #000000;
+  border-top: 0.6mm solid var(--paper-theme);
 }
 .booklet-cover__spec {
   font-size: 8.5pt;
@@ -1406,6 +1603,78 @@ details.fold > .fold__body {
   line-height: 1.7;
 }
 .booklet-setup { margin-top: 22px; }
+
+/* 纸张配色：三组色卡（主题色 / 线条颜色 / 背景色），互相独立 */
+.palette-panel {
+  display: grid;
+  gap: 18px;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.palette-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px 18px;
+  align-items: center;
+}
+.palette-row__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.palette-row .field__hint { grid-column: 2; }
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.swatch:hover { border-color: var(--line-strong); }
+.swatch.is-active {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  font-weight: 600;
+}
+.swatch__chip {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(27, 26, 23, 0.16);
+}
+.swatch__chip--square { border-radius: 6px; }
+.swatch__chip--line {
+  border-radius: 6px;
+  background-color: #fff;
+}
+.palette-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.palette-foot .field__hint { flex: 1 1 260px; }
+.palette-foot .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .palette-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .palette-row .field__hint { grid-column: 1; }
+}
 
 .check {
   display: inline-flex;
@@ -2799,6 +3068,9 @@ details.fold > .fold__body {
     border: 0;
     padding: 0;
     margin: 0;
+    /* 纸张底色、主题色与彩色线条属于打印内容：强制保留，不被浏览器的「省墨 / 背景图形」选项去掉 */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   /* 横向纸的 min-height 由组件内联设置为 210 mm，正好等于页高会因舍入溢出到第二页 */
   .paper--landscape {

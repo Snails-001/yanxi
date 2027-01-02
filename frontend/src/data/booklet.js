@@ -77,15 +77,39 @@ export function bookletLayout(template) {
     }
 
     case 'ruled':
-    case 'fourline': {
+    case 'fourline':
+    case 'wordcopy': {
       // 间隙从 lineH 内部划出（PaperSheet 扣减高度并补 margin），每行占位仍是 lineH
       const rows = Math.max(1, Math.floor(H / L.lineH))
       return { ...base, rows, rowH: L.lineH }
     }
 
+    case 'zici': {
+      const rows = Math.max(1, Math.floor(H / L.rowH))
+      return { ...base, rows }
+    }
+
+    case 'reading': {
+      // 摘抄行按比例压缩进小册子页高：每块至少 1 行，总行数收进 (H - 30) / lineH
+      const target = Math.max(L.blocks.length, Math.floor((H - 30) / L.lineH))
+      const total = L.blocks.reduce((s, b) => s + b.rows, 0)
+      let remain = target
+      const blocks = L.blocks.map((b, i) => {
+        const left = L.blocks.length - i - 1
+        const r =
+          i === L.blocks.length - 1
+            ? Math.max(1, remain)
+            : Math.max(1, Math.min(remain - left, Math.round((b.rows / total) * target)))
+        remain -= r
+        return { ...b, rows: r }
+      })
+      return { ...base, blocks }
+    }
+
     case 'vertical':
     case 'horizontal':
-    case 'oral': {
+    case 'oral':
+    case 'clock': {
       let perRow = Math.max(1, Math.floor(W / L.blockW))
       let blockW = L.blockW
       // 栏宽不是格距：压缩不超过 15% 换取第二栏，比右侧空一半更实用。
@@ -147,6 +171,14 @@ export function bookletCapacity(layout) {
       return `每页 ${L.rows} 行`
     case 'problem':
       return `每页 ${L.rows} 题`
+    case 'zici':
+      return `每页 ${L.rows} 行，共 ${L.rows * L.cells} 个生字`
+    case 'wordcopy':
+      return `每页 ${L.rows} 行`
+    case 'clock':
+      return `每页 ${L.perRow * L.rows} 个钟面`
+    case 'reading':
+      return `每页 ${L.blocks.reduce((s, b) => s + b.rows, 0)} 行摘抄`
     default:
       return ''
   }
