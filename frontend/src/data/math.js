@@ -156,7 +156,7 @@ const subject = {
         {
           id: 'math-2-06',
           type: '填空题',
-          difficulty: 3,
+          difficulty: 2,
           knowledge: '有余数的除法',
           stem: '在有余数的除法里，一个数除以 7，余数最大是（　　）。',
           answer: '6',

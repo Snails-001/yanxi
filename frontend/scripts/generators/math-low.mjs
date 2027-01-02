@@ -93,7 +93,7 @@ const g1Choice = [
     const c = choice(String(n), ['4', '6', '8', '12'], rand)
     if (!c) return null
     return {
-      type: '选择题', difficulty: 3, knowledge: '立体图形',
+      type: '选择题', difficulty: 2, knowledge: '立体图形',
       stem, options: c.options, answer: c.answer,
       analysis: `${why}，所以答案是 ${n}，选 ${c.answer}。`,
     }
@@ -152,7 +152,7 @@ const g1Blank = [
   },
   (rand) => {
     const n = randInt(rand, 2, 9)
-    return qBlank(`正方体有（　　）个面，每个面都是正方形。`, '6', '立体图形', 3,
+    return qBlank(`正方体有（　　）个面，每个面都是正方形。`, '6', '立体图形', 2,
       `正方体与长方体一样都有 6 个面，正方体的 6 个面都是大小相同的正方形。`)
   },
   (rand) => {

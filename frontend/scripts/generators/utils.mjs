@@ -73,8 +73,9 @@ export function choice(correct, distractors, rand) {
 
 // 组题：按 (学科, 年级, 题型, 序号) 编号，题干去重后返回指定数量
 // gen(rand, seq) 返回不含 id 的题目对象（含 type/difficulty/knowledge/stem/answer/analysis，选择题含 options）
-export function buildGroup({ subject, grade, type, count, startSeq = 7, excludeStems = [], gen }) {
-  const rand = makeRand(hashSeed(subject, grade, type, 'bank-v1'))
+// salt 区分同组配额的多轮生成（如配额组与常规组），避免种子相同产出重复序列
+export function buildGroup({ subject, grade, type, count, startSeq = 7, excludeStems = [], gen, salt = 'bank-v1' }) {
+  const rand = makeRand(hashSeed(subject, grade, type, salt))
   const out = []
   const seenStem = new Set([...excludeStems].map((s) => String(s).replace(/\s+/g, '')))
   let tries = 0

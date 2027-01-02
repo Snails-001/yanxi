@@ -103,7 +103,31 @@ for (const key of ['math', 'chinese', 'english']) {
 const hand = all.filter((q) => /-(0[1-6])$/.test(q.id))
 if (hand.length !== 108) errors.push(`手写题数量异常: ${hand.length}（应为 108）`)
 
-// 7. 组卷校验：3 科 × 4 卷型 × 2 范围 × 6 年级 × 100 套
+// 7. 数学题库质量配额：每年级挑战题数量、元数据覆盖、统计与概率覆盖
+const mathAll = all.filter((q) => q.subjectKey === 'math')
+const generatedMath = mathAll.filter((q) => !/-(0[1-6])$/.test(q.id))
+for (const grade of [1, 2, 3, 4, 5, 6]) {
+  const qs = mathAll.filter((q) => q.grade === grade)
+  const d3 = qs.filter((q) => q.difficulty === 3).length
+  if (d3 < 40) errors.push(`挑战题不足: 年级${grade} 仅 ${d3} 道（应 ≥ 40）`)
+}
+const statsKn = ['平均数', '条形统计图', '折线统计图', '可能性', '扇形统计图', '数据的收集']
+for (const grade of [4, 5, 6]) {
+  const qs = mathAll.filter((q) => q.grade === grade && statsKn.includes(q.knowledge))
+  if (qs.length < 20) errors.push(`统计与概率题不足: 年级${grade} 仅 ${qs.length} 道（应 ≥ 20）`)
+}
+const withMeta = mathAll.filter((q) => q.mistakeNote).length
+if (withMeta < mathAll.length * 0.8) {
+  errors.push(`易错提醒覆盖率不足: ${withMeta}/${mathAll.length}（应 ≥ 80%）`)
+}
+const withMethod = generatedMath.filter((q) => q.method).length
+if (withMethod < generatedMath.length * 0.99) {
+  errors.push(`思想方法标签覆盖率不足: ${withMethod}/${generatedMath.length}（应 ≥ 99%）`)
+}
+const badKn = generatedMath.filter((q) => /应用$/.test(q.knowledge) || q.knowledge === '时间的换算' || q.knowledge === '四则混合运算' || q.knowledge === '百分数与折扣')
+if (badKn.length) errors.push(`生成题含未规范化知识点: ${badKn.slice(0, 5).map((q) => q.id).join('、')}`)
+
+// 8. 组卷校验：3 科 × 4 卷型 × 2 范围 × 6 年级 × 100 套
 let paperGroups = 0
 for (const key of ['math', 'chinese', 'english']) {
   for (const preset of paperPresets) {

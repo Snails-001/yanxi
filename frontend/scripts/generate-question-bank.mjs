@@ -11,6 +11,8 @@ import { mathHigh } from './generators/math-high.mjs'
 import { chineseGen } from './generators/chinese.mjs'
 import { englishGen } from './generators/english.mjs'
 import { polishAnalysis } from './generators/analysis-polish.mjs'
+import { normalizeKnowledge, attachMeta } from './generators/math-common.mjs'
+import { mathExtra } from './generators/math-extra.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const outDir = path.resolve(here, '../src/data/bank')
@@ -20,6 +22,17 @@ const MATH_TEMPLATES = { ...mathLow, ...mathHigh }
 const MATH_TYPES = ['选择题', '填空题', '判断题', '计算题', '应用题']
 const LC_TYPES = ['选择题', '填空题', '判断题']
 const PER_TYPE = 100
+
+// 数学配额注入：从 math-extra 模板池抽取挑战题、统计与概率、低年级图形题，
+// 注入数从常规模板池的 100 题额度中扣除，每年级每题型总数仍为 100。
+const EXTRA_QUOTA = {
+  1: { 选择题: 15, 填空题: 12, 判断题: 6, 计算题: 9, 应用题: 12 },
+  2: { 选择题: 15, 填空题: 12, 判断题: 4, 计算题: 11, 应用题: 12 },
+  3: { 选择题: 13, 填空题: 12, 判断题: 3, 计算题: 9, 应用题: 15 },
+  4: { 选择题: 17, 填空题: 16, 判断题: 3, 计算题: 9, 应用题: 21 },
+  5: { 选择题: 17, 填空题: 16, 判断题: 3, 计算题: 9, 应用题: 21 },
+  6: { 选择题: 17, 填空题: 16, 判断题: 3, 计算题: 9, 应用题: 21 },
+}
 
 const specs = [
   {
@@ -47,17 +60,45 @@ function generate({ key, types, gen }) {
     const list = []
     let startSeq = 7 // 现有手写题占用 01–06
     for (const type of types) {
-      const group = buildGroup({
+      // 同题型内配额组与常规组共享排除集，避免两轮撞出相同题干
+      const stems = new Set(excludeStems)
+      let group = []
+      // 数学：先注入配额组（挑战/统计/低年级图形），再生成常规组补足 100 题
+      const quota = key === 'math' ? (EXTRA_QUOTA[grade]?.[type] || 0) : 0
+      if (quota > 0) {
+        const pool = mathExtra[grade][type]
+        group = buildGroup({
+          subject: key,
+          grade,
+          type,
+          count: quota,
+          startSeq,
+          excludeStems: stems,
+          salt: 'bank-extra-v1',
+          gen: (rand) => pool[Math.floor(rand() * pool.length)](rand),
+        })
+          .map((q) => polishAnalysis(q, key))
+          .map((q) => ({ ...q, knowledge: normalizeKnowledge(q.knowledge) }))
+          .map((q) => (key === 'math' ? attachMeta(q) : q))
+        group.forEach((q) => stems.add(q.stem))
+        startSeq += group.length
+      }
+      const rest = buildGroup({
         subject: key,
         grade,
         type,
-        count: PER_TYPE,
+        count: PER_TYPE - group.length,
         startSeq,
-        excludeStems,
+        excludeStems: stems,
         gen: gen(grade, type),
-      }).map((q) => polishAnalysis(q, key))
-      startSeq += group.length
-      list.push(...group)
+      })
+        .map((q) => polishAnalysis(q, key))
+        .map((q) => {
+          if (key !== 'math') return q
+          return attachMeta({ ...q, knowledge: normalizeKnowledge(q.knowledge) })
+        })
+      startSeq += rest.length
+      list.push(...group, ...rest)
     }
     byGrade[grade] = list
   }

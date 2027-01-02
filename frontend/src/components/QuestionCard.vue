@@ -266,6 +266,14 @@ function optionBody(opt) {
         <dd>{{ question.answer }}</dd>
         <dt>解题过程</dt>
         <dd>{{ question.analysis }}</dd>
+        <template v-if="question.mistakeNote">
+          <dt>易错提醒</dt>
+          <dd>{{ question.mistakeNote }}</dd>
+        </template>
+        <template v-if="question.method">
+          <dt>思想方法</dt>
+          <dd>{{ question.method }}</dd>
+        </template>
       </dl>
     </div>
 

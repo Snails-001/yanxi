@@ -249,6 +249,16 @@ const wrongCountInGrade = computed(
   () => gradeQuestions.value.filter((q) => wrongIds.value.includes(q.id)).length
 )
 
+// 薄弱知识点 Top3：本年级错题按知识点聚合，提示最需要巩固的方向
+const weakTop = computed(() => {
+  const map = new Map()
+  gradeQuestions.value.forEach((q) => {
+    if (!wrongIds.value.includes(q.id)) return
+    map.set(q.knowledge, (map.get(q.knowledge) || 0) + 1)
+  })
+  return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3)
+})
+
 // ---- 打印记录：保存当前页题目、标准答案与已填作答（全三科通用） ----
 function recordCurrent() {
   const items = pagedQuestions.value.map((q, idx) => {
@@ -472,6 +482,9 @@ watch(pendingRestore, (val) => {
                   <div class="practice-seed">
                     <span class="practice-seed__label">错题本</span>
                     <span class="small muted">本年级 {{ wrongCountInGrade }} 题</span>
+                    <span v-if="weakTop.length" class="small muted practice-cleared">
+                      薄弱知识点：{{ weakTop.map(([k, n]) => `${k} ×${n}`).join('、') }}
+                    </span>
                     <span v-if="clearedNote" class="small muted practice-cleared">{{ clearedNote }}</span>
                     <span v-if="savedNotice" class="small muted practice-cleared">{{ savedNotice }}</span>
                   </div>
