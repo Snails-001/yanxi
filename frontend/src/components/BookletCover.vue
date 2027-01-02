@@ -11,8 +11,6 @@ const props = defineProps({
   template: { type: Object, required: true },
   layout: { type: Object, required: true },
   capacity: { type: String, default: '' },
-  total: { type: Number, default: 0 },
-  practice: { type: Number, default: 0 },
   palette: { type: Object, default: null },
 })
 
@@ -59,7 +57,6 @@ const pageStyle = computed(() => {
     </div>
 
     <div class="booklet-cover__foot">
-      <span>共 {{ total }} 页 · 练习 {{ practice }} 页</span>
       <PrintFoot />
       <span class="foot-end">32 开 122 × 175 mm</span>
     </div>

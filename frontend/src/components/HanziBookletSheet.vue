@@ -14,14 +14,8 @@ const props = defineProps({
   sheet: { type: Object, required: true },
   side: { type: String, required: true },
   glyphs: { type: Object, default: () => new Map() },
-  rotate: { type: Boolean, default: false },
-  // 单面打印按自然页序拼版：没有正面 / 反面批次，caption 不再显示「第 N 张 · 反面」
-  sequential: { type: Boolean, default: false },
 })
 
-// 总页数口径：补齐到 4 的倍数产生的空白页留白、不显示，所以页脚与封面上的「共 N 页」
-// 只统计有实际内容的页（封面 + 练习页 = booklet.rawTotal），不再显示含补齐页的 booklet.total。
-const contentTotal = computed(() => props.booklet.rawTotal ?? props.booklet.total)
 const slots = computed(() => (props.side === 'front' ? props.sheet.front : props.sheet.back))
 
 const slotPages = computed(() =>
@@ -37,29 +31,15 @@ const sheetStyle = computed(() => ({
   padding: `${IMPOSITION.padY}mm ${IMPOSITION.padX}mm`,
 }))
 
-const sideLabel = computed(() => (props.sequential ? '' : props.side === 'front' ? '正面' : '反面'))
-const orderHint = computed(() =>
-  props.sequential
-    ? '按自然页序单面打印'
-    : props.side === 'front'
-      ? '对折后右半页朝外'
-      : '对折后位于内页'
-)
 const pageTitle = computed(() => getHanziType(props.doc.type).label)
 const cover = computed(() => hanziCoverMeta(props.doc))
 </script>
 
 <template>
   <div class="imposition" :class="`imposition--${side}`">
-    <div class="imposition__caption no-print">
-      <span class="imposition__no">第 {{ sheet.index }} 张{{ sideLabel ? ` · ${sideLabel}` : '' }}</span>
-      <span class="imposition__order">左 第 {{ slots[0] }} 页　|　右 第 {{ slots[1] }} 页</span>
-      <span class="imposition__hint">{{ orderHint }}</span>
-    </div>
-
     <div class="imposition__sheet" :style="sheetStyle">
       <div class="imposition__fold no-print"></div>
-      <div class="imposition__pair" :class="{ 'imposition__pair--rotated': rotate }">
+      <div class="imposition__pair">
         <div
           v-for="slot in slotPages"
           :key="slot.no"
@@ -74,8 +54,6 @@ const cover = computed(() => hanziCoverMeta(props.doc))
               :spec="cover.spec"
               :excerpt="cover.excerpt"
               :note="cover.note"
-              :total="contentTotal"
-              :practice="booklet.practice"
             />
             <HanziPage
               v-else
@@ -84,8 +62,6 @@ const cover = computed(() => hanziCoverMeta(props.doc))
               :layout="doc.layout"
               :page="slot.page"
               :glyphs="glyphs"
-              :page-no="slot.no"
-              :total="contentTotal"
               :title="pageTitle"
             />
           </template>

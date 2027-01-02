@@ -937,10 +937,16 @@ for (const format of formatValues) {
   }
   const view = fs.readFileSync(path.join(root, 'src/views/ChineseHanziView.vue'), 'utf8')
   const sheet = fs.readFileSync(path.join(root, 'src/components/HanziBookletSheet.vue'), 'utf8')
+  const cover = fs.readFileSync(path.join(root, 'src/components/HanziCover.vue'), 'utf8')
+  const page = fs.readFileSync(path.join(root, 'src/components/HanziPage.vue'), 'utf8')
   const css = fs.readFileSync(path.join(root, 'src/styles/main.css'), 'utf8')
-  ok(sheet.includes(':total="contentTotal"') && sheet.includes('booklet.rawTotal'), '印张页脚/封面应传有内容总页数 rawTotal')
-  ok(view.includes('${b.rawTotal} 页') && !view.includes('${b.total} 页'), '视图摘要应显示 rawTotal，不能显示含补齐页的 total')
-  ok(/\.imposition__caption\s*\{[^}]*position:\s*sticky/s.test(css), '印张 caption 应 sticky 固定，不随横向拖动移动')
+  // 小册子只打印第 1 张：去掉整册页序标注、封面页数与练习页整册页码
+  ok(!sheet.includes('imposition__caption') && !sheet.includes('imposition__order'), '小册子印张不再显示整册页序标注')
+  ok(!cover.includes('共 {{ total }} 页') && !sheet.includes(':total=') && !sheet.includes(':practice='), '小册子封面不再显示整册页数')
+  ok((page.match(/第 \{\{ pageNo \}\} 页 \/ 共 \{\{ total \}\} 页/g) || []).length === 1 && !sheet.includes(':page-no='), '仅 A4 页脚保留页码，小册子页脚不显示整册页码')
+  ok(view.includes('firstSheet') && !view.includes('sequentialSheets') && !view.includes('sidesOptions')
+    && !view.includes('背面旋转') && !/sides\s*===/.test(view), '语文专项小册子只输出第 1 张，移除打印面与背面方向设置')
+  ok(!css.includes('imposition__caption') && !css.includes('imposition-scroll--front'), '整册页序标注与分批打印样式已清理')
   ok(/margin-left:\s*max\(-340px/.test(css) && /margin-right:\s*max\(-340px/.test(css), '小册子预览栏应左右对称扩展以容纳整张印张')
 
   // 预览图鼠标拖动平移：语文专项预览栏挂 v-drag-scroll；模板库工作台改为等比缩放预览，纸面禁用指针事件

@@ -163,6 +163,8 @@ check(detailSrc.includes('练习 ${PRACTICE_PAGES} 页'), '模板页记录摘要
 check(!detailSrc.includes('练习页数'), '模板页已取消练习页数选择')
 check(!detailSrc.includes('q.pages'), '模板页链接与记录不再带 pages 参数')
 check(read('src/data/booklet.js').includes('export const PRACTICE_PAGES = 32'), '小册子练习页数统一固定为 32 页')
+check(!read('src/components/BookletSheet.vue').includes('imposition__caption'), '模板库小册子印张不再显示骑马钉页序标注')
+check(!read('src/components/BookletCover.vue').includes('共 {{ total }} 页'), '模板库小册子封面不再显示整册页数')
 check(read('src/components/PrintRecordsPanel.vue').includes('pendingRestore'), '记录面板传递自定义内容恢复载荷')
 
 // 2b. 口径锁定：打印自动记入历史记录（换一套不自动存档）；仍保留面板内手动保存当前页入口

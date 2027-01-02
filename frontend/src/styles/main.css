@@ -1034,7 +1034,8 @@ details.fold > .fold__body {
 .paper__foot {
   display: grid;
   /* 左栏按内容取宽（不折行撑高页脚），中栏品牌标居中，右栏占位（模板用纸不显示页码）；
-     规格文案较长时左栏才折行，给正文留出稳定的高度预算 */
+     规格文案较长时左栏才折行，给正文留出稳定的高度预算。
+     小册子页脚见 .paper--booklet .paper__foot：左栏只有模板名（短），三栏对称真正居中。 */
   grid-template-columns: minmax(0, max-content) auto 1fr;
   align-items: end;
   gap: 4mm;
@@ -1464,6 +1465,8 @@ details.fold > .fold__body {
   align-items: end;
   gap: 2mm;
   font-size: 7pt;
+  /* 小册子左栏只有模板名（短）、右栏留空，三栏对称让品牌标与网址严格居中 */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 /* 网格 / 栏位 / 表格常比可用区窄（格距不变、只减行列）：水平居中比左对齐更平衡。
    横线本、四线三格、解题纸本就占满宽度，不在此列。A4 与小册子统一。 */
@@ -1548,7 +1551,7 @@ details.fold > .fold__body {
 }
 
 /* 拼版印张 / 趣味数学 A4 横向题卡预览栏：取消横向滚动条滑块，改为在预览图上按住左键左右拖动（v-drag-scroll）。
-   overflow-x: auto 必须保留——拖动改的是 scrollLeft，caption 的 sticky、滚轮横向滚动与
+   overflow-x: auto 必须保留——拖动改的是 scrollLeft、滚轮横向滚动与
    触屏原生横滑都依赖它是 scroll container；只把滑块视觉隐藏，不改变印张尺寸与数据。 */
 .imposition-scroll,
 .arith-scroll--fun {
@@ -1570,25 +1573,6 @@ details.fold > .fold__body {
 .imposition-scroll.is-draggable textarea,
 .arith-scroll--fun.is-draggable textarea { cursor: text; }
 .imposition { margin-bottom: 28px; }
-.imposition__caption {
-  /* 拖动预览图时标题条固定在预览栏左侧，不随印张一起移动；
-     宽度收成文字本身，保证 sticky 在包含块内有足够余量可用（打印时 .no-print 隐藏） */
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  width: fit-content;
-  max-width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
-  margin-bottom: 10px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-.imposition__no { font-weight: 600; color: var(--ink); }
-.imposition__order { font-family: var(--mono); font-size: 12px; }
-.imposition__hint { color: var(--ink-3); font-size: 12px; }
 
 .imposition__sheet {
   position: relative;
@@ -1603,7 +1587,6 @@ details.fold > .fold__body {
   width: 100%;
   height: 100%;
 }
-.imposition__pair--rotated { transform: rotate(180deg); }
 .imposition__slot {
   flex: 0 0 auto;
   width: 122mm;
@@ -1908,9 +1891,8 @@ details.fold > .fold__body {
 }
 /* 预览仅用于看版式：不响应纸面内的指针事件（不选中、不误触） */
 .tplw-sheet__inner { width: max-content; pointer-events: none; }
-/* 小册子印张在预览框内居中铺满：去掉印张说明条与下边距，避免把 210 mm 高的印张撑出预览框 */
+/* 小册子印张在预览框内居中铺满：去掉下边距，避免把 210 mm 高的印张撑出预览框 */
 .tplw-sheet .imposition { margin: 0; }
-.tplw-sheet .imposition__caption { display: none; }
 .tplw-stage__hint {
   margin: 0;
   font-size: 12px;
@@ -3527,13 +3509,9 @@ details.fold > .fold__body {
     page: paper-landscape;
     min-height: 0 !important;
   }
-  /* 每个印张一面占一页 A4 横向。用 break-before 而非 break-after：
-     隐藏另一半后，最后一个可见印张不会再带尾随分页，避免多出空白页。 */
+  /* 每个印张一面占一页 A4 横向。用 break-before 而非 break-after，避免最后一个印张尾部多出空白页。 */
   .imposition { margin: 0; }
   .imposition:not(:first-child) { break-before: page; }
-  /* 单面打印分批：只印正面或只印反面 */
-  .imposition-scroll--front .imposition--back,
-  .imposition-scroll--back .imposition--front { display: none !important; }
   .imposition__sheet {
     border: 0;
     margin: 0;

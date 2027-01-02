@@ -320,11 +320,10 @@ const smallCellStyle = computed(() => ({ '--cell': `${HANZI_GUIDE_CELL}mm` }))
       <span class="foot-end">第 {{ pageNo }} 页 / 共 {{ total }} 页</span>
     </footer>
 
-    <!-- 小册子练习页：无页眉，页脚为标题 + 中间品牌标与地址提示 + 右侧页码 -->
+    <!-- 小册子练习页：无页眉，页脚为标题 + 中间品牌标与地址提示（只打印第 1 张，不显示整册页码） -->
     <div v-if="isBooklet" class="paper__foot">
       <span>{{ title }}</span>
       <PrintFoot />
-      <span class="foot-end">第 {{ pageNo }} 页 / 共 {{ total }} 页</span>
     </div>
   </div>
 </template>

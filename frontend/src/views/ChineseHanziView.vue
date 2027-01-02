@@ -26,7 +26,6 @@ import {
   buildHanziDoc,
   hanziCardBody,
 } from '../data/hanzi-practice.js'
-import { bookletSheetHasContent } from '../data/booklet.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,8 +46,6 @@ const formatLabel = computed(
   () => (hanziFormats.find((f) => f.value === format.value) || hanziFormats[0]).label
 )
 const withCover = computed(() => String(route.query.cover ?? '1') !== '0')
-const sides = computed(() => (route.query.sides === 'single' ? 'single' : 'double'))
-const rotateBack = computed(() => String(route.query.rotate ?? '') === '1')
 
 // 小册子整份打印流都是 A4 横向印张页型：把命名页挂到根元素，
 // 避免印张之后的匿名尾部内容落回默认纵向 @page，多印一张纵向空白页。
@@ -99,8 +96,6 @@ function pushQuery(over = {}) {
   const t = over.type ?? type.value
   const f = over.format ?? format.value
   const cover = over.cover ?? withCover.value
-  const s = over.sides ?? sides.value
-  const rot = over.rotate ?? rotateBack.value
   const c = over.content ?? contentInput.value
   const q = { ...gradeParam() }
   if (t !== 'zitie') q.type = t
@@ -108,8 +103,6 @@ function pushQuery(over = {}) {
   if (f === 'booklet') {
     q.format = 'booklet'
     if (!cover) q.cover = '0'
-    if (s === 'single') q.sides = 'single'
-    if (rot) q.rotate = '1'
   }
   router.replace({ query: q })
 }
@@ -165,10 +158,6 @@ const coverOptions = [
   { value: '1', label: '启用封面' },
   { value: '0', label: '关闭封面' },
 ]
-const sidesOptions = [
-  { value: 'double', label: '双面打印' },
-  { value: 'single', label: '单面打印' },
-]
 
 // ---- 版面与分页 ----
 const doc = computed(() =>
@@ -183,32 +172,9 @@ const pages = computed(() => doc.value.pages)
 const booklet = computed(() => doc.value.booklet)
 const layout = computed(() => doc.value.layout)
 
-// 单面打印：不做骑马钉重排，按自然页序每 2 页并排拼成一张 A4 横向印张
-// （第 1 页 | 第 2 页、第 3 页 | 第 4 页……），一次印完，没有「第 N 张 · 反面」这一批。
-// 整张都是补齐页（无实际内容）的印张不显示，例如内容只有 1 页时不再出现「第 3 页 | 第 4 页」的空白纸。
-const sequentialSheets = computed(() => {
-  const b = booklet.value
-  if (!b) return []
-  return Array.from({ length: b.total / 2 }, (_, k) => ({
-    index: k + 1,
-    front: [2 * k + 1, 2 * k + 2],
-    back: [],
-  }))
-    .filter((sheet) => bookletSheetHasContent(b, sheet))
-    .map((sheet, i) => ({ ...sheet, index: i + 1 }))
-})
-// 双面（骑马钉）印张同样略去整张无内容的印张，并重排 caption 序号；
-// 印张内的页号（拼版页序）保持不变，骑马钉装订不会错位。
-const displaySheets = computed(() => {
-  const b = booklet.value
-  if (!b) return []
-  return b.sheets
-    .filter((sheet) => bookletSheetHasContent(b, sheet))
-    .map((sheet, i) => ({ ...sheet, index: i + 1 }))
-})
-const sheetCount = computed(() =>
-  sides.value === 'single' ? sequentialSheets.value.length : displaySheets.value.length
-)
+// 小册子只输出整册第 1 张 A4 横向印张（正面），预览与打印同一张；不再整册输出
+const firstSheet = computed(() => booklet.value?.sheets?.[0] ?? null)
+const sheetCount = computed(() => (firstSheet.value ? 1 : 0))
 const docCount = computed(() => (doc.value.type === 'pinyin-word' ? doc.value.wordCount : doc.value.chars.length))
 const hasContent = computed(() => docCount.value > 0)
 
@@ -250,9 +216,7 @@ const summaryText = computed(() => {
   }
   const b = d.booklet
   const coverText = b.cover ? `封面 1 页 + 练习 ${b.practice} 页` : `练习 ${b.practice} 页（无封面）`
-  // 补齐页留白不显示，总页数只算有实际内容的页（rawTotal = 封面 + 练习页）
-  const padText = b.pad ? `；另有补齐 ${b.pad} 页留白、不显示` : ''
-  return `${base} · 32 开小册子：${coverText} = 共 ${b.rawTotal} 页（${sheetCount.value} 张 A4 印张）${padText}`
+  return `${base} · 32 开小册子：${coverText}，仅打印第 1 张 A4 印张`
 })
 
 const actionsSummary = computed(() => {
@@ -260,9 +224,7 @@ const actionsSummary = computed(() => {
   if (d.format === 'a4') return `A4 · ${d.practice} 页`
   if (!d.booklet) return ''
   const b = d.booklet
-  const pad = b.pad ? `、补齐 ${b.pad} 页（留白不显示）` : ''
-  const coverText = b.cover ? `含封面 1 页${pad}` : `无封面${pad}`
-  return `小册子 · 共 ${b.rawTotal} 页（${coverText}）· ${sheetCount.value} 张 A4`
+  return `小册子 · 仅第 1 张 A4 印张（${b.cover ? '含封面' : '无封面'}）`
 })
 
 const cardBody = computed(() => {
@@ -292,20 +254,14 @@ const missingNote = computed(() => {
 
 const formatHint = computed(() =>
   format.value === 'booklet'
-    ? '32 开 122 × 175 mm，按骑马钉补齐 4 的倍数，拼成 A4 横向双页印张；双面打印后沿中线对折装订。空白补齐页不显示，空白印张略去。'
+    ? '32 开 122 × 175 mm，A4 横向印张；只输出整册第 1 张（正面），不再整册打印。'
     : 'A4 纵向 210 × 297 mm，直接打印；每页附标题与姓名 / 班级 / 日期栏。'
 )
 
 const coverHint = computed(() =>
   withCover.value
-    ? '首张正面右侧为封面，印标题、内容摘要与姓名 / 班级 / 学校 / 日期栏。'
-    : '不印封面，第 1 页练习直接起于首张正面右侧，页序不变；空白补齐页不显示。'
-)
-
-const sidesHint = computed(() =>
-  sides.value === 'double'
-    ? '自动双面，一次印完正反面；打印设置选「短边翻转」。'
-    : '单面打印，按自然页序每两页并排印一张 A4 横向，不重排、不翻面。'
+    ? '第 1 张正面右侧为封面，印标题、内容摘要与姓名 / 班级 / 学校 / 日期栏。'
+    : '不印封面，第 1 页练习直接起于第 1 张正面右侧。'
 )
 
 // ---- 打印记录：打印时存档练习内容与所填答案，换内容后仍可找回 ----
@@ -316,8 +272,6 @@ function recordQuery() {
   if (format.value === 'booklet') {
     q.format = 'booklet'
     if (!withCover.value) q.cover = '0'
-    if (sides.value === 'single') q.sides = 'single'
-    if (rotateBack.value) q.rotate = '1'
   }
   return q
 }
@@ -388,15 +342,13 @@ function saveCurrentRecord() {
 
 // ---- 打印 ----
 // 打印即自动记入历史记录（同一套重复打印不新增），方便日后找回内容与答案
-const printMode = ref('all')
 function printScopeText() {
   return format.value === 'booklet'
-    ? `打印小册子（${sheetCount.value} 张 A4）`
+    ? '打印小册子（第 1 张 A4）'
     : `打印练习纸（${doc.value.practice} 页）`
 }
-function printPaper(batch = 'all') {
+function printPaper() {
   flushContent()
-  printMode.value = batch
   recordCurrent(printScopeText())
   nextTick(() => window.print())
 }
@@ -508,33 +460,6 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                       />
                       <span class="field__hint">{{ coverHint }}</span>
                     </div>
-
-                    <div class="filter-bar__group filter-bar__group--full">
-                      <span class="label">打印面</span>
-                      <PickerBar
-                        :model-value="sides"
-                        :options="sidesOptions"
-                        compact
-                        label="打印面"
-                        @update:model-value="(v) => pushQuery({ sides: v })"
-                      />
-                      <span class="field__hint">{{ sidesHint }}</span>
-                    </div>
-
-                    <div v-if="sides === 'double'" class="filter-bar__group filter-bar__group--full">
-                      <span class="label">背面方向</span>
-                      <label class="check">
-                        <input
-                          type="checkbox"
-                          :checked="rotateBack"
-                          @change="(e) => pushQuery({ rotate: e.target.checked })"
-                        />
-                        <span>背面旋转 180°</span>
-                      </label>
-                      <span class="field__hint">
-                        先按默认试印一张；若折后背面上下颠倒，再勾选重打。
-                      </span>
-                    </div>
                   </template>
 
                   <span class="field__hint filter-bar__hint">
@@ -551,10 +476,10 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
 
                 <p class="small muted practice-side__tip">
                   <template v-if="isPinyinWord">
-                    每行至多 {{ layout.maxSlotsPerRow }} 位、每页 {{ layout.rows }} 行。小册子：A4 横向、双面「短边翻转」，沿中线对折装订。
+                    每行至多 {{ layout.maxSlotsPerRow }} 位、每页 {{ layout.rows }} 行。小册子只打印第 1 张 A4 横向印张（正面）。
                   </template>
                   <template v-else>
-                    楷体字形，淡色为描红；默认取小学常用字，可改写或粘贴课文生字表。小册子：A4 横向、双面「短边翻转」，沿中线对折装订。
+                    楷体字形，淡色为描红；默认取小学常用字，可改写或粘贴课文生字表。小册子只打印第 1 张 A4 横向印张（正面）。
                   </template>
                 </p>
               </div>
@@ -577,20 +502,13 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
                     </button>
                   </template>
                   <template v-else-if="booklet">
-                    <template v-if="sides === 'double'">
-                      <button
-                        type="button"
-                        class="btn btn--solid practice-actions__wide"
-                        @click="printPaper('all')"
-                      >
-                        打印小册子（{{ sheetCount }} 张 A4）
-                      </button>
-                    </template>
-                    <template v-else>
-                      <button type="button" class="btn btn--solid practice-actions__wide" @click="printPaper('all')">
-                        打印小册子（{{ sheetCount }} 张 A4）
-                      </button>
-                    </template>
+                    <button
+                      type="button"
+                      class="btn btn--solid practice-actions__wide"
+                      @click="printPaper()"
+                    >
+                      打印小册子（第 1 张 A4）
+                    </button>
                   </template>
                   <button
                     type="button"
@@ -632,38 +550,15 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
               </template>
 
               <template v-else>
-                <div v-drag-scroll class="imposition-scroll" :class="`imposition-scroll--${printMode}`">
-                  <template v-if="sides === 'double'">
-                    <template v-for="sheet in displaySheets" :key="sheet.index">
-                      <HanziBookletSheet
-                        :doc="doc"
-                        :booklet="booklet"
-                        :sheet="sheet"
-                        side="front"
-                        :glyphs="glyphs"
-                      />
-                      <HanziBookletSheet
-                        :doc="doc"
-                        :booklet="booklet"
-                        :sheet="sheet"
-                        side="back"
-                        :glyphs="glyphs"
-                        :rotate="rotateBack"
-                      />
-                    </template>
-                  </template>
-                  <template v-else>
-                    <HanziBookletSheet
-                      v-for="sheet in sequentialSheets"
-                      :key="`seq${sheet.index}`"
-                      :doc="doc"
-                      :booklet="booklet"
-                      :sheet="sheet"
-                      side="front"
-                      sequential
-                      :glyphs="glyphs"
-                    />
-                  </template>
+                <div v-drag-scroll class="imposition-scroll">
+                  <HanziBookletSheet
+                    v-if="firstSheet"
+                    :doc="doc"
+                    :booklet="booklet"
+                    :sheet="firstSheet"
+                    side="front"
+                    :glyphs="glyphs"
+                  />
                 </div>
               </template>
             </div>

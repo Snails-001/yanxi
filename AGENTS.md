@@ -104,7 +104,7 @@
 | `/math/paper` `/chinese/paper` `/english/paper` | 试卷页 | 学科页「试卷与练习」页签的独立页面：年级切换、卷型/抽题范围/套号（100 套）、答案预览、打印（试卷+答案 / 只打印试卷 / 只打印参考答案）、卷面预览；**答案直接标在对应题目上**（选择题/填空题填在括号或横线上，计算题填在等号后的作答横线上（不显示问号），判断题填在题干行末括号内（同卷括号右缘对齐），应用题排在题目下方）并附解析，不再有底部「参考答案」列表；**题目后不显示年级标签**（卷头已有年级，跨年级卷也不逐题标）；宽屏同样是左侧 320px 组卷设置卡（卷型、抽题范围、套号、答案开关、卷型说明，底部操作条常驻三个打印按钮）+ 右侧 A4 试卷；顶部导航仍高亮对应学科 |
 | `/math/arith` | 数学专项练习 | 页内 `.type-bar` 七题型：加减练习 / 连加连减 / 乘除练习 / 时间换算 / 认识钟表 / 应用题 / 趣味数学（`?type=arith|chain|muldiv|time|clock|word|fun`）。加减/连加连减/乘除可设类型、横式或竖式、数值范围、进位（退位）规则、题量、行列（行数最多 25 行）；时间换算可选基础/进阶难度（复合单位）；认识钟表可选刻度（整时与半时 / 5 分钟间隔 / 任意）；应用题可按一至六年级适配出题（`grade=1..6`，按年级限可出题型与数字上限）或「不限年级」出 18 类，可选单一类型或「混合生成」，固定每题一行、只调每页行数。屏幕按 A4 纸（210×297mm）排版，答案直接显示在题目中（等号后、竖式横线下方或商的位置、时间括号内、钟面下方、应用题「答：」后），应用题显示答案时在每题下方直接展开示意图与解题思路（图在上、思路在下单列，按年级调整讲解深度），打印「练习 + 答案」时解析同样印在每题下方，无限「换一套」与打印；**趣味数学**（`type=fun`，`card=all|flower-1..4`）为 4 张「数字开花」涂色题卡：底图保留原图线稿轮廓与上下层关系，按正方形原始比例等比缩放为 200×200 mm 居中排入 **A4 横向 297×210 mm** 页面；花心得数按 seed 随机生成且同一张卡内互不重复（题目，始终显示），花瓣算式跟随花心自动生成（答案，可「关闭答案 / 显示答案」），字号与位置由 `fun-math-layout.js` 按原图文字连通域真实包围盒逐个实测标定，可无限「换一套」；底图用全图连通域分类仅清除文字笔画，轮廓与元素上下层关系零改动、零残点，不使用任何遮盖矩形；仅清除四角英文字母水印，第 4 张顶部「数字开花」四个字留外轮廓、去黑色填充（空心字）；预览栏 A4 横向显示、可左键拖动平移，打印跟随答案开关、每页一张 A4 横向；顶部导航高亮数学 |
 | `/templates` | 模板库 | **24 份可打印书写用纸**（不是试卷）的字帖式工作台：顶部分类下拉 + 搜索、中央 A4/小册子真实尺寸等比预览、右侧用纸信息、主题色/线条/背景三组色卡与打印版式；预览与打印均只输出当前这 1 张（小册子为第 1 张 A4 印张正面）；附版式规格与打印注意事项 |
-| `/chinese/hanzi` | 语文专项练习（汉字书写 / 看拼音写词） | 页内 `.type-bar` 六题型：汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词（`?type=zitie|bishun|miaohong-bishun|miaohong-pinyin|pinyin-write|pinyin-word`，默认 `zitie`）。汉字类题型支持自定义练习内容（`content`，输入即预览、按输入顺序保留重复汉字、内容超过一页自动分页、**空行或单独一行 `---` 强制另起一页**、忽略标点字母数字空格，默认 22 字）；**看拼音写词**（`pinyin-word`）一个词一组括号（括号里可以有 1 / 2 / 3 / 4 个位，按空格分词决定，组内拼音与拼音之间不隔开）：上方直接印带声调拼音（不用四线格）、每个拼音正下方一个书写位，每个位可单独打字（一位一个字、取最后输入的一个字），打出的字居中显示在该拼音正下方并随纸张打印（作答存内存，侧栏可「清空所填」）；空格分词决定每组几位与组间距（下一组另起一个括号、组间距更大）与整词去重，整词不跨行拆开（超长词按每行最大位数分段、每段各自成组），每行最多 12 位（A4）/ 7 位（小册子）整页印满括号格（空白行按空白括号组填满：A4 4+4+4、小册子 4+3）；输入拼音时音节后数字 1–4 自动标声调、不写数字不标声调，`v` 代 `ü`，也可直接输入汉字自动注音。**所有题型每页都印满整页格子**：自定义内容不够整页时，行式题型余下补空白格（字帖为田字格、看拼音写字 / 带拼音描红为拼音田字格），字块题型（按笔顺 / 带笔顺描红）的笔顺行（按笔顺描红为 15 / 8 格田字格行、带笔顺描红为 15 / 8 格示范田字格行）在行尾补空白格铺满整行，字块下方再按剩余高度补空白田字格行。打印版式 A4 / 32 开小册子（`format=a4|booklet`，`cover=0` 关闭小册子封面，`sides=single` 单面自然页序，`rotate=1` 背面旋转 180°），**无实际内容的补齐页留白、不显示**，整张都无内容的印张也会略去（骑马钉页数仍补齐到 4 的倍数）；宽屏与数学专项练习同一套侧栏布局（左侧 320px 设置卡：练习内容、打印版式、小册子封面开关 / 打印面 / 背面方向、说明卡，底部操作条为打印按钮），右侧按真实尺寸渲染 A4 练习纸或 A4 横向印张；顶部导航高亮语文 |
+| `/chinese/hanzi` | 语文专项练习（汉字书写 / 看拼音写词） | 页内 `.type-bar` 六题型：汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词（`?type=zitie|bishun|miaohong-bishun|miaohong-pinyin|pinyin-write|pinyin-word`，默认 `zitie`）。汉字类题型支持自定义练习内容（`content`，输入即预览、按输入顺序保留重复汉字、内容超过一页自动分页、**空行或单独一行 `---` 强制另起一页**、忽略标点字母数字空格，默认 22 字）；**看拼音写词**（`pinyin-word`）一个词一组括号（括号里可以有 1 / 2 / 3 / 4 个位，按空格分词决定，组内拼音与拼音之间不隔开）：上方直接印带声调拼音（不用四线格）、每个拼音正下方一个书写位，每个位可单独打字（一位一个字、取最后输入的一个字），打出的字居中显示在该拼音正下方并随纸张打印（作答存内存，侧栏可「清空所填」）；空格分词决定每组几位与组间距（下一组另起一个括号、组间距更大）与整词去重，整词不跨行拆开（超长词按每行最大位数分段、每段各自成组），每行最多 12 位（A4）/ 7 位（小册子）整页印满括号格（空白行按空白括号组填满：A4 4+4+4、小册子 4+3）；输入拼音时音节后数字 1–4 自动标声调、不写数字不标声调，`v` 代 `ü`，也可直接输入汉字自动注音。**所有题型每页都印满整页格子**：自定义内容不够整页时，行式题型余下补空白格（字帖为田字格、看拼音写字 / 带拼音描红为拼音田字格），字块题型（按笔顺 / 带笔顺描红）的笔顺行（按笔顺描红为 15 / 8 格田字格行、带笔顺描红为 15 / 8 格示范田字格行）在行尾补空白格铺满整行，字块下方再按剩余高度补空白田字格行。打印版式 A4 / 32 开小册子（`format=a4|booklet`，`cover=0` 关闭小册子封面），小册子只输出整册第 1 张 A4 横向印张正面（预览与打印同一张）；**无实际内容的补齐页留白、不显示**（骑马钉页数仍补齐到 4 的倍数）；宽屏与数学专项练习同一套侧栏布局（左侧 320px 设置卡：练习内容、打印版式、小册子封面开关、说明卡，底部操作条为打印按钮），右侧按真实尺寸渲染 A4 练习纸或 A4 横向印张；顶部导航高亮语文 |
 | `/contact` | 联系 | 联系方式表、在线留言（提交到后端 `/api/contact/messages/` 写入 ContactMessage 表，本机另存一份历史列表）、常见问题 |
 
 题库数据在 `frontend/src/data/`，共 6708 题：手写题 108 题（3 科 × 6 年级 × 6 题，编号 01–06，保留在各组最前）＋
@@ -382,7 +382,7 @@
 - 页面 `views/ChineseHanziView.vue`，数据与版式计算 `data/hanzi-practice.js`，拼音输入与声调转换 `data/pinyin-input.js`，
   字形组件 `HanziGlyph` / `HanziCell` / `HanziPage`（A4 与小册子单页，含括号格与整页格子填充）/ `HanziCover` /
   `HanziBookletSheet`（印张拼版，复用 `.imposition*` 样式与 `booklet.js` 的 `buildBooklet`）。链接可直达：
-  `/chinese/hanzi?type=pinyin-word&content=tian1kong1%20da4di4&format=booklet&cover=0&sides=single`。
+  `/chinese/hanzi?type=pinyin-word&content=tian1kong1%20da4di4&format=booklet&cover=0`。
 - **内容解析**：
   - 汉字类题型：`parseHanziContent()` 只保留 `\p{Script=Han}`（去标点、字母、数字、空白），**按输入顺序保留重复汉字**：
     每个汉字（含重复出现的）各占一行，可多次练同一字；内容量直接决定 `doc.pages.length`，超过一页自动分页。
@@ -398,7 +398,7 @@
     所有六种题型都支持（行式题型每段尾页不足整行以空白格补满）；看拼音写词跨段仍整词去重、行号连续；分段后总字数 / 词数上限不变。
     侧栏输入提示已写明「空一行或单独一行 --- 另起一页」。`parseHanziContent()` / `parsePinyinContent()` 保持原语义（不识别分页符，便于单段解析复用）。
   - 文本框为本地状态即时预览 + 320 ms 防抖写回 URL；切换题型 / 版式 / 失焦时立即 `flushContent()` 写回；`pushQuery()` 只写
-    与默认值不同的参数（默认内容按题型取值，`a4`、启用封面、双面、不旋转都不写入 URL）。
+    与默认值不同的参数（默认内容按题型取值，`a4`、启用封面都不写入 URL）。
     `switchType()` 在当前内容仍为原题型默认样张或与目标题型不兼容时改用目标默认内容，自定义且兼容的内容保留。
     **看拼音写词的练习内容必须是「词」**：`isPinyinWordContent()` 要求拼音书写（可带声调数字 / 字母）或以空格、标点分词，
     `routeContent` 对纯汉字连写串（如「天地人你我他……」）回退到 `PINYIN_WORD_DEFAULT_CONTENT`，因此从汉字题型切到看拼音写词
@@ -451,10 +451,11 @@
   打印保留颜色）：统一由 `components/PrintFoot.vue`（`.foot-center` = `BrandMark` 在前 + `.foot-note` 文字在后）居中呈现，
   文案取自 `data/site.js` 的 `repoUrl`：「获取更多内容请访问网址：https://github.com/Snails-001/yanxi」。
   页脚三栏 `grid-template-columns: minmax(0, max-content) auto 1fr`：左栏按内容取宽、中栏 `.foot-center` 品牌标居中、右栏 `.foot-end` 贴右（模板用纸右栏留空不显示页码，其他打印纸可放页码或纸张尺寸）。
-  接入处：`PaperSheet` 页脚（仅左规格 / 小册子书名 + 中间品牌标，无页码）、`HanziPage` A4 页脚（固定 6.5 mm，字号 7pt）与小册子页脚、
+  小册子页脚改对称 `1fr auto 1fr`（左栏只有模板名 / 字帖名，短；右栏留空），`.paper--booklet .paper__foot` 与 `.booklet-cover__foot` 品牌标 + 网址严格居中；A4 模板左栏是长规格文案，保持 `minmax(0, max-content) auto 1fr` 防折行把纸撑过 297 mm。
+  接入处：`PaperSheet` 页脚（仅左规格 / 小册子书名 + 中间品牌标，无页码）、`HanziPage` A4 页脚（固定 6.5 mm，字号 7pt，带「第 x 页 / 共 y 页」）与小册子页脚（无页码）、
   数学专项 `arith-sheet` 页脚（多页时右侧「第 x 页 / 共 y 页」）与 `arith__answers` 页脚、`ExamSheet` 卷末 `.exam__foot`（仅居中品牌标 + 提示）；
   小册子单页版心仅 104 mm：提示折成两行（说明 / 网址）、字号 5.6pt、品牌标 6pt，避免挤压两侧；
-  小册子封面 `BookletCover` / `HanziCover` 页脚左侧为「共 N 页 · 练习 N 页」，右侧为「32 开 122 × 175 mm」。
+  小册子封面 `BookletCover` / `HanziCover` 页脚不再显示「共 N 页 · 练习 N 页」，只留中间品牌标与网址、右侧「32 开 122 × 175 mm」。
   **A4 汉字页高度预算**：页眉 13.5 + 正文 250 + 页脚 6.5 = 270 mm（可用 273 mm，留 3 mm 防打印舍入溢出；
   271 mm 曾导致第二页页脚掉到第 3 页）；打印时 `.hz-sheet .hz-body { height: 250mm }` 不变，每页行数不受影响。
   **数学专项练习纸打印高度**：打印态 `.arith-sheet { min-height: 268mm }`（`@page` 12 mm 边距内 273 mm 版心；
@@ -493,13 +494,11 @@
 - **小册子**：复用 `booklet.js` 的 `buildBooklet({ practicePages, withCover })` 与 `bookletPracticePage()`；封面开关即
   `withCover`（`cover=0` 时 `cover=0`，第 1 页练习直接位于首张正面右侧，页序与补齐规则不变）；封面文案见 `hanziCoverMeta()`。
   **无实际内容的补齐页不显示**（2027-01-01 定稿，取代「补齐页用空白格子填满」）：`buildBooklet()` 仍把总页数补齐到 4 的倍数
-  以维持骑马钉页序，但 `bookletPageHasContent(booklet, no)`（`padded` 为 false 才有内容）与
-  `bookletSheetHasContent(booklet, sheet)`（印张正反面 4 个页位至少一个有内容）用于判定显示：
-  `HanziBookletSheet` 给补齐页位渲染空的 `.imposition__slot--blank` 占位（尺寸不变、无任何格子），
-  `ChineseHanziView` 的 `displaySheets`（双面）/ `sequentialSheets`（单面）过滤掉整张无内容的印张并重排 caption 序号，
-  `sheetCount` 取过滤后的张数。典型场景：默认看拼音写词带封面时只有 1 页练习 + 1 页封面，
-  单面打印不再出现「第 3 页 | 第 4 页」的空白纸（2 张 → 1 张）；双面唯一印张 front [4,1] / back [2,3] 保留，
-  其中第 3、4 页留白。`HanziPage` 的 `filler` prop 已移除，整页空白格填充只作用于有内容的练习页。
+  以维持骑马钉页序，`bookletPageHasContent(booklet, no)`（`padded` 为 false 才有内容）与
+  `bookletSheetHasContent(booklet, sheet)`（印张正反面 4 个页位至少一个有内容）判定内容并供校验：
+  `HanziBookletSheet` 给补齐页位渲染空的 `.imposition__slot--blank` 占位（尺寸不变、无任何格子）。
+  视图只取整册第 1 张印张（`firstSheet = booklet.sheets[0]`，`side="front"`），预览与打印同一张。
+  `HanziPage` 的 `filler` prop 已移除，整页空白格填充只作用于有内容的练习页。
   **每一张有内容的练习页都印满整页格子**：行式题型（字帖 / 带拼音描红 / 看拼音写字）`HanziPage` 固定渲染 `layout.rows` 行，
   内容行之后用空白格填满（`gridRows` computed）；字块题型（按笔顺描红 / 带笔顺描红）有两条补格规则：
   ① **笔顺行／示范行本身也要铺满整行**——每行的笔顺格按 `padStepLine(line, per)` 在行尾补 `0`（空白格，无笔画无序号），
@@ -508,11 +507,11 @@
   ② 字块下方按 `blockFillerRowCount(layout, blocks) = floor((bodyH - 已用高度) / rowH)` 补空白田字格行
   （`blockFillerRows` computed，`.hz-rows--fill`，剩余不足一行不补）——自定义内容再少页面也不留大片空白。
   数据层 `doc.pages[i].rows` 仍只存有内容的行（分页、计数不受影响），补空在组件渲染时完成。
-  **双面打印**复用模板库骑马钉印张规则（`buildBooklet().sheets` 的 front / back 两面），`rotate=1` 给背面套 `rotate(180deg)`。
-  **单面打印（`sides=single`）不做骑马钉重排**：视图用 `sequentialSheets` 按自然页序每 2 页并排拼一张 A4 横向印张
-  （第 1 页 | 第 2 页、第 3 页 | 第 4 页……），`HanziBookletSheet` 传 `sequential`、`side="front"`，caption 不出现「第 N 张 · 反面」，
-  底部只留一个「打印小册子（N 张 A4）」按钮（`printPaper('all')`）；`sheetCount` computed 在单面时取顺序印张数，
-  `sidesHint` 与 `summaryText` / `actionsSummary` 同步。模板库工作台已取消单双面与分批打印，只输出第 1 张印张正面，两者不要混。
+  **只输出第 1 张**（2027-01-02 定稿，与模板库工作台一致）：预览与打印都只渲染整册第 1 张 A4 横向印张正面
+  （`firstSheet = booklet.sheets[0]`、`side="front"`），底部按钮「打印小册子（第 1 张 A4）」（`printPaper()`）；
+  不再提供打印面 / 背面方向设置，URL 与打印记录也不带 `sides` / `rotate` 参数（旧链接忽略）。
+  `HanziBookletSheet` 不渲染 `.imposition__caption` 整册页序标注，封面不传页数、练习页脚不带整册页码
+  （A4 页脚仍显示「第 x 页 / 共 y 页」）；`summaryText` / `actionsSummary` 只提示「仅打印第 1 张 A4 印张」。
   **预览窗口栏**：A4 横向印张 297 mm ≈ 1123 px，而 1240 px 容器下 `.practice-main` 只有 844 px，右侧会被
   `.imposition-scroll` 裁掉、需左右拖动才能看全（也是「汉字描红（带拼音）／看拼音写字右边线条被裁剪」的根因）。
   小册子模式给根节点加 `.hz-page--wide`，`@media screen and (min-width: 1320px)` 下把 `.practice-layout` 用
@@ -524,17 +523,17 @@
   `.practice-layout` 右边界推出视口，导致**整页出现横向滚动条**（1600px 视口实测溢出 144px）。
   物理约束：320px 设置卡 + 28px 间距 + 1123px 印张 = 1471px，约需 1574px 以上视口才能完整显示印张，
   中等视口由 `.imposition-scroll` 内部滚动兜底（不得外溢成整页滚动条）。
-  **印张 caption 固定**：`.imposition__caption` 用 `position: sticky; left: 0; width: fit-content`（打印时 `.no-print` 隐藏），
-  拖动预览图时标题条停在预览栏左侧，不随印张移动（模板库小册子预览同样受益）。
+  **不显示整册页序标注**（2027-01-02）：`BookletSheet` / `HanziBookletSheet` 不再渲染 `.imposition__caption`（第 N 张 · 正面 · 左 第 x 页 | 右 第 y 页），
+  相关 CSS 同步清理，预览与打印都只显示这一张纸本身。
   **取消滑块、改为鼠标直接拖动预览图**：`.imposition-scroll` 仍保留 `overflow-x: auto`（拖动改的是 `scrollLeft`，
-  caption 的 sticky、滚轮横向滚动与触屏原生横滑都依赖它是 scroll container），只把滑块视觉隐藏
+  滚轮横向滚动与触屏原生横滑都依赖它是 scroll container），只把滑块视觉隐藏
   （`scrollbar-width: none` + `::-webkit-scrollbar { display: none }`）。语文专项页与趣味数学
   （`.arith-scroll--fun`）的容器都挂 `v-drag-scroll`（`composables/dragScroll.js`）：按住左键拖动改 `scrollLeft`，`is-draggable` / `is-dragging` 控制
   `grab` / `grabbing` 光标与 `user-select: none`；表单元素、链接、按钮与触屏不接管，拖动后的第一个 click 在捕获阶段吞掉。
   模板库工作台预览不挂 `v-drag-scroll`，改由 `.tplw-sheet__inner { pointer-events: none }` 禁用纸面指针事件。
-  **显示总页数只算有内容的页**：补齐页留白不显示后，`HanziBookletSheet` 的 `contentTotal = booklet.rawTotal`
-  （= 封面 + 练习页）传给 `HanziPage` 页脚与 `HanziCover`，视图的 `summaryText` / `actionsSummary` 也用 `b.rawTotal`；
-  再用 `booklet.total`（含补齐页）会出现「只有 1 张 A4 却显示共 4 页」。补齐页数只在括号说明里单独列出。
+  **整册页序与页数不显示**（2027-01-02）：小册子只打第 1 张后，界面不再暴露整册页码 / 页数——`HanziBookletSheet` 无
+  `.imposition__caption`、`HanziCover` 不显示「共 N 页 · 练习 N 页」、`HanziPage` 小册子页脚不显示「第 N 页 / 共 N 页」；
+  视图摘要只提示「仅打印第 1 张 A4 印张」。`booklet.rawTotal`（= 封面 + 练习页）仍是数据层的有内容总页数。
   **描红颜色**：`--hz-trace: #c4c4c4`、`--hz-trace-soft: #e4e4e4` 为浅灰（原为淡红），打印靠 `print-color-adjust: exact` 保留。
 - 样式在 `main.css` 的「语文专项练习：汉字书写」段（`.hz-scroll`、`.hz-sheet`、`.hz-rows/.hz-row`、`.hz-unit/.hz-py/.hz-cell`、
   `.hz-glyph`、`.hz-step__no`、`.hz-block*`、`.hz-cover`，以及括号格 `.pw-rows/.pw-row/.pw-row--blank/.pw-word/.pw-word--blank/.pw-slot/.pw-pinyin/.pw-write/.pw-input`），
@@ -551,14 +550,14 @@
   空白括号组含组间距后总宽不超版心、看拼音写词「一个词一组括号」几何（slotW / slotGap / padX / wordGap / maxSlotsPerRow / blankGroups / 字号）、
   `pinyinWordWidth` / `packPinyinRows`（整词换行、超长词分段、行宽不超版心）/ `blankGroupPlan`（每组 1–4 位、位数和 = 每行最大位数、组宽和不超版心）×
   两种版式的流式排行与分页、小册子含封面 / 不含封面页数与印张页序、关闭封面补齐页布局、
-  第 8 节「无内容补齐页不显示」（`bookletPageHasContent` / `bookletSheetHasContent`、单双面印张过滤后每张至少含一个有内容页位、
-  单面显示印张页序连续且末张有内容）、第 9 节「显示口径」（`rawTotal = practice + cover`、有内容页数等于 rawTotal、
-  源码断言页脚传 `contentTotal` / 摘要用 `b.rawTotal` / caption sticky / 预览栏左右对称扩展 /
+  第 8 节「无内容补齐页不显示」（`bookletPageHasContent` / `bookletSheetHasContent` 判定与印张内容校验）、
+  第 9 节「显示口径」（`rawTotal = practice + cover`、有内容页数等于 rawTotal、
+  源码断言小册子无整册页序标注 / 封面无页数 / 练习页脚无整册页码 / 只输出第 1 张 / 无打印面与背面方向设置 / 预览栏左右对称扩展 /
   滑块隐藏与 `overflow-x: auto` 保留 / 两处预览栏都挂 `v-drag-scroll` / 拖拽改 `scrollLeft` / 触屏与交互元素不劫持）、
   第 10 节「保留重复汉字自动分页」（5 汉字题型 × 2 版式下全部汉字按序排入各页、单页行数不超版面、行数分页数量 = `ceil(字数 / rows)`、
   122 字典型值 A4 7 页 / 小册子 11 页 3 张印张、侧栏提示不再写「不同汉字」）（约 16.97 万断言）。
   无头回归需核对：A4 PDF 页数与 MediaBox（纵向 594.96×841.92 pt，一页一纸）、小册子 PDF（横向 841.92×594.96 pt，
-  双面 = 印张数、单面顺序 = 过滤后的自然序印张数）、单面顺序预览（无「第 N 张 · 反面」、页序 1→2→3→4、6 种题型 0 越界）、
+  语文专项 / 模板库小册子预览与打印均为 1 页、无 `.imposition__caption` 整册页序与封面页数）、
   预览栏完整显示印张（`.imposition-scroll` 无横向滚动）、描红为浅灰、封面开关（补齐页为空白占位 `.imposition__slot--blank`、整张无内容印张不显示）、看拼音写词一个词一组括号
   （`.pw-bracket` 数为 0、组内多位共用一个括号、组内无隔开、无四线格 `.hz-py` 数为 0）、空白行按 `blankGroups` 印满空白括号组
   （A4 4+4+4、小册子 4+3）、逐位打字（输入一个字居中、多字取末字、已填计数与「清空所填」、拼音与输入框中心偏差 < 0.6 px、
@@ -581,13 +580,14 @@
 反面 左 = 2k + 2、右 = 总页数 − 2k − 1。对折后第 1 页在封面位、末页在封底位。
 总页数补齐到 4 的倍数；`withCover: false` 时不加封面，由练习页单独补齐。
 
-组件：`BookletCover.vue`（封面）、`BookletSheet.vue`（一张印张的一面，含中缝折线与页序标注）、
+组件：`BookletCover.vue`（封面）、`BookletSheet.vue`（一张印张的一面，含中缝折线，不显示整册页序标注）、
 `PaperSheet.vue` 的 `variant="booklet"`（练习页，不设页眉，版面全部留给书写）。
 
 纸张模板页脚仅显示纸名 / 格距与品牌标，**不显示「第几页 / 共几页」**（2027-01-02 用户要求）。
 
 全站模板小册子统一固定 **32 页练习页**（`PRACTICE_PAGES = 32`），取消练习页数选择，URL / 打印记录也不再带 `pages` 参数；
 拼版按含封面 36 页 / 9 张 A4、无封面 32 页 / 8 张 A4 推导第 1 张印张的页序，但**预览与打印都只输出第 1 张 A4 横向印张正面（1 页）**，
+印张不显示整册页序标注（`.imposition__caption`），封面不显示「共 N 页 · 练习 N 页」，练习页脚不显示页码；
 右侧仅保留一个「打印这张纸」按钮，不提供翻页、正反面切换、单双面选择与背面旋转开关；打印记录摘要记「（仅打印第 1 张）」、`printScope` 为「打印这张纸」。
 工作台支持链接直达：`/templates?pick=tianzi-book&format=booklet&cover=0`。
 
@@ -612,11 +612,10 @@
    内容会落回默认纵向 `@page`，在打印预览末尾多出一张纵向空白页。`@media print` 还取消了
    `.app-shell { min-height: 100vh }`，并隐藏注入 `#app` 根下的非 `.app-shell` 节点。
 
-语文专项练习（`/chinese/hanzi`）双面打印选**短边翻转**（沿竖直边翻面），对折后页序才正确，设置卡提供「背面旋转 180°」开关兜底；
-打印机不支持双面时可切 `sides=single`，顶部拆成「第 1 步 · 打印正面」「第 2 步 · 打印反面」两批，
-由 `printMode`（`all` / `front` / `back`）配合 `@media print` 下的 `.imposition-scroll--front/back` 隐藏另一半。
-模板库工作台（`/templates`）已收敛为**预览与打印均只输出第 1 张 A4 印张正面（1 页）**，不再使用分批打印与背面旋转。
-隐藏其中一半时用 `.imposition:not(:first-child) { break-before: page; }` 而非 `break-after`，最后一个可见印张才不会带出空白页。
+语文专项练习（`/chinese/hanzi`）与模板库工作台（`/templates`）一样，小册子**只输出整册第 1 张 A4 印张正面（1 页）**：
+预览与打印同一张，不提供打印面 / 背面方向设置，也没有分批打印、`printMode` 与 `.imposition-scroll--front/back` 过滤；
+旧链接里的 `sides` / `rotate` 参数被忽略。
+`.imposition:not(:first-child) { break-before: page; }` 而非 `break-after`，避免最后一个印张之后多出空白页。
 改动打印相关 CSS 后，务必用 `msedge --headless --print-to-pdf` 导出 PDF 核对页数与 MediaBox，
 不要只看屏幕预览。
 
@@ -772,7 +771,7 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
     `.imposition__caption` 原为 static 且宽度占满滚动容器，横滚时随印张一起移出视野；改为
     `position: sticky; left: 0; width: fit-content` 后固定不动（模板库小册子共用此类）。
     补齐页留白不显示后，页脚 / 封面 / 侧栏摘要若仍用 `booklet.total`（含补齐页），「只有 1 张 A4」会显示共 4 页；
-    统一改用 `rawTotal`（= 封面 + 练习页）。打印还需把 `.imposition-scroll` 的 `padding-bottom: 8px` 归零，
+    统一改用 `rawTotal`（= 封面 + 练习页）（2027-01-02 起小册子只打第 1 张，整册页数已不显示，rawTotal 仅留数据层校验）。打印还需把 `.imposition-scroll` 的 `padding-bottom: 8px` 归零，
     否则印张容器高 802 px > 页高 793.7 px，多印一张 A4 纵向空白页。
 16. **隐藏滚动条滑块 ≠ 取消滚动容器；CDP 合成鼠标事件必须带 `button:'left'` 才会派发 `pointerup`**
     用户要求「预览图可直接用鼠标点击左右拖动、取消滑块拖动」，正解是 CSS 只隐藏滑块视觉、`overflow-x: auto` 保留，
@@ -935,8 +934,8 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
 - 前台题库为静态数据（6708 题，每年级每科每题型 ≥100 题，各卷型在本年级范围内均可凑足题量）；
   已按人教版（数学 2024 / 统编语文 / 新起点英语一起点）完成知识点对齐与答案解析补强，但**尚未逐题经一线教师审校**；
   `npm run build` 仍会提示 `bank-questions` chunk >500 kB（题库约 1.85 MB、gzip 约 213 kB），但它是进入学科/试卷/专项时才按需加载的异步 chunk，首屏入口仅约 41 kB + vendor 93 kB
-- 小册子拼版只做了屏幕预览与 PDF 导出验证，**未在实体打印机上验证**；双面翻转方向因驱动而异，
-  语文专项练习设置卡中的「背面旋转 180°」开关是兜底手段，首次打印建议先打一张试样
+- 小册子拼版只做了屏幕预览与 PDF 导出验证，**未在实体打印机上验证**；已改为只输出第 1 张 A4 印张正面，
+  不再有双面翻转方向问题，首次打印仍建议先打一张试样
 - 专项练习有独立校验脚本 `npm run verify:arith` / `verify:practice` / `verify:hanzi`，题库靠 `verify:bank`，认证与云同步靠 `manage.py test accounts` 与 `verify:auth`（手机号短信本地走 console 后端，生产走 `SMS_HTTP_URL` 网关）
 - 汉字笔顺字形数据来自 `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`public/hanzi-data/ARPHICPL.TXT`），
   正式对外发布前需遵守该授权（保留授权文本，不得单独售卖字形数据）；多音字仅对「了 → le」做了覆盖，其余取单字最常用读音
