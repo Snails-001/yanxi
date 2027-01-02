@@ -1893,33 +1893,6 @@ details.fold > .fold__body {
   background: #ecebe4;
   scrollbar-width: thin;
 }
-.tplw-preview-side {
-  display: flex;
-  align-items: center;
-  width: max-content;
-  margin: 0 auto 18px;
-  padding: 3px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.tplw-preview-side button {
-  padding: 6px 14px;
-  font-family: var(--sans);
-  font-size: 12.5px;
-  color: var(--ink-2);
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.tplw-preview-side button:hover { color: var(--ink); }
-.tplw-preview-side button.is-active { background: var(--ink); color: var(--paper); font-weight: 600; }
-.tplw-preview-side button:disabled { opacity: 0.35; cursor: not-allowed; }
-.tplw-preview-page { padding: 0 8px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
-.tplw-preview-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--line-strong); }
-
 .tplw-canvas {
   display: flex;
   flex-direction: column;
