@@ -10,7 +10,7 @@
   --wash: #f3f0e9;
   --ink: #1b1a17;
   --ink-2: #46433d;
-  --ink-3: #77736a;
+  --ink-3: #6e6a60;
   --line: #e2ded4;
   --line-strong: #c8c2b4;
   --accent: #9a3b2a;
@@ -531,11 +531,29 @@ button.nav__link {
   border: 1px solid var(--line-strong);
   border-radius: 0;
 }
+/* 下拉框与文本输入观感统一：去掉系统原生箭头，改画墨色细箭头（发丝线风格） */
+.select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%231b1a17' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
 .input:focus,
 .select:focus,
 .textarea:focus {
   outline: 2px solid var(--ink);
   outline-offset: -1px;
+}
+/* 键盘导航焦点环（鼠标点击不触发）：朱砂 2px，保证 Tab 遍历全程可见 */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 /* 筛选条里的下拉框：与紧凑按钮同高 */
 .select--compact {
@@ -2182,7 +2200,7 @@ details.fold > .fold__body {
 /* 示意图：黑白线稿 SVG，颜色一律 currentColor（打印即黑色），图为 data/word-figures.js 生成的字符串 */
 .word-fig { margin: 0; }
 .word-fig__canvas { border: 1px solid var(--line); padding: 6px 8px; background: var(--surface); }
-.word-fig__cap { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--ink-3); }
+.word-fig__cap { margin-top: 4px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
 .wf { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; color: var(--ink); }
 .wf-t { font-family: var(--sans); font-size: 10px; fill: currentColor; }
 .wf-s { font-family: var(--sans); font-size: 9px; fill: currentColor; }
