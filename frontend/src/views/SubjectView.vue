@@ -412,7 +412,16 @@ watch(pendingRestore, (val) => {
                 </thead>
                 <tbody>
                   <tr v-for="m in currentGrade.modules" :key="m.name">
-                    <th>{{ m.name }}</th>
+                    <th>
+                      {{ m.name }}
+                      <RouterLink
+                        v-if="subjectKey === 'chinese' && m.name === '说话与写话'"
+                        class="xh-guide-link"
+                        :to="{ path: '/chinese/xiehua', query: { grade: '1' } }"
+                      >
+                        看图写话专项
+                      </RouterLink>
+                    </th>
                     <td>{{ m.desc }}</td>
                     <td class="num">{{ m.lessons }} 课时</td>
                   </tr>

@@ -48,6 +48,19 @@ SOURCE_FILES = [
     'frontend/src/components/PaperSheet.vue',
 ]
 
+# 由数据层动态拼接、源码里不以完整字面量出现的标题：
+# 看图写话练习纸标题 = '看图写话 · ' + xiehua.js 专题 label（见 buildXiehuaSheet）
+EXTRA_TITLE_TEXTS = [
+    '看图写话 · 四素句',
+    '看图写话 · 看图找要素',
+    '看图写话 · 观察顺序',
+    '看图写话 · 把句子写具体',
+    '看图写话 · 动作与细节',
+    '看图写话 · 想象补白',
+    '看图写话 · 多幅图接龙',
+    '看图写话 · 格式与修改',
+]
+
 OUT = ROOT / 'src' / 'data' / 'serif-glyphs.js'
 WEIGHT = 600
 
@@ -56,6 +69,10 @@ def collect_chars() -> list[str]:
     chars: set[str] = {' '}
     for rel in SOURCE_FILES:
         text = (REPO / rel).read_text(encoding='utf-8')
+        for ch in text:
+            if ord(ch) > 127 or 33 <= ord(ch) < 127:
+                chars.add(ch)
+    for text in EXTRA_TITLE_TEXTS:
         for ch in text:
             if ord(ch) > 127 or 33 <= ord(ch) < 127:
                 chars.add(ch)

@@ -359,6 +359,14 @@ const gradeQuery = computed(() => gradeParam())
 const guideLink = computed(() => ({ path: '/chinese', query: { ...gradeQuery.value, tab: 'guide' } }))
 const questionsLink = computed(() => ({ path: '/chinese', query: { ...gradeQuery.value, tab: 'questions' } }))
 const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQuery.value } }))
+// 同级专项切换：看图写话只支持一、二年级，其余年级不带 grade 参数（落到默认一年级）
+const xiehuaLink = computed(() => {
+  const g = Number(route.query.grade)
+  return {
+    path: '/chinese/xiehua',
+    query: g === 1 || g === 2 ? { grade: String(g) } : {},
+  }
+})
 </script>
 
 <template>
@@ -387,6 +395,11 @@ const paperLink = computed(() => ({ path: '/chinese/paper', query: { ...gradeQue
 
       <section class="section tab-panel">
         <div class="wrap">
+          <div class="practice-switch no-print" role="tablist" aria-label="语文专项练习">
+            <span class="practice-switch__item is-active" aria-current="page">汉字书写</span>
+            <RouterLink :to="xiehuaLink" class="practice-switch__item">看图写话</RouterLink>
+          </div>
+
           <div class="type-bar no-print" role="tablist" aria-label="汉字练习题型">
             <button
               v-for="t in hanziTypes"

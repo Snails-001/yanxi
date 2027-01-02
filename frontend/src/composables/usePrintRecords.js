@@ -26,7 +26,7 @@ function subjectName(key) {
 const ALLOWED_PATHS = new Set([
   '/', '/math', '/chinese', '/english',
   '/math/paper', '/chinese/paper', '/english/paper',
-  '/math/arith', '/chinese/hanzi', '/templates', '/contact',
+  '/math/arith', '/chinese/hanzi', '/chinese/xiehua', '/templates', '/contact',
 ])
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 

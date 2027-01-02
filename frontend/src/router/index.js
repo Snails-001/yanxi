@@ -8,6 +8,7 @@ const SubjectView = () => import('../views/SubjectView.vue')
 const SubjectPaperView = () => import('../views/SubjectPaperView.vue')
 const MathArithView = () => import('../views/MathArithView.vue')
 const ChineseHanziView = () => import('../views/ChineseHanziView.vue')
+const ChineseXiehuaView = () => import('../views/ChineseXiehuaView.vue')
 const TemplatesView = () => import('../views/TemplatesView.vue')
 const ContactView = () => import('../views/ContactView.vue')
 const LoginView = () => import('../views/LoginView.vue')
@@ -73,6 +74,12 @@ const routes = [
     name: 'chinese-hanzi',
     component: ChineseHanziView,
     meta: { title: '语文专项练习' },
+  },
+  {
+    path: '/chinese/xiehua',
+    name: 'chinese-xiehua',
+    component: ChineseXiehuaView,
+    meta: { title: '看图写话' },
   },
   { path: '/templates', name: 'templates', component: TemplatesView, meta: { title: '模板库' } },
   { path: '/contact', name: 'contact', component: ContactView, meta: { title: '联系' } },

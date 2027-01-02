@@ -3335,6 +3335,197 @@ details.fold > .fold__body {
 /* 小册子封面（沿用 .booklet-cover，仅练习内容摘要行略收紧） */
 .hz-cover .booklet-cover__note { font-size: 7.5pt; line-height: 1.55; }
 
+/* ---------- 语文专项练习：看图写话（ChineseXiehuaView / XiehuaPaper） ---------- */
+/* 语文专项二级切换条（汉字书写 | 看图写话），两页顶部同一套按钮语言 */
+.practice-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.practice-switch__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.practice-switch__item:hover { background: var(--wash); }
+.practice-switch__item.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* 学科页「说话与写话」模块行的直达链接 */
+.xh-guide-link {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--accent-ink);
+  border-bottom: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+/* 左侧选图：2 列缩略图（760 × 560 线稿） */
+.xh-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.xh-figs__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.xh-figs__item:hover { background: var(--wash); }
+.xh-figs__item.is-active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--wash); }
+.xh-figs__thumb { display: block; aspect-ratio: 760 / 560; background: #fff; border: 1px solid var(--line); overflow: hidden; }
+.xh-figs__thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.xh-figs__name { font-size: 12px; line-height: 1.35; }
+
+.xh-frame-list { margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.xh-frame-list li { position: relative; padding-left: 10px; line-height: 1.55; list-style: none; }
+.xh-frame-list li::before { content: "·"; position: absolute; left: 0; font-weight: 700; }
+
+/* 右栏在线写话工作区 */
+.xh-work { display: flex; flex-direction: column; gap: 18px; }
+.xh-figure { margin: 0; border: 1px solid var(--line); background: var(--surface); }
+.xh-figure__canvas { display: flex; align-items: center; justify-content: center; width: 100%; background: #fff; border-bottom: 1px solid var(--line); overflow: hidden; }
+.xh-figure__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.xh-figure__cap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 10px 16px; font-size: 13px; color: var(--ink-2); }
+.xh-figure__title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.xh-figure__meta { color: var(--ink-3); }
+
+.xh-scaffold { margin: 0; padding: 16px 18px; }
+.xh-scaffold__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 8px; }
+.xh-scaffold__title { margin: 0; font-size: 16px; }
+.xh-steps { margin: 0 0 10px; padding-left: 20px; list-style: decimal; font-size: 14px; line-height: 1.75; color: var(--ink); }
+.xh-steps li { list-style: decimal; }
+.xh-framebox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.xh-framebox__label { font-size: 12px; color: var(--ink-3); }
+.xh-frame { display: inline-block; padding: 3px 10px; border: 1px dashed var(--line-strong); background: var(--wash); font-size: 13px; line-height: 1.5; color: var(--ink); }
+
+.xh-writecard { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; }
+.xh-writecard__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.xh-writecard__head h3 { margin: 0; font-size: 16px; }
+/* 写话输入框：楷体，首行自动空两格（text-indent: 2em），与纸上写话格习惯一致 */
+.xh-input {
+  display: block;
+  width: 100%;
+  min-height: 196px;
+  resize: vertical;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", var(--serif);
+  font-size: 18px;
+  line-height: 2;
+  letter-spacing: 0.04em;
+  text-indent: 2em;
+  color: var(--ink);
+}
+.xh-writecard__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 10px; }
+.xh-writecard__btns { display: flex; gap: 8px; }
+.xh-writecard__btns .btn { padding: 7px 16px; font-size: 13px; }
+
+.xh-check { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; }
+.xh-check__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+.xh-check__head h3 { margin: 0; font-size: 16px; }
+.xh-clues { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.xh-clue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+.xh-clue.is-ok { border-color: var(--ink); background: var(--wash); color: var(--ink); }
+.xh-clue__mark { font-weight: 700; }
+.xh-clue__state { margin-left: 2px; font-size: 11px; color: var(--ink-3); }
+.xh-clue.is-ok .xh-clue__state { color: var(--ink-2); }
+.xh-check__note { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.xh-tips { margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--ink); }
+.xh-tips li { position: relative; padding-left: 14px; line-height: 1.65; list-style: none; }
+.xh-tips li::before { content: "·"; position: absolute; left: 2px; font-weight: 700; color: var(--accent-ink); }
+.xh-check__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; }
+@media (min-width: 900px) {
+  .xh-check__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+.xh-check__sub { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.xh-check__item { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 13.5px; line-height: 1.5; cursor: pointer; border-bottom: 1px dashed var(--line); }
+.xh-check__item:last-child { border-bottom: 0; }
+.xh-check__item input { margin-top: 2px; accent-color: var(--ink); }
+.xh-check__item.is-done { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.xh-stars__row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 0; }
+.xh-stars__label { width: 34px; font-size: 13px; font-weight: 700; }
+.xh-stars__btns { display: inline-flex; gap: 2px; }
+.xh-stars__btn { padding: 0 1px; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--line-strong); cursor: pointer; }
+.xh-stars__btn.is-on { color: var(--accent); }
+.xh-stars__hint { flex: 1 1 100%; padding-left: 42px; }
+
+.xh-sample { margin: 0; padding: 14px 18px; }
+.xh-sample__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.xh-sample__head h3 { margin: 0; font-size: 15px; }
+.xh-sample__head .btn { padding: 5px 12px; font-size: 12px; }
+.xh-sample__text {
+  margin: 10px 0 0;
+  font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", var(--serif);
+  font-size: 15px;
+  line-height: 1.9;
+  text-indent: 2em;
+  color: var(--ink);
+}
+.xh-sample__hint { margin: 8px 0 0; }
+
+/* A4 练习纸预览 */
+.xh-paper-preview { margin-top: 24px; }
+.xh-paper-preview__label { max-width: 210mm; margin: 0 auto 10px; font-size: 12px; color: var(--ink-3); text-align: center; }
+
+/* 看图写话 A4 练习纸（复用 .hz-sheet / .hz-sheet__head / .hz-sheet__foot / .hz-unit / .hz-cell） */
+.xh-sheet .hz-body { display: flex; flex-direction: column; }
+.xh-paper__figure { flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.xh-paper__figure img { display: block; width: auto; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
+.xh-paper__caption {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  font-family: var(--sans);
+  font-size: 8pt;
+  line-height: 1;
+  color: #333;
+}
+.xh-paper__caption-meta { color: #666; }
+.xh-paper__scaffold {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8mm;
+  padding: 0 1mm;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 8pt;
+  line-height: 1.35;
+  color: #222;
+}
+.xh-paper__line { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6mm 2.2mm; }
+.xh-paper__tag { flex: none; font-weight: 700; color: #000; }
+.xh-paper__line--tip { color: #555; }
+.xh-write { flex: none; width: max-content; margin: 0 auto; }
+.xh-write .hz-row { margin: 0; }
+/* 第一行前两格斜纹标出「开头空两格」 */
+.xh-write .xh-write__indent .hz-cell {
+  background-image: repeating-linear-gradient(135deg, #fff 0, #fff 1.6mm, #e8e8e8 1.6mm, #e8e8e8 2.2mm);
+}
+
 /* ---------- 历史记录（内部沿用 print-records 命名；全科目通用，仅屏幕显示） ---------- */
 .pr-mask {
   position: fixed;
@@ -3629,6 +3820,11 @@ details.fold > .fold__body {
     margin-top: 0;
   }
   .hz-sheet .hz-body { height: 250mm; }
+  /* 看图写话：只打印 A4 练习纸（在线写话工作区隐藏），纸面 269 mm 落在 273 mm 版心内正好 1 页 */
+  .xh-work { display: none !important; }
+  .xh-paper-preview { margin-top: 0; }
+  .xh-sheet,
+  .xh-sheet .xh-paper__figure img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hz-glyph,
   .hz-fallback { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hz-booklet-page { break-inside: avoid; page-break-inside: avoid; }

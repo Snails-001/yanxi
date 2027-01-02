@@ -13,6 +13,7 @@
     "verify:arith": "node scripts/verify-arith.mjs",
     "verify:practice": "node scripts/verify-math-practice.mjs",
     "verify:hanzi": "node scripts/verify-hanzi.mjs",
+    "verify:xiehua": "node scripts/verify-xiehua.mjs",
     "verify:records": "node scripts/verify-print-records.mjs",
     "verify:hardening": "node scripts/verify-hardening.mjs",
     "verify:auth": "node scripts/verify-auth.mjs"

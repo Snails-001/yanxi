@@ -70,12 +70,14 @@
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
     │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供 PrintFoot 与各纸张页脚使用）
     │   │                 PrintTitle（打印标题：屏幕显示文字，打印改画 SVG 字形路径，脱离系统字体）/ PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印；Esc 或点击遮罩空白处关闭）
-    │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ serif-glyphs.js（自动生成的打印标题矢量字形表）/ index.js（题库模块级缓存 + id Map）
+    │   │                 XiehuaFigure（看图写话题图 + 图注）/ XiehuaSelfCheck（线索自查 + 6 项清单 + 三维星级，只提示不打分）/ XiehuaPaper（看图写话 A4 练习纸：复用 .hz-sheet 与 HanziCell）
+    │   ├── data/          math.js / chinese.js / english.js / templates.js / papers.js / arith.js / arith-layout.js / chain.js / muldiv.js / time-convert.js / clock.js / word-problems.js / word-solutions.js / word-figures.js / word-grade.js / math-practice.js / fun-math.js / fun-math-layout.js / fun-math-generate.js / hanzi-practice.js / pinyin-input.js / hanzi-pinyin.js（自动生成）/ xiehua.js（看图写话专题 / 分析 / 版式）/ xiehua-figures.js（14 组线稿图库与线索词、下水文）/ inline-answer.js / booklet.js / labels.js / site.js / site-meta.js（自动生成）/ serif-glyphs.js（自动生成的打印标题矢量字形表）/ index.js（题库模块级缓存 + id Map）
     │   │                  bank/（自动生成的扩充题库：math/chinese/english-bank.js）
-    │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / TemplatesView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
+    │   └── views/         HomeView / SubjectView / SubjectPaperView / MathArithView / ChineseHanziView / ChineseXiehuaView / TemplatesView / ContactView / LoginView / RegisterView / AccountView / VerifyEmailView / ForgotPasswordView / ResetPasswordView / NotFoundView
     ├── public/hanzi-data/ 9529 个汉字的笔顺笔画轮廓 JSON（{p 拼音, s 按笔顺的 SVG path 数组}）+ ARPHICPL.TXT 授权文本
+    ├── public/xiehua/    14 张看图写话线稿 SVG（10 单幅 + 4 多幅，760 × 560，黑线 + 朱砂点，无渐变 / 脚本 / 外链）
     ├── public/fun-math/   4 张「数字开花」底图（flower-1..4-clean.webp 由全图连通域分类只擦文字笔画，轮廓与层级零改动、零残点；flower-1..4.webp 为去水印原图；flower-4-base.webp 为顶部空心字标题原图版；flower-4.webp 为去水印实心字备份）
-    ├── scripts/           题库生成与校验脚本（generate-question-bank.mjs / generate-site-meta.mjs / verify-question-bank.mjs / verify-arith.mjs / verify-math-practice.mjs / verify-hanzi.mjs / verify-print-records.mjs / verify-hardening.mjs / verify-auth.mjs / generate-hanzi-data.mjs / generate-serif-glyphs.py（打印标题矢量字形表，需 fonttools）/ generators/ / data/hanzi-level1.txt 3500 常用字核对基准）
+    ├── scripts/           题库生成与校验脚本（generate-question-bank.mjs / generate-site-meta.mjs / verify-question-bank.mjs / verify-arith.mjs / verify-math-practice.mjs / verify-hanzi.mjs / verify-xiehua.mjs / verify-print-records.mjs / verify-hardening.mjs / verify-auth.mjs / generate-hanzi-data.mjs / generate-serif-glyphs.py（打印标题矢量字形表，需 fonttools）/ generators/ / data/hanzi-level1.txt 3500 常用字核对基准）
     ├── dist/              npm run build 产物
     └── node_modules/
 ```
@@ -104,7 +106,8 @@
 | `/math/paper` `/chinese/paper` `/english/paper` | 试卷页 | 学科页「试卷与练习」页签的独立页面：年级切换、卷型/抽题范围/套号（100 套）、答案预览、打印（试卷+答案 / 只打印试卷 / 只打印参考答案）、卷面预览；**答案直接标在对应题目上**（选择题/填空题填在括号或横线上，计算题填在等号后的作答横线上（不显示问号），判断题填在题干行末括号内（同卷括号右缘对齐），应用题排在题目下方）并附解析，不再有底部「参考答案」列表；**题目后不显示年级标签**（卷头已有年级，跨年级卷也不逐题标）；宽屏同样是左侧 320px 组卷设置卡（卷型、抽题范围、套号、答案开关、卷型说明，底部操作条常驻三个打印按钮）+ 右侧 A4 试卷；顶部导航仍高亮对应学科 |
 | `/math/arith` | 数学专项练习 | 页内 `.type-bar` 七题型：加减练习 / 连加连减 / 乘除练习 / 时间换算 / 认识钟表 / 应用题 / 趣味数学（`?type=arith|chain|muldiv|time|clock|word|fun`）。加减/连加连减/乘除可设类型、横式或竖式、数值范围、进位（退位）规则、题量、行列（行数最多 25 行）；时间换算可选基础/进阶难度（复合单位）；认识钟表可选刻度（整时与半时 / 5 分钟间隔 / 任意）；应用题可按一至六年级适配出题（`grade=1..6`，按年级限可出题型与数字上限）或「不限年级」出 18 类，可选单一类型或「混合生成」，固定每题一行、只调每页行数。屏幕按 A4 纸（210×297mm）排版，答案直接显示在题目中（等号后、竖式横线下方或商的位置、时间括号内、钟面下方、应用题「答：」后），应用题显示答案时在每题下方直接展开示意图与解题思路（图在上、思路在下单列，按年级调整讲解深度），打印「练习 + 答案」时解析同样印在每题下方，无限「换一套」与打印；**趣味数学**（`type=fun`，`card=all|flower-1..4`）为 4 张「数字开花」涂色题卡：底图保留原图线稿轮廓与上下层关系，按正方形原始比例等比缩放为 200×200 mm 居中排入 **A4 横向 297×210 mm** 页面；花心得数按 seed 随机生成且同一张卡内互不重复（题目，始终显示），花瓣算式跟随花心自动生成（答案，可「关闭答案 / 显示答案」），字号与位置由 `fun-math-layout.js` 按原图文字连通域真实包围盒逐个实测标定，可无限「换一套」；底图用全图连通域分类仅清除文字笔画，轮廓与元素上下层关系零改动、零残点，不使用任何遮盖矩形；仅清除四角英文字母水印，第 4 张顶部「数字开花」四个字留外轮廓、去黑色填充（空心字）；预览栏 A4 横向显示、可左键拖动平移，打印跟随答案开关、每页一张 A4 横向；顶部导航高亮数学 |
 | `/templates` | 模板库 | **24 份可打印书写用纸**（不是试卷）的字帖式工作台：顶部分类下拉 + 搜索、中央 A4/小册子真实尺寸等比预览、右侧用纸信息、主题色/线条/背景三组色卡与打印版式；预览与打印均只输出当前这 1 张（小册子为第 1 张 A4 印张正面）；附版式规格与打印注意事项 |
-| `/chinese/hanzi` | 语文专项练习（汉字书写 / 看拼音写词） | 页内 `.type-bar` 六题型：汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词（`?type=zitie|bishun|miaohong-bishun|miaohong-pinyin|pinyin-write|pinyin-word`，默认 `zitie`）。汉字类题型支持自定义练习内容（`content`，输入即预览、按输入顺序保留重复汉字、内容超过一页自动分页、**空行或单独一行 `---` 强制另起一页**、忽略标点字母数字空格，默认 22 字）；带拼音描红与看拼音写字为 14 mm 拼音田字格（上 8 mm 四线三格：顶 / 底实线、中间两条浅色虚线、竖线贯通；拼音按书写规范排——字身占满中格、基线压第三线、单层 ɑ / ɡ，与模板库「拼音田字格本」格线一致）；**看拼音写词**（`pinyin-word`）一个词一组括号（括号里可以有 1 / 2 / 3 / 4 个位，按空格分词决定，组内拼音与拼音之间不隔开）：上方直接印带声调拼音（不用四线格）、每个拼音正下方一个书写位，每个位可单独打字（一位一个字、取最后输入的一个字），打出的字居中显示在该拼音正下方并随纸张打印（作答存内存，侧栏可「清空所填」）；空格分词决定每组几位与组间距（下一组另起一个括号、组间距更大）与整词去重，整词不跨行拆开（超长词按每行最大位数分段、每段各自成组），每行最多 12 位（A4）/ 8 位（小册子）整页印满括号格（空白行按空白括号组填满：A4 4+4+4、小册子 4+3）；输入拼音时音节后数字 1–4 自动标声调、不写数字不标声调，`v` 代 `ü`，也可直接输入汉字自动注音。**所有题型每页都印满整页格子**：自定义内容不够整页时，行式题型余下补空白格（字帖为田字格、看拼音写字 / 带拼音描红为拼音田字格），字块题型（按笔顺 / 带笔顺描红）的笔顺行（按笔顺描红为 13 / 8 格田字格行、带笔顺描红为 13 / 8 格示范田字格行）在行尾补空白格铺满整行，字块下方再按剩余高度补空白田字格行。打印版式 A4 / 32 开小册子（`format=a4|booklet`，`cover=0` 关闭小册子封面），小册子只输出整册第 1 张 A4 横向印张正面（预览与打印同一张）；**无实际内容的补齐页留白、不显示**（骑马钉页数仍补齐到 4 的倍数）；宽屏与数学专项练习同一套侧栏布局（左侧 320px 设置卡：练习内容、打印版式、小册子封面开关、说明卡，底部操作条为打印按钮），右侧按真实尺寸渲染 A4 练习纸或 A4 横向印张；顶部导航高亮语文 |
+| `/chinese/hanzi` | 语文专项练习（汉字书写 / 看拼音写词） | 页内 `.type-bar` 六题型：汉字字帖 / 按笔顺描红 / 汉字描红（带笔顺）/ 汉字描红（带拼音）/ 看拼音写字 / 看拼音写词（`?type=zitie|bishun|miaohong-bishun|miaohong-pinyin|pinyin-write|pinyin-word`，默认 `zitie`）。汉字类题型支持自定义练习内容（`content`，输入即预览、按输入顺序保留重复汉字、内容超过一页自动分页、**空行或单独一行 `---` 强制另起一页**、忽略标点字母数字空格，默认 22 字）；带拼音描红与看拼音写字为 14 mm 拼音田字格（上 8 mm 四线三格：顶 / 底实线、中间两条浅色虚线、竖线贯通；拼音按书写规范排——字身占满中格、基线压第三线、单层 ɑ / ɡ，与模板库「拼音田字格本」格线一致）；**看拼音写词**（`pinyin-word`）一个词一组括号（括号里可以有 1 / 2 / 3 / 4 个位，按空格分词决定，组内拼音与拼音之间不隔开）：上方直接印带声调拼音（不用四线格）、每个拼音正下方一个书写位，每个位可单独打字（一位一个字、取最后输入的一个字），打出的字居中显示在该拼音正下方并随纸张打印（作答存内存，侧栏可「清空所填」）；空格分词决定每组几位与组间距（下一组另起一个括号、组间距更大）与整词去重，整词不跨行拆开（超长词按每行最大位数分段、每段各自成组），每行最多 12 位（A4）/ 8 位（小册子）整页印满括号格（空白行按空白括号组填满：A4 4+4+4、小册子 4+3）；输入拼音时音节后数字 1–4 自动标声调、不写数字不标声调，`v` 代 `ü`，也可直接输入汉字自动注音。**所有题型每页都印满整页格子**：自定义内容不够整页时，行式题型余下补空白格（字帖为田字格、看拼音写字 / 带拼音描红为拼音田字格），字块题型（按笔顺 / 带笔顺描红）的笔顺行（按笔顺描红为 13 / 8 格田字格行、带笔顺描红为 13 / 8 格示范田字格行）在行尾补空白格铺满整行，字块下方再按剩余高度补空白田字格行。打印版式 A4 / 32 开小册子（`format=a4|booklet`，`cover=0` 关闭小册子封面），小册子只输出整册第 1 张 A4 横向印张正面（预览与打印同一张）；**无实际内容的补齐页留白、不显示**（骑马钉页数仍补齐到 4 的倍数）；宽屏与数学专项练习同一套侧栏布局（左侧 320px 设置卡：练习内容、打印版式、小册子封面开关、说明卡，底部操作条为打印按钮），右侧按真实尺寸渲染 A4 练习纸或 A4 横向印张；顶部导航高亮语文。页内顶部有「汉字书写 / 看图写话」切换条（`.practice-switch`，链接带回 `grade`） |
+| `/chinese/xiehua` | 语文专项练习（看图写话） | 与汉字书写共用的专项页：顶部「汉字书写 / 看图写话」切换条，左侧设置（年级 1–2、8 个训练专题、按专题筛选的选图列表、专题说明与句式、打印 / 保存记录），右侧在线写话工作区 + A4 练习纸预览。**8 个训练专题**：四素句 / 看图找要素 / 观察顺序 / 把句子写具体 / 动作与细节 / 想象补白 / 多幅图接龙 / 格式与修改（`?topic=si-su|zhao-yao-su|shun-xu|kuo-ju|dong-zuo|xiang-xiang|duo-tu|ge-shi`）；**14 组线稿图**（10 单幅 + 4 多幅：救小鸟 / 种花 / 帮奶奶提菜 / 整理房间），专题按图标签筛图（多幅接龙仅 4 幅连环图、动作与细节 12 幅、其余 14 幅），图不适用于专题时自动落该专题第一张；`?grade=1|2` 控制句数与字数参考（一年级 2–3 句 15–50 字，二年级 5–8 句 50–120 字）。在线写话区首行空两格（楷体 `text-indent: 2em`），写完点「写完了，自查」给出**只提示线索、不打分**的自查卡（五要素 + 句末标点 / 顺序词 / 对话 / 动作词线索，6 项专题自查清单，内容 / 表达 / 书写三维 1–3 星自评，年级参考长度），范文默认折叠。草稿自动存 `localStorage`（`xiehua:draft:<figure>:<topic>:<grade>`，按账号分桶），切图 / 切专题 / 切年级各自保留。**A4 练习纸** 210 × 297 mm、12 mm 边距：页眉 12 mm（`PrintTitle` 标题「看图写话 · 专题」+ 姓名 / 班级 / 日期）+ 题图 70 mm + 图注 5 mm + 支架 20 mm（想一想 3 问 / 用句式 2 条 / 书写提示）+ 写话格 154 mm（14 mm 田字格 × 13 列 × 11 行 = 143 格，首行前两格斜纹标「空两格」）+ 页脚 6.5 mm，正文 249 ≤ 250 mm，整张 269 mm 落在一页 A4 内，**练习纸不印范文**；打印时只输出练习纸（`.xh-work` 隐藏）。「保存记录 / 打印练习纸」写入历史记录（`source: 'xiehua'`，含写话原文、自查勾选与星级快照，「恢复此套」回填）；顶部导航高亮语文，学科页「学什么」的「说话与写话」行有「看图写话专项」直达链接 |
 | `/contact` | 联系 | 联系方式表、在线留言（提交到后端 `/api/contact/messages/` 写入 ContactMessage 表，本机另存一份历史列表）、常见问题 |
 
 题库数据在 `frontend/src/data/`，共 6708 题：手写题 108 题（3 科 × 6 年级 × 6 题，编号 01–06，保留在各组最前）＋
@@ -496,6 +499,8 @@
   试卷卷头与大题标题、汉字字帖标题、小册子封面标题、模板纸标题）都改用 `<PrintTitle :text="…" />`。
   字形表由 `python scripts/generate-serif-glyphs.py`（需 `fonttools`，默认取 `C://Windows//Fonts//NotoSerifSC-VF.ttf`）
   生成，字符集取自各标题来源源码；改过标题文案后重新运行即可（`verify-hardening.mjs` 会校验常用标题字符在表中）。
+  看图写话练习纸标题 `看图写话 · <专题>` 由数据层拼接、不在源码里以完整字面量出现，字形表脚本用
+  `EXTRA_TITLE_TEXTS` 列出 8 个专题标题补齐字形（`verify-xiehua.mjs` 校验每个标题字都在 `serifGlyphs` 中）。
   `--serif` 现为 `"Noto Serif SC", "Songti SC", "STSong", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif`，
   仅决定屏幕上的衬线字体，不再影响打印标题。
 - **字形数据**：`public/hanzi-data/<字>.json` 为 `{p: 拼音, s: [按书写顺序的笔画轮廓 SVG path]}`，来源为
@@ -593,6 +598,39 @@
   （`.pw-bracket` 数为 0、组内多位共用一个括号、组内无隔开、无四线格 `.hz-py` 数为 0）、空白行按 `blankGroups` 印满空白括号组
   （A4 4+4+4、小册子 4+3）、逐位打字（输入一个字居中、多字取末字、已填计数与「清空所填」、拼音与输入框中心偏差 < 0.6 px、
   输入框 `text-align: center`）、组内位距 < 组间距、1220 px 双栏不溢出、390 px 页面无横向溢出（A4 / 印张在滚动容器内横向滚动）。
+
+### 语文专项练习：看图写话（`/chinese/xiehua`）
+
+- 页面 `views/ChineseXiehuaView.vue`；图库 `data/xiehua-figures.js`（`XIEHUA_FIGURES` 14 项：id / title / panels / image / keywords 五类线索词 / prompts / sample 下水文 / tags）；专题、分析、版式 `data/xiehua.js`；
+  插图 `public/xiehua/<id>.svg`（`kite` `plant-tree` `sweep` `read` `rain` `snowman` `cross-road` `wash-dishes` `rope-skip` `feed-rabbit` 单幅，
+  `bird-rescue` `grow-flower` `help-grandma` `tidy-room` 多幅，`viewBox 0 0 760 560`，仅 `svg/g/path/circle/rect/ellipse`、黑线 + 朱砂点，无渐变 / 脚本 / 外链）。
+- 8 个专题 `xiehuaTopics`（`si-su` 四素句、`zhao-yao-su` 看图找要素、`shun-xu` 观察顺序、`kuo-ju` 把句子写具体、`dong-zuo` 动作与细节、
+  `xiang-xiang` 想象补白、`duo-tu` 多幅图接龙、`ge-shi` 格式与修改），简称 `short` 用于 PickerBar 选项（四素句 / 找要素 / 观察顺序 / 写具体 / 动作细节 / 想象补白 / 多幅接龙 / 格式修改）；
+  每项含 `focus`、`steps[3]`、`frames[2]`、`checkItems[6]`、`gradeTips{1,2}`、`figureOk(fig)`。
+  图库计数：`si-su` 14、`zhao-yao-su` 14、`shun-xu` 14、`kuo-ju` 14、`dong-zuo` 12、`xiang-xiang` 14、`duo-tu` 4、`ge-shi` 14。
+- `analyzeXiehua(text, figure, topic, grade)` 为纯函数，**只提示线索、不打分**：返回 `chars / sentences / paragraphs / sentenceList / hits / missing / orderWords / hasOrder / hasDialogue / verbs / verbCount / endPunct / format / tips / gradeNote`。
+  五要素线索 `XIEHUA_ELEMENTS`（time / place / who / what / feeling）按该图 `keywords` 命中；
+  `hasOrder`：出现「先」时还需另有 `接着/然后/最后/后来`，否则这些顺序词至少 2 个；对话用引号正则；动词用 50 词左右的动作词表；
+  `gradeNote` 文案含「符合 / 超过 / 建议 + 年级标签」，一年级 15–50 字、二年级 50–120 字（图库每篇下水文按二年级参考区间校验，五要素全覆盖、≥ 2 句、句末带标点）。
+- 直达链接参数 `normalizeXiehuaQuery(query)` → `{topicId, figureId, grade}`：非法 topic 回 `si-su`，grade 只认 `'1'` / `'2'`，图不适用于专题时 `resolveXiehuaFigure` 落该专题第一张；视图 `watch(route.query)` 把地址栏补全成规范参数（`router.replace`）。
+- 版式 `buildXiehuaSheet({topicId, figureId, grade})`：`XIEHUA_SHEET = { width: 210, height: 297, pad: 12, contentW: 186, headH: 12, headGap: 1.5, figureH: 70, captionH: 5, scaffoldH: 20, writeH: 154, footH: 6.5 }`，
+  得 `cols = 13`、`rows = 11`、`cell = 14`（复用模板库田字格参数 `HANZI_CELL`）、`gridW = 182`、`gridH = 154`、`bodyH = 249`、`totalH = 269`（≤ 270 预算，一页 A4）。
+  `components/XiehuaPaper.vue` 复用 `.hz-sheet / .hz-sheet__head / .hz-sheet__foot / .hz-cell / HanziCell(mode="blank") / PrintTitle / PrintFoot`，
+  写话格首行前两格加 `.xh-write__indent` 斜纹；页面预览与打印同一组件，打印态 `.xh-work { display: none !important }` 只留练习纸。
+  练习纸标题 `看图写话 · <专题 label>` 在 `serif-glyphs.js` 中由 `EXTRA_TITLE_TEXTS` 补齐字形，打印走 `PrintTitle` 矢量路径。
+- 草稿键 `xiehua:draft:<figure>:<topic>:<grade>`（`scopedKey` 按账号分桶），内容 `{text, checks[6], stars{content,expression,writing}}`；
+  历史记录 `addRecord({ subjectKey: 'chinese', source: 'xiehua', route: { path: '/chinese/xiehua', query }, customData: { xiehuaText, checks, stars, topic, figure, grade }, answerGroups: ['写话原文', '自查与星级'] })`，
+  `usePrintRecords.ALLOWED_PATHS` 已加 `'/chinese/xiehua'`；`pendingRestore` 在当前路由已匹配时直接 `applyRestore`，否则等路由切换后的 watcher 回填。
+- 入口：汉字专项页 `ChineseHanziView.vue` 顶部 `.practice-switch`（`汉字书写` / `看图写话`，链接带 `grade`）；语文「学什么」年级 1 的「说话与写话」行 `SubjectView.vue` 的 `.xh-guide-link`（`/chinese/xiehua?grade=1`）。
+- 样式在 `main.css`「语文专项练习：看图写话」段（`.practice-switch`、`.xh-figs*`、`.xh-work`、`.xh-figure*`、`.xh-scaffold*`、`.xh-steps`、`.xh-framebox / .xh-frame`、`.xh-writecard*`、`.xh-input`、`.xh-check*`、`.xh-clues / .xh-clue*`、`.xh-tips`、`.xh-stars*`、`.xh-sample*`、`.xh-paper-preview*`、`.xh-sheet`、`.xh-paper__*`、`.xh-write*`），
+  打印块追加 `.xh-work { display: none !important }`、`.xh-paper-preview { margin-top: 0 }`、`print-color-adjust: exact`。
+- 校验 `npm run verify:xiehua`（`scripts/verify-xiehua.mjs`，828 项）：8 专题字段与图库筛选、14 张 SVG 白名单与多幅框数、每篇下水文五要素 / 句数 / 标点 / 二年级长度、
+  `analyzeXiehua` 各分支（片段 / 无标点 / 顺序词 / 对话 / 动作词 / 多幅图 / 想象补白 / 格式 / 空文本 / 超长截断）、版式高度与格阵、`normalizeXiehuaQuery`、
+  `usePrintRecords` 存取与去重（模拟 localStorage）、页面与样式接入点、练习纸标题字在 `serifGlyphs` 中。
+  无头回归需核对（2027-01-03 实测 44 项全过）：纸张 210 × 297、页眉 12 / 正文 250 / 页脚 6.5、页脚底 282.25 mm、
+  题图 70 + 图注 5 + 支架 20 + 写话格 153.98 ≈ 249 mm、13 × 11 格单格 14 × 14 mm、首行两格斜纹、PDF 1 页 A4（MediaBox 594.96 × 841.92 pt，含多幅图 / 二年级）、
+  专题 / 年级 / 选图 URL 同步与 8 专题选图数、切图草稿隔离与切回恢复、自查线索 / 清单 / 星级 / 范文折叠、
+  保存记录与「恢复此套」回填、非法参数归一化、汉字专项页切换条互跳与学科页直达链接；打印态标题 glyphs > 0（`PrintTitle` SVG 生效）。
 
 ### 打印版式与小册子拼版
 
@@ -724,6 +762,7 @@ npm run verify:bank # 全量校验人教版对齐、答案解析质量、计算�
 npm run verify:arith # 校验加减练习生成器（1890 组配置、约 7.9 万题逐题复算）
 npm run verify:practice # 校验数学专项（含趣味数学字形位置、算式全量复算与打印分页）
 npm run verify:hanzi # 校验汉字书写 / 看拼音写词专项练习：字形拼音数据、声调解析、括号格版式分页与小册子印张
+npm run verify:xiehua # 校验看图写话专项练习：8 专题 / 14 图库 / 线索分析 / 练习纸版式 / 历史记录存取与页面接入点
 npm run verify:records # 校验全科目打印记录：手动存档、去重持久化、自定义内容快照恢复、路径白名单与原型污染防护
 npm run verify:hardening # 校验全部安全与性能修复（Django 配置、SVG 白名单、本地存储清洗、拆包、防抖与并发队列）
 npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码与云同步：后端接口、短信与邮件配置静态检查 + 前端认证接口与分桶合并动态测试 + 自动运行后端测试套件
@@ -972,7 +1011,7 @@ npm run verify:auth # 校验认证/邮箱与手机号注册/绑定/找回密码�
   `npm run build` 仍会提示 `bank-questions` chunk >500 kB（题库约 1.85 MB、gzip 约 213 kB），但它是进入学科/试卷/专项时才按需加载的异步 chunk，首屏入口仅约 41 kB + vendor 93 kB
 - 小册子拼版只做了屏幕预览与 PDF 导出验证，**未在实体打印机上验证**；已改为只输出第 1 张 A4 印张正面，
   不再有双面翻转方向问题，首次打印仍建议先打一张试样
-- 专项练习有独立校验脚本 `npm run verify:arith` / `verify:practice` / `verify:hanzi`，题库靠 `verify:bank`，认证与云同步靠 `manage.py test accounts` 与 `verify:auth`（手机号短信本地走 console 后端，生产走 `SMS_HTTP_URL` 网关）
+- 专项练习有独立校验脚本 `npm run verify:arith` / `verify:practice` / `verify:hanzi` / `verify:xiehua`，题库靠 `verify:bank`，认证与云同步靠 `manage.py test accounts` 与 `verify:auth`（手机号短信本地走 console 后端，生产走 `SMS_HTTP_URL` 网关）
 - 汉字笔顺字形数据来自 `hanzi-writer-data@2.0.1`（Make Me a Hanzi，Arphic 授权，`public/hanzi-data/ARPHICPL.TXT`），
   正式对外发布前需遵守该授权（保留授权文本，不得单独售卖字形数据）；多音字仅对「了 → le」做了覆盖，其余取单字最常用读音
 - 无 CI；部署配置已加入 `Dockerfile` / `docker-compose.yml` / `.dockerignore` / `deploy/nginx.conf`（含 `nginx.https.conf.example`）与 `.env.example`，步骤见 `DEPLOY.md`。本机（Windows 开发机）未安装 Docker，Docker 文件与镜像构建**尚未在 Docker 环境实测**，改动后请在服务器上 `docker compose up -d --build` 验证
