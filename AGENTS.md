@@ -581,7 +581,10 @@
 组件：`BookletCover.vue`（封面）、`BookletSheet.vue`（一张印张的一面，含中缝折线与页序标注）、
 `PaperSheet.vue` 的 `variant="booklet"`（练习页，不设页眉，版面全部留给书写）。
 
-详情页支持链接直达：`/templates/tianzi-book?format=booklet&pages=20&cover=0&rotate=1&sides=single`。
+纸张模板页脚仅显示纸名 / 格距与品牌标，**不显示「第几页 / 共几页」**（2027-01-02 用户要求）。
+
+工作台支持链接直达：`/templates?pick=tianzi-book&format=booklet&pages=20&cover=0&rotate=1&sides=single`；
+单面打印时预览按「每张 A4 纸一张预览」显示，可切换正面 / 反面（默认正面）。
 
 **打印相关的硬性约束**（都踩过）：
 

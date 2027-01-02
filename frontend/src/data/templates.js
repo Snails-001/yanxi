@@ -16,7 +16,7 @@ export const templates = [
     cellSpec: '12 mm 方格，十字虚线',
     capacity: '每行 14 格，每页 20 行，共 280 格',
     summary: '标准田字格练字纸，格内带十字虚线定位笔画起止，用于生字、词语抄写与听写订正。',
-    includes: ['姓名 / 班级 / 日期栏', '十字虚线定位', '页脚页码'],
+    includes: ['姓名 / 班级 / 日期栏', '十字虚线定位'],
     notes: '低年级建议每页只练 8–10 个生字，每个字写 3 遍；高年级可用于词语与成语抄写。',
     printTips: ['A4 纵向，缩放 100%', '关闭浏览器页眉页脚', '建议 80 g 以上纸张，钢笔不洇'],
     layout: { kind: 'grid', variant: 'tianzi', cols: 14, rows: 20, cell: 12, rowH: 12 },

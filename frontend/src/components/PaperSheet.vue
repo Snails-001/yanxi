@@ -121,10 +121,6 @@ const fourlineRowStyle = computed(() => ({
   marginBottom: `${FOURLINE_GAP}mm`,
 }))
 
-const pageText = computed(() =>
-  props.total ? `第 ${props.page} 页 / 共 ${props.total} 页` : `第 ${props.page} 页`
-)
-
 // 口算练习纸：顶部自评栏的题号总数
 const oralTotal = computed(() => L.value.perRow * L.value.rows)
 
@@ -377,7 +373,6 @@ const clockNums = Array.from({ length: 12 }, (_, i) => {
     <div class="paper__foot" :style="footStyle">
       <span>{{ isBooklet ? template.name : template.cellSpec }}</span>
       <PrintFoot />
-      <span class="foot-end">{{ pageText }}</span>
     </div>
   </div>
 </template>
