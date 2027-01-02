@@ -16,6 +16,7 @@ const esc = (s) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 const r1 = (v) => Math.round(v * 10) / 10
+const f2 = (v) => Math.round(v * 100) / 100
 
 const txt = (x, y, s, cls = 'wf-t', anchor = 'middle') =>
   `<text x="${r1(x)}" y="${r1(y)}" class="${cls}" text-anchor="${anchor}">${esc(s)}</text>`
@@ -162,8 +163,8 @@ function circleShape(r, laps, capText) {
   s += ln(cx, cy, cx + rr, cy, 'wf-thin')
   s += dot(cx, cy, 2.4)
   s += txt(cx + rr / 2, cy - 8, `r = ${r} 米`)
-  s += txt(150, 128, `一圈周长 = 2 × 3.14 × ${r} = ${r1(2 * 3.14 * r)} 米`)
-  s += txt(150, 146, `${laps} 圈 = ${r1(2 * 3.14 * r * laps)} 米`)
+  s += txt(150, 128, `一圈周长 = 2 × 3.14 × ${r} = ${f2(2 * 3.14 * r)} 米`)
+  s += txt(150, 146, `${laps} 圈 = ${f2(2 * 3.14 * r * laps)} 米`)
   return fig(s, 156, capText)
 }
 
@@ -176,7 +177,7 @@ function cylinderShape(r, h, capText) {
   s += `<path class="wf-line" fill="none" d="M${cx - rx} ${y0 + hh} A${rx} ${ry} 0 0 0 ${cx + rx} ${y0 + hh}"/>`
   s += txt(cx + rx + 14, y0 + hh / 2 + 4, `高 ${h} 分米`)
   s += txt(cx + rx - 10, y0 + 2, `r = ${r} 分米`)
-  s += txt(150, y0 + hh + 34, `V = 3.14 × ${r} × ${r} × ${h} = ${r1(3.14 * r * r * h)}（立方分米）`)
+  s += txt(150, y0 + hh + 34, `V = 3.14 × ${r} × ${r} × ${h} = ${f2(3.14 * r * r * h)}（立方分米）`)
   return fig(s, y0 + hh + 44, capText)
 }
 
@@ -482,8 +483,8 @@ const RULES = [
     const [a, b, c] = nums(q.stem)
     return mk('按事情发生的顺序算：先加上放上的，再减去拿走的。',
       [
-        { title: '先放上 b 个后的数量', expr: `${a} + ${b} = ${a + b}（个）` },
-        { title: '再拿走 c 个后剩下的', expr: `${a + b} − ${c} = ${a + b - c}（个）` },
+        { title: `先放上 ${b} 个后的数量`, expr: `${a} + ${b} = ${a + b}（个）` },
+        { title: `再拿走 ${c} 个后剩下的`, expr: `${a + b} − ${c} = ${a + b - c}（个）` },
       ],
       dotsMixed(a, b, `又放上 ${b} 个`, `拿走 ${c} 个后剩 ${a + b - c} 个`, `变化图：原有 ${a} 个，放上 ${b} 个变 ${a + b} 个，再拿走 ${c} 个剩 ${a + b - c} 个。`))
   }],
@@ -513,9 +514,9 @@ const RULES = [
     const total = rows * per
     return mk('一共有几行、每行几个，就是求几个几相加，用乘法。',
       [
-        { title: '乘法求总数（几个几）', expr: `${per} × ${rows} = ${total}（个）` },
+        { title: '乘法求总数（几个几）', expr: `${rows} × ${per} = ${total}（个）` },
       ],
-      gridGroup(total, per, `阵列图：${rows} 行、每行 ${per} 个，共 ${total} 个，即 ${per} × ${rows}。`))
+      gridGroup(total, per, `阵列图：${rows} 行、每行 ${per} 个，共 ${total} 个，即 ${rows} × ${per}。`))
   }],
   [(q) => /有 (\d+) 个\S+，每 (\d+) 个装一袋，可以装几袋/.test(q.stem), (q) => {
     const [n, d] = nums(q.stem)
@@ -644,12 +645,11 @@ const RULES = [
       [{ title: '底 × 高', expr: `${a} × ${h} = ${a * h}（平方米）` }],
       paraShape(a, h, `平行四边形图：底 ${a} 米、高 ${h} 米，面积 ${a * h} 平方米。`))
   }],
-  [(q) => /买了 (\d+) 份\S+，每份 (\d+)\.5 元/.test(q.stem), (q) => {
-    const [n, p] = nums(q.stem)
-    const price = p + 0.5
+  [(q) => /买了 (\d+) 份\S+，每份 (\d+(?:\.\d+)?) 元/.test(q.stem), (q) => {
+    const [n, price] = nums(q.stem)
     return mk('总价 = 单价 × 数量；单价带小数时按小数乘法算。',
-      [{ title: '单价 × 数量 = 总价', expr: `${p}.5 × ${n} = ${r1(price * n)}（元）` }],
-      groupPrice(n, price, '一份', `价格图：每份 ${p}.5 元，共 ${n} 份，总价 ${r1(price * n)} 元。`))
+      [{ title: '单价 × 数量 = 总价', expr: `${price} × ${n} = ${r1(price * n)}（元）` }],
+      groupPrice(n, price, '一份', `价格图：每份 ${price} 元，共 ${n} 份，总价 ${r1(price * n)} 元。`))
   }],
   [(q) => /原有 (\d+) 个\S+，妈妈又买来 (\d+) 个后一共有 (\d+) 个/.test(q.stem), (q) => {
     const [x, more, total] = nums(q.stem)
@@ -699,7 +699,8 @@ const RULES = [
       avgStat([a, b, c], avg, `平均线图：三天 ${a}、${b}、${c} 度，平均气温 ${avg} 度（虚线为平均水平）。`))
   }],
   [(q) => /条形统计图中 1 格代表 (\d+) 人，喜欢唱歌的画了 (\d+) 格，喜欢跳舞的画了 (\d+) 格/.test(q.stem), (q) => {
-    const [per, c1, c2] = nums(q.stem)
+    const m = q.stem.match(/1 格代表 (\d+) 人，喜欢唱歌的画了 (\d+) 格，喜欢跳舞的画了 (\d+) 格/)
+    const per = +m[1], c1 = +m[2], c2 = +m[3]
     return mk('先按「每格人数 × 格数」算出各项目人数，再求差。',
       [
         { title: '唱歌与跳舞的人数', expr: `${per} × ${c1} = ${per * c1}（人），${per} × ${c2} = ${per * c2}（人）` },
@@ -718,31 +719,34 @@ const RULES = [
     const [r, laps] = nums(q.stem)
     return mk('先算一圈的周长（2πr），再乘圈数。',
       [
-        { title: '一圈的周长', expr: `2 × 3.14 × ${r} = ${r1(2 * 3.14 * r)}（米）` },
-        { title: `${laps} 圈的总长`, expr: `${r1(2 * 3.14 * r)} × ${laps} = ${r1(2 * 3.14 * r * laps)}（米）` },
+        { title: '一圈的周长', expr: `2 × 3.14 × ${r} = ${f2(2 * 3.14 * r)}（米）` },
+        { title: `${laps} 圈的总长`, expr: `${f2(2 * 3.14 * r)} × ${laps} = ${f2(2 * 3.14 * r * laps)}（米）` },
       ],
-      circleShape(r, laps, `圆形花坛图：半径 ${r} 米，周长 ${r1(2 * 3.14 * r)} 米，走 ${laps} 圈共 ${r1(2 * 3.14 * r * laps)} 米。`))
+      circleShape(r, laps, `圆形花坛图：半径 ${r} 米，周长 ${f2(2 * 3.14 * r)} 米，走 ${laps} 圈共 ${f2(2 * 3.14 * r * laps)} 米。`))
   }],
-  [(q) => /按 (\d+) : (\d+) 分给甲、乙两人/.test(q.stem) || /按 (\d+) : (\d+) 分给甲、乙两个班/.test(q.stem), (q) => {
-    const [a, b] = nums(q.stem)
-    const m = nums(q.stem).find((v) => v === a || v === b) // total 在题干里
-    const total = pick(nums(q.stem), 0)
+  [(q) => /按 (\d+) : (\d+) 分给甲、乙/.test(q.stem), (q) => {
+    // 题干形如「把 25 个篮球按 3 : 2 分给甲、乙两个班…」或「阳阳有 33 个橘子，按 2 : 1 分给甲、乙两人…」；
+    // nums 全局提取会把 total 当作比例首项，必须用捕获组区分
+    const m = q.stem.match(/(\d+) 个\S+?，?按 (\d+) : (\d+) 分给甲、乙/)
+    if (!m) return null
+    const total = +m[1], a = +m[2], b = +m[3]
+    const per = (a + b) > 0 ? total / (a + b) : 0
     return mk('按比分配：先求总份数，再求每份的量，最后乘各自的份数。',
       [
         { title: '总份数', expr: `${a} + ${b} = ${a + b}（份）` },
-        { title: '每份的量', expr: `${total} ÷ ${a + b} = ${Math.floor(total / (a + b))}（个）` },
-        { title: '甲、乙各得', expr: `${Math.floor(total / (a + b))} × ${a} 与 ${Math.floor(total / (a + b))} × ${b}` },
+        { title: '每份的量', expr: `${total} ÷ ${a + b} = ${r1(per)}（个）` },
+        { title: '甲、乙各得', expr: `${r1(per)} × ${a} = ${r1(per * a)}（个），${r1(per)} × ${b} = ${r1(per * b)}（个）` },
       ],
-      segRatio(a, b, total, `线段图：${total} 个按 ${a} : ${b} 分，共 ${a + b} 份，每份 ${Math.floor(total / (a + b))} 个。`))
+      segRatio(a, b, total, `线段图：${total} 个按 ${a} : ${b} 分，共 ${a + b} 份，每份 ${r1(per)} 个。`))
   }],
   [(q) => /圆柱形水桶底面半径 (\d+) 分米、高 (\d+) 分米/.test(q.stem), (q) => {
     const [r, h] = nums(q.stem)
     return mk('圆柱体积 = 底面积 × 高 = πr² × h。',
       [
-        { title: '底面积', expr: `3.14 × ${r} × ${r} = ${r1(3.14 * r * r)}（平方分米）` },
-        { title: '体积（容积）', expr: `${r1(3.14 * r * r)} × ${h} = ${r1(3.14 * r * r * h)}（立方分米）` },
+        { title: '底面积', expr: `3.14 × ${r} × ${r} = ${f2(3.14 * r * r)}（平方分米）` },
+        { title: '体积（容积）', expr: `${f2(3.14 * r * r)} × ${h} = ${f2(3.14 * r * r * h)}（立方分米）` },
       ],
-      cylinderShape(r, h, `圆柱图：底面半径 ${r} 分米、高 ${h} 分米，容积 ${r1(3.14 * r * r * h)} 立方分米。`))
+      cylinderShape(r, h, `圆柱图：底面半径 ${r} 分米、高 ${h} 分米，容积 ${f2(3.14 * r * r * h)} 立方分米。`))
   }],
   [(q) => /把一个棱长 (\d+) 分米的正方体切成两个相同的长方体/.test(q.stem), (q) => {
     const [a] = nums(q.stem)
@@ -775,13 +779,14 @@ const RULES = [
       ballsFig(red, blue, yellow, `球图：红球 ${red} 个、蓝球 ${blue} 个、黄球 ${yellow} 个，个数最多的可能性最大。`))
   }],
   [(q) => /一个正方体有 6 个面，(\d+) 个正方体一共有多少个面/.test(q.stem), (q) => {
-    const [n] = nums(q.stem)
+    const n = +q.stem.match(/，(\d+) 个正方体/)[1]
     return mk('每个正方体都有 6 个面，求几个正方体的总面数就是求几个 6，用乘法。',
-      [{ title: '每份面数 × 个数', expr: `6 × ${n} = ${6 * n}（个）` }],
-      cubeFaces(n, `面数图：每个正方体 6 个面，${n} 个正方体共 ${6 * n} 个面。`))
+      [{ title: '个数 × 每个的面数', expr: `${n} × 6 = ${n * 6}（个）` }],
+      cubeFaces(n, `面数图：每个正方体 6 个面，${n} 个正方体共 ${n * 6} 个面。`))
   }],
   [(q) => /记录了一周借书情况：故事书 (\d+) 本、科普书 (\d+) 本、漫画书 (\d+) 本/.test(q.stem), (q) => {
-    const [a, b, c] = nums(q.stem)
+    const m = q.stem.match(/故事书 (\d+) 本、科普书 (\d+) 本、漫画书 (\d+) 本/)
+    const [a, b, c] = [+m[1], +m[2], +m[3]]
     return mk('求一周借书总数，把三类书的本数全部相加。',
       [{ title: '三类书相加', expr: `${a} + ${b} + ${c} = ${a + b + c}（本）` }],
       barStat(['故事', '科普', '漫画'], [a, b, c], `条形图：故事书 ${a} 本、科普书 ${b} 本、漫画书 ${c} 本，一共 ${a + b + c} 本。`))
