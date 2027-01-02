@@ -1,8 +1,9 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { difficultyLabel } from '../data/labels.js'
 import { useWrongBook } from '../composables/useWrongBook.js'
 import { useQuestionPractice } from '../composables/useQuestionPractice.js'
+import WordFigure from './WordFigure.vue'
 import {
   splitStem,
   answerParts,
@@ -61,6 +62,22 @@ watch(
 
 // 提交后或手动「显示答案」后，作答位改为显示正确答案
 const showFilled = computed(() => st.submitted || st.revealed)
+
+// bank 应用题的结构化解析（示意图 + 思路 + 分步），由题库生成器 enrichWord 注入
+const explain = computed(() => (isWord.value && q.value.explain ? q.value.explain : null))
+// 渐进揭示：默认只看第 1 步，点「下一步」逐步展开（先想后看）
+const stepShown = ref(1)
+watch(showFilled, (v) => {
+  if (v) stepShown.value = 1
+})
+const visibleSteps = computed(() => (explain.value ? explain.value.steps.slice(0, stepShown.value) : []))
+const stepsLeft = computed(() => (explain.value ? explain.value.steps.length - visibleSteps.value.length : 0))
+function nextStep() {
+  stepShown.value = Math.min(stepShown.value + 1, explain.value.steps.length)
+}
+function allSteps() {
+  stepShown.value = explain.value.steps.length
+}
 
 const correctLetter = computed(() => choiceLetter(q.value.answer))
 
@@ -261,7 +278,50 @@ function optionBody(opt) {
 
     <!-- 答案与解析：应用题排在题目下方（提交或点「显示答案」后出现） -->
     <div v-if="st.submitted || st.revealed" class="q__answer">
-      <dl style="margin-top: 0">
+      <!-- 应用题带结构化解析：示意图 + 思路 + 渐进分步（先想后看） -->
+      <template v-if="explain">
+        <dl style="margin-top: 0">
+          <dt>参考答案</dt>
+          <dd>{{ question.answer }}</dd>
+        </dl>
+        <div class="word-expl word-expl--inline">
+          <div class="word-expl__top">
+            <WordFigure v-if="explain.figure" :figure="explain.figure" class="word-expl__fig" />
+            <div class="word-expl__block">
+              <span class="word-card__label">思路分析</span>
+              <p class="word-card__idea">{{ explain.idea }}</p>
+            </div>
+          </div>
+          <div class="word-expl__block word-expl__block--steps">
+            <span class="word-card__label">分步解答</span>
+            <ol class="word-card__steps">
+              <li v-for="(s, i) in visibleSteps" :key="i" class="word-card__step">
+                <span class="word-card__step-no">{{ i + 1 }}</span>
+                <span class="word-card__step-body">
+                  <span class="word-card__step-title">{{ s.title }}</span>
+                  <span class="word-card__step-expr">{{ s.expr }}</span>
+                </span>
+              </li>
+            </ol>
+            <div v-if="stepsLeft > 0" class="word-expl__stepbtns">
+              <button type="button" class="btn btn--quiet" @click="nextStep">下一步（还剩 {{ stepsLeft }} 步）</button>
+              <button type="button" class="btn btn--quiet" @click="allSteps">一次全部展开</button>
+            </div>
+          </div>
+        </div>
+        <dl>
+          <template v-if="question.mistakeNote">
+            <dt>易错提醒</dt>
+            <dd>{{ question.mistakeNote }}</dd>
+          </template>
+          <template v-if="question.method">
+            <dt>思想方法</dt>
+            <dd>{{ question.method }}</dd>
+          </template>
+        </dl>
+      </template>
+      <!-- 其余题型保持纯文本解析 -->
+      <dl v-else style="margin-top: 0">
         <dt>参考答案</dt>
         <dd>{{ question.answer }}</dd>
         <dt>解题过程</dt>

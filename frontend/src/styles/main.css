@@ -2217,6 +2217,20 @@ details.fold > .fold__body {
 /* 与圆线/线段重叠的数字：加底色描边形成留白（font 的 paint-order 让底色在下） */
 .wf-halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 
+/* 渐进揭示（先想后看）：屏幕端默认只展开第 1 步，点「下一步」逐步显示；
+   打印态由 @media print 强制全部展开，纸面解析始终完整 */
+.word-card__step.is-collapsed { display: none; }
+.word-card__formula.is-collapsed { display: none; }
+.word-expl__stepbtns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.word-expl__stepbtns .btn { font-size: 13px; padding: 5px 12px; }
+@media print {
+  .word-card__step.is-collapsed { display: grid !important; }
+  .word-card__formula.is-collapsed { display: block !important; }
+  .word-expl__stepbtns { display: none !important; }
+}
+/* 分步长表达式折行，避免超出容器 */
+.word-card__step-expr { word-break: break-word; overflow-wrap: anywhere; }
+
 /* 应用题题目下方的内联解析：始终单列（图在上、思路在下）
    屏幕：显示答案时可见，隐藏答案时仅 display:none（保留在 DOM 中，打印时由 @media print 显示） */
 @media screen {
@@ -2234,6 +2248,13 @@ details.fold > .fold__body {
   .arith--word-inline .arith-item--word { align-items: flex-start; font-size: 15px; line-height: 1.75; padding: 14px 0; border-bottom: 1px dashed var(--line); }
   .arith--word-inline .arith-item--word:last-child { border-bottom: 0; }
   .arith--word-inline .arith-item--word .arith-item__no { font-size: 13px; }
+}
+
+/* 屏幕：解析区图与思路并排（≥768px），窄屏与打印保持单列（图在上、思路在下）。
+   放在 .word-inline 单列规则之后以覆盖同特异性的单列声明 */
+@media screen and (min-width: 768px) {
+  .word-expl__top { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; }
+  .word-inline .word-expl__top { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 }
 
 /* 屏幕：答案直接显示在等号后 / 竖式横线下方；单独的参考答案页只在打印时出现 */

@@ -65,8 +65,8 @@
     │   ├── composables/usePrintRecords.js   全科目打印记录（localStorage 按账号分桶 + 登录后云同步，去重、恢复载荷；打印自动记入）
     │   ├── composables/dragScroll.js   v-drag-scroll 指令，小册子/趣味数学预览栏按住左键直接拖动预览图平移（rAF 节流 + 动态 ResizeObserver）
     │   ├── composables/scrollIsolation.js   侧栏滚动隔离（document wheel 监听，侧栏内滚轮不带动页面滚动；main.js 启动时注册）
-    │   ├── components/    SiteHeader / SiteFooter / QuestionCard / PickerBar
-    │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步）/ WordFigure（示意图 SVG）
+    │   ├── components/    SiteHeader / SiteFooter / QuestionCard（作答卡；应用题带 explain 时渲染示意图 + 思路 + 渐进分步）/ PickerBar
+    │   │                 PaperSheet（用纸渲染）/ BookletCover（小册子封面）/ BookletSheet（印张拼版）/ ExamSheet（试卷）/ ClockFace（钟面）/ WordExplain（应用题解析：图 + 思路 + 分步，屏幕端分步渐进揭示、打印态 CSS 强制全展开）/ WordFigure（示意图 SVG）
     │   │                 HanziGlyph（笔画轮廓 SVG 字形）/ HanziCell（拼音格 + 田字格 + 字形）/ HanziPage（汉字练习页，A4 / 小册子）/ HanziCover（汉字小册子封面）/ HanziBookletSheet（汉字小册子印张）
     │   │                 BrandMark（打印纸品牌标：砚池图形 + 「砚习」字标，供 PrintFoot 与各纸张页脚使用）
     │   │                 PrintTitle（打印标题：屏幕显示文字，打印改画 SVG 字形路径，脱离系统字体）/ PrintFoot（打印纸页脚中间：品牌标 + 项目地址提示，居中）/ PrintRecordsPanel（全站历史记录面板：按科目筛选、展开答案、恢复预览、重新打印；Esc 或点击遮罩空白处关闭）
@@ -241,6 +241,14 @@
     在 `main.css`；图上数字全部取自 `facts`（牛吃草生长量、组数各数位选法按定义算出）。`generateWordProblems`
     给每题附 `figure`（未知题型或生成异常返回 `null`，页面 `v-if` 兜底）；改题面参数时须同步该文件，
     `verify:practice` 断言每题有图、`<svg` 结构 + `viewBox="0 0 360 N"`、图注 ≥8 字、无异常值、图上出现题中数字、18 类全覆盖。
+
+    **bank 应用题结构化解析（explain）**：`scripts/generators/bank-word-explain.mjs` 的 `enrichWord(q)` 在
+    `generate-question-bank.mjs` 里对每道生成应用题做情境匹配（按知识标签 + 题干关键词 + 题干数字提取），挂
+    `explain = { idea, steps: [{title, expr}], figure: { svg, caption } | null }`——题目练习（QuestionCard）显示
+    答案后渲染示意图 + 思路 + 渐进分步，与应用题专项（WordExplain）讲解深度对齐。图式与 word-figures 同风格
+    （宽 360、`currentColor`、`.wf*` 类、白名单仅 svg/circle/line/path/rect/text，圆柱椭圆用 path 弧），盒子/船阵
+    采用动态每行数避免横向溢出 viewBox。未匹配的情境不挂 explain（页面回退纯文本解析）。
+    `verify-question-bank` 断言生成应用题 explain 覆盖 ≥98%、示意图 ≥90%、SVG 白名单合法、坐标不溢出 viewBox。
 - 生成：种子经 `hashStr` + `mulberry32` 确定性生成/洗牌（`arith|…`、`chain|mode|max|rule|seed`、
   `muldiv|mode|max|rule|seed`、`time|level|seed`、`clock|tick|seed`、`word|kind|seed`（不限年级）/
   `word|grade|kind|seed`（指定年级））；同套内优先不重复，

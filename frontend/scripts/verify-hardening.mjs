@@ -175,5 +175,27 @@ check(mainCss.includes('.app-shell { min-height: 0; }'),
 check(mainCss.includes('#app > :not(.app-shell) { display: none !important; }'),
   '打印态隐藏注入 #app 根下的非应用节点（防止尾部内容多出空白页）')
 
+// 应用题解析渐进揭示（先想后看）：屏幕端分步折叠、逐步展开；打印态 CSS 强制全展开
+check(read('src/components/QuestionCard.vue').includes("import WordFigure from './WordFigure.vue'"),
+  'QuestionCard 引入 WordFigure 渲染 bank 应用题示意图')
+check(/const explain = computed\(\(\) => \(isWord\.value && q\.value\.explain \? q\.value\.explain : null\)\)/.test(read('src/components/QuestionCard.vue')),
+  'QuestionCard 从题目对象取结构化解析 explain')
+check(read('src/components/QuestionCard.vue').includes('下一步（还剩 {{ stepsLeft }} 步）'),
+  'QuestionCard 分步渐进提供「下一步」按钮')
+check(read('src/components/QuestionCard.vue').includes('一次全部展开'),
+  'QuestionCard 提供「一次全部展开」快捷按钮')
+check(/:class="\{ 'is-collapsed': i >= stepShown \}"/.test(read('src/components/WordExplain.vue')),
+  'WordExplain 分步按 is-collapsed 折叠（先想后看）')
+check(/:class="\{ 'is-collapsed': !allShown \}"/.test(read('src/components/WordExplain.vue')),
+  'WordExplain 综合列式在全展开后才显示')
+check(/\.word-card__step\.is-collapsed \{ display: none; \}/.test(mainCss),
+  '屏幕态折叠步骤用 display: none（不占位）')
+check(/@media print \{\s*\.word-card__step\.is-collapsed \{ display: grid !important; \}/.test(mainCss),
+  '打印态强制展开全部步骤（纸面解析完整）')
+check(mainCss.split('.word-expl__stepbtns').length >= 2 && mainCss.includes('.word-expl__stepbtns { display: none !important; }'),
+  '打印态隐藏渐进按钮（纸面无交互控件）')
+check(/@media screen and \(min-width: 768px\) \{\s*\.word-expl__top \{ grid-template-columns: minmax\(0, 1\.05fr\) minmax\(0, 1fr\); gap: 14px; \}/.test(mainCss),
+  '屏幕宽屏解析区图与思路两列并排（窄屏/打印单列）')
+
 console.log(`hardening checks: ${checks}, errors: ${errors}`)
 if (errors > 0) process.exit(1)

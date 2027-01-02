@@ -7,7 +7,9 @@
 //   mid（3–4 年级）：思路分析 + 示意图 + 分步算式 + 综合列式；
 //   high（5–6 年级）：数量关系式 + 思路分析 + 示意图 + 分步算式 + 综合列式；
 //   all（不限年级）：思路分析 + 示意图 + 分步算式 + 综合列式。
-import { computed } from 'vue'
+// 屏幕端分步渐进揭示（先想后看：默认只出第 1 步，点「下一步」逐个展开）；
+// 打印态由 CSS（@media print）强制展开全部步骤与综合列式，纸面解析始终完整。
+import { computed, ref, watch } from 'vue'
 import { wordModel, wordKidTip } from '../data/word-solutions.js'
 import { wordStageOf } from '../data/word-grade.js'
 import WordFigure from './WordFigure.vue'
@@ -21,6 +23,23 @@ const stage = computed(() => wordStageOf(props.grade))
 const showFormula = computed(() => stage.value !== 'low')
 const idea = computed(() => (stage.value === 'low' ? wordKidTip(props.problem.kind) : props.problem.idea))
 const model = computed(() => wordModel(props.problem.kind))
+
+// 渐进揭示状态：problem 变化（换页/重新生成）时重置为只看第 1 步
+const stepShown = ref(1)
+watch(
+  () => props.problem,
+  () => {
+    stepShown.value = 1
+  }
+)
+const totalSteps = computed(() => (Array.isArray(props.problem.steps) ? props.problem.steps.length : 0))
+const allShown = computed(() => stepShown.value >= totalSteps.value)
+function nextStep() {
+  stepShown.value = Math.min(stepShown.value + 1, totalSteps.value)
+}
+function showAll() {
+  stepShown.value = totalSteps.value
+}
 </script>
 
 <template>
@@ -42,7 +61,12 @@ const model = computed(() => wordModel(props.problem.kind))
     <div class="word-expl__block word-expl__block--steps">
       <span class="word-card__label">分步解答</span>
       <ol class="word-card__steps">
-        <li v-for="(s, i) in problem.steps" :key="i" class="word-card__step">
+        <li
+          v-for="(s, i) in problem.steps"
+          :key="i"
+          class="word-card__step"
+          :class="{ 'is-collapsed': i >= stepShown }"
+        >
           <span class="word-card__step-no">{{ i + 1 }}</span>
           <span class="word-card__step-body">
             <span class="word-card__step-title">{{ s.title }}</span>
@@ -50,9 +74,19 @@ const model = computed(() => wordModel(props.problem.kind))
           </span>
         </li>
       </ol>
+      <div v-if="!allShown" class="word-expl__stepbtns">
+        <button type="button" class="btn btn--quiet" @click="nextStep">
+          下一步（还剩 {{ totalSteps - stepShown }} 步）
+        </button>
+        <button type="button" class="btn btn--quiet" @click="showAll">一次全部展开</button>
+      </div>
     </div>
 
-    <p v-if="showFormula && problem.solution" class="word-card__formula">
+    <p
+      v-if="showFormula && problem.solution"
+      class="word-card__formula"
+      :class="{ 'is-collapsed': !allShown }"
+    >
       <span class="word-card__label">综合列式</span>
       <span class="word-card__formula-text">{{ problem.solution }}</span>
     </p>

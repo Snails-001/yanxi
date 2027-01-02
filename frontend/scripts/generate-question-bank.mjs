@@ -13,6 +13,7 @@ import { englishGen } from './generators/english.mjs'
 import { polishAnalysis } from './generators/analysis-polish.mjs'
 import { normalizeKnowledge, attachMeta } from './generators/math-common.mjs'
 import { mathExtra } from './generators/math-extra.mjs'
+import { enrichWord } from './generators/bank-word-explain.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const outDir = path.resolve(here, '../src/data/bank')
@@ -80,6 +81,7 @@ function generate({ key, types, gen }) {
           .map((q) => polishAnalysis(q, key))
           .map((q) => ({ ...q, knowledge: normalizeKnowledge(q.knowledge) }))
           .map((q) => (key === 'math' ? attachMeta(q) : q))
+          .map((q) => (key === 'math' ? enrichWord(q) : q))
         group.forEach((q) => stems.add(q.stem))
         startSeq += group.length
       }
@@ -95,7 +97,7 @@ function generate({ key, types, gen }) {
         .map((q) => polishAnalysis(q, key))
         .map((q) => {
           if (key !== 'math') return q
-          return attachMeta({ ...q, knowledge: normalizeKnowledge(q.knowledge) })
+          return enrichWord(attachMeta({ ...q, knowledge: normalizeKnowledge(q.knowledge) }))
         })
       startSeq += rest.length
       list.push(...group, ...rest)

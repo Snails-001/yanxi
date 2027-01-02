@@ -127,6 +127,47 @@ if (withMethod < generatedMath.length * 0.99) {
 const badKn = generatedMath.filter((q) => /应用$/.test(q.knowledge) || q.knowledge === '时间的换算' || q.knowledge === '四则混合运算' || q.knowledge === '百分数与折扣')
 if (badKn.length) errors.push(`生成题含未规范化知识点: ${badKn.slice(0, 5).map((q) => q.id).join('、')}`)
 
+// 7b. 应用题结构化解析（explain：思路 + 分步 + 示意图）——题目练习与应用题专项讲解深度对齐
+const FIG_TAGS = new Set(['svg', 'circle', 'line', 'path', 'rect', 'text'])
+function figSafe(svg) {
+  if (typeof svg !== 'string' || svg.length > 24000) return false
+  if (!/^<svg\b[\s\S]*<\/svg>\s*$/.test(svg)) return false
+  if (/(?:javascript|vbscript|data):|\bon[a-z]+\s*=/i.test(svg)) return false
+  const tags = svg.match(/<\/?([a-zA-Z][\w:-]*)/g) || []
+  return tags.every((t) => FIG_TAGS.has(t.replace(/^<\/?/, '').toLowerCase()))
+}
+const genWord = generatedMath.filter((q) => q.type === '应用题')
+const withExplain = genWord.filter(
+  (q) =>
+    q.explain &&
+    typeof q.explain.idea === 'string' &&
+    q.explain.idea.trim() &&
+    Array.isArray(q.explain.steps) &&
+    q.explain.steps.length > 0 &&
+    q.explain.steps.every((s) => s && typeof s.title === 'string' && typeof s.expr === 'string')
+)
+if (withExplain.length < genWord.length * 0.98) {
+  errors.push(`应用题解析(explain)覆盖率不足: ${withExplain.length}/${genWord.length}（应 ≥ 98%）`)
+}
+const withFig = genWord.filter((q) => q.explain && q.explain.figure)
+if (withFig.length < genWord.length * 0.9) {
+  errors.push(`应用题示意图覆盖率不足: ${withFig.length}/${genWord.length}（应 ≥ 90%）`)
+}
+const badFig = withFig.filter((q) => !figSafe(q.explain.figure.svg) || !q.explain.figure.caption)
+if (badFig.length) errors.push(`示意图不合法: ${badFig.slice(0, 5).map((q) => q.id).join('、')}`)
+// 图内坐标不得超出 viewBox（横向），避免打印或窄屏时被裁切
+const overflowFig = withFig.filter((q) => {
+  const svg = q.explain.figure.svg
+  const vb = svg.match(/viewBox="0 0 (\d+) (\d+)"/)
+  if (!vb) return true
+  let maxX = 0
+  for (const m of svg.matchAll(/<rect[^>]*x="([\d.]+)"[^>]*width="([\d.]+)"/g)) maxX = Math.max(maxX, +m[1] + +m[2])
+  for (const m of svg.matchAll(/<line[^>]*x2="([\d.]+)"/g)) maxX = Math.max(maxX, +m[1])
+  for (const m of svg.matchAll(/<circle[^>]*cx="([\d.]+)"[^>]*r="([\d.]+)"/g)) maxX = Math.max(maxX, +m[1] + +m[2])
+  return maxX > +vb[1]
+})
+if (overflowFig.length) errors.push(`示意图坐标溢出 viewBox: ${overflowFig.slice(0, 5).map((q) => q.id).join('、')}`)
+
 // 8. 组卷校验：3 科 × 4 卷型 × 2 范围 × 6 年级 × 100 套
 let paperGroups = 0
 for (const key of ['math', 'chinese', 'english']) {
