@@ -333,6 +333,12 @@ ok(
     viewSrc.includes('@click="setFigure(f.id)"'),
   '视图应支持年级 / 专题 / 选图切换'
 )
+// 「这张图的提示」：在线写话支架里两级展开（先 3 个观察问题，再线索词），默认收起，切图 / 切专题 / 清空后复位
+ok(viewSrc.includes('这张图的提示') && viewSrc.includes('figure.prompts'), '视图应提供「这张图的提示」并展示该图的观察问题')
+ok(viewSrc.includes('figureClueGroups') && viewSrc.includes('figure.value.keywords') && viewSrc.includes('XIEHUA_ELEMENTS'), '视图应按五类线索词分组展示 figure.value.keywords')
+ok(/const showFigureHints = ref\(false\)/.test(viewSrc) && /const showFigureClues = ref\(false\)/.test(viewSrc), '提示与线索词应默认收起')
+ok(/watch\([\s\S]*?resetFigureHints\(\)[\s\S]*?loadDraft\(\)/.test(viewSrc), '切图 / 切专题 / 切年级时应复位提示展开状态')
+ok(/function clearAll\(\)[\s\S]*?resetFigureHints\(\)/.test(viewSrc), '清空后应复位提示展开状态')
 const paperSrc = read('src/components/XiehuaPaper.vue')
 ok(paperSrc.includes('PrintTitle') && paperSrc.includes('PrintFoot') && paperSrc.includes('HanziCell'), '练习纸应复用打印标题、品牌页脚与田字格单元')
 ok(paperSrc.includes('mode="blank"') && paperSrc.includes('xh-write__indent'), '练习纸写话格应为空白田字格并标出首行空两格')
@@ -341,7 +347,7 @@ ok(paperSrc.includes('第 1 页 / 共 1 页'), '练习纸页脚应标 1 页')
 const selfSrc = read('src/components/XiehuaSelfCheck.vue')
 ok(selfSrc.includes('不打分') && selfSrc.includes('xiehuaStarDims'), '自查卡应声明不打分并渲染三维星级')
 const css = read('src/styles/main.css')
-for (const needle of ['.practice-switch', '.xh-figs', '.xh-input', '.xh-check', '.xh-stars__btn', '.xh-sheet', '.xh-write__indent', '.xh-guide-link']) {
+for (const needle of ['.practice-switch', '.xh-figs', '.xh-input', '.xh-check', '.xh-stars__btn', '.xh-sheet', '.xh-write__indent', '.xh-guide-link', '.xh-hint', '.xh-hint__prompts', '.xh-hint__word']) {
   ok(css.includes(needle), `样式缺 ${needle}`)
 }
 ok(/\.xh-input\s*\{[^}]*text-indent:\s*2em/s.test(css), '写话输入框应首行空两格（text-indent: 2em）')

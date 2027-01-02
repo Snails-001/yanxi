@@ -84,7 +84,24 @@ const checks = ref(normalizeXiehuaChecks([]))
 const stars = ref(normalizeXiehuaStars({}))
 const selfChecked = ref(false)
 const showSample = ref(false)
+// 「这张图的提示」两级展开：先看 3 个观察问题，线索词再点一次才给（鼓励先自己观察）
+const showFigureHints = ref(false)
+const showFigureClues = ref(false)
 const restoreData = ref(null)
+
+function resetFigureHints() {
+  showFigureHints.value = false
+  showFigureClues.value = false
+}
+
+// 五类线索词（时间 / 地点 / 人物 / 做什么 / 心情）取自图库 keywords，空类别不显示
+const figureClueGroups = computed(() =>
+  XIEHUA_ELEMENTS.map((el) => ({
+    key: el.key,
+    label: el.label,
+    words: (figure.value.keywords && figure.value.keywords[el.key]) || [],
+  })).filter((g) => g.words.length > 0)
+)
 
 const draftKey = computed(() => `xiehua:draft:${figure.value.id}:${topic.value.id}:${grade.value}`)
 
@@ -140,6 +157,7 @@ function applyRestore(cd) {
 watch(
   () => `${routeState.value.topicId}|${routeState.value.figureId}|${routeState.value.grade}`,
   () => {
+    resetFigureHints()
     const r = restoreData.value
     const s = routeState.value
     if (r && (!r.topic || (r.topic === s.topicId && r.figure === s.figureId && String(r.grade) === s.grade))) {
@@ -202,6 +220,7 @@ function clearAll() {
   stars.value = normalizeXiehuaStars({})
   selfChecked.value = false
   showSample.value = false
+  resetFigureHints()
   clearDraft()
 }
 
@@ -410,6 +429,48 @@ const hanziLink = computed(() => ({ path: '/chinese/hanzi', query: { grade: grad
                   <div class="xh-framebox">
                     <span class="xh-framebox__label">句式支架</span>
                     <span v-for="(fr, i) in topic.frames" :key="i" class="xh-frame">{{ fr }}</span>
+                  </div>
+
+                  <div class="xh-hint">
+                    <div class="xh-hint__head">
+                      <h4 class="xh-hint__title">这张图的提示</h4>
+                      <button
+                        type="button"
+                        class="btn btn--quiet xh-hint__toggle"
+                        :aria-expanded="showFigureHints"
+                        aria-controls="xh-hint-body"
+                        @click="showFigureHints = !showFigureHints"
+                      >
+                        {{ showFigureHints ? '收起提示' : '先自己看图，想不出来再点提示' }}
+                      </button>
+                    </div>
+                    <div v-if="showFigureHints" id="xh-hint-body" class="xh-hint__body">
+                      <ol class="xh-hint__prompts">
+                        <li v-for="(p, i) in figure.prompts" :key="i">{{ p }}</li>
+                      </ol>
+                      <div class="xh-hint__clues">
+                        <button
+                          type="button"
+                          class="btn btn--quiet xh-hint__clue-btn"
+                          :aria-expanded="showFigureClues"
+                          aria-controls="xh-hint-words"
+                          @click="showFigureClues = !showFigureClues"
+                        >
+                          {{ showFigureClues ? '收起线索词' : '实在想不出，再看线索词' }}
+                        </button>
+                        <p v-if="!showFigureClues" class="small muted xh-hint__tip">
+                          先照着问题在图里找一找、说一说，写的时候用自己的话；线索词只在卡住时参考。
+                        </p>
+                        <dl v-else id="xh-hint-words" class="xh-hint__clue-list">
+                          <div v-for="g in figureClueGroups" :key="g.key" class="xh-hint__clue-row">
+                            <dt>{{ g.label }}</dt>
+                            <dd>
+                              <span v-for="w in g.words" :key="w" class="xh-hint__word">{{ w }}</span>
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    </div>
                   </div>
                 </section>
 

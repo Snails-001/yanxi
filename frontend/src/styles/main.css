@@ -3406,6 +3406,23 @@ details.fold > .fold__body {
 .xh-framebox__label { font-size: 12px; color: var(--ink-3); }
 .xh-frame { display: inline-block; padding: 3px 10px; border: 1px dashed var(--line-strong); background: var(--wash); font-size: 13px; line-height: 1.5; color: var(--ink); }
 
+/* 这张图的提示：默认收起，先看 3 个观察问题；线索词再点一次才展开（只给词，不替孩子写句子） */
+.xh-hint { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.xh-hint__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.xh-hint__title { margin: 0; font-size: 14px; }
+.xh-hint__toggle,
+.xh-hint__clue-btn { padding: 5px 12px; font-size: 13px; }
+.xh-hint__body { margin-top: 10px; }
+.xh-hint__prompts { margin: 0; padding-left: 20px; list-style: decimal; font-size: 14px; line-height: 1.75; color: var(--ink); }
+.xh-hint__prompts li { list-style: decimal; }
+.xh-hint__clues { margin-top: 8px; }
+.xh-hint__tip { margin: 6px 0 0; line-height: 1.55; }
+.xh-hint__clue-list { margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.xh-hint__clue-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.xh-hint__clue-row dt { flex: 0 0 46px; font-size: 12px; color: var(--ink-3); }
+.xh-hint__clue-row dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.xh-hint__word { display: inline-block; padding: 2px 8px; border: 1px solid var(--line-strong); background: var(--wash); font-size: 13px; line-height: 1.5; color: var(--ink); }
+
 .xh-writecard { border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; }
 .xh-writecard__head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .xh-writecard__head h3 { margin: 0; font-size: 16px; }
